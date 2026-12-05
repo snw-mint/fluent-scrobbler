@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assets/logo.png" width="70" alt="Fluent Scrobbler Logo" />
+  <img src="Repo\repo-icon.svg" width="100" alt="Fluent Scrobbler Logo" />
 </p>
 
 <h1 align="center">Fluent Scrobbler</h1>
