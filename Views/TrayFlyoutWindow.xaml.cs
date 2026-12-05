@@ -253,7 +253,6 @@ namespace FluentScrobbler.Views
             ScrobblerBackgroundService.Instance.StatusChanged += OnStatusChanged;
             ScrobblerBackgroundService.Instance.CurrentTrackIgnoredChanged += OnCurrentTrackIgnoredChanged;
             ScrobblerBackgroundService.Instance.TrackScrobbled += OnTrackScrobbled;
-            LastFmService.TrackLoveChanged += OnTrackLoveChanged;
             BlockedRulesService.Instance.BlockedRulesChanged += OnBlockedRulesChanged;
             OfflineCacheWorker.Instance.OfflineModeChanged += OnOfflineModeChanged;
         }
@@ -264,7 +263,6 @@ namespace FluentScrobbler.Views
             ScrobblerBackgroundService.Instance.StatusChanged -= OnStatusChanged;
             ScrobblerBackgroundService.Instance.CurrentTrackIgnoredChanged -= OnCurrentTrackIgnoredChanged;
             ScrobblerBackgroundService.Instance.TrackScrobbled -= OnTrackScrobbled;
-            LastFmService.TrackLoveChanged -= OnTrackLoveChanged;
             BlockedRulesService.Instance.BlockedRulesChanged -= OnBlockedRulesChanged;
             OfflineCacheWorker.Instance.OfflineModeChanged -= OnOfflineModeChanged;
         }
@@ -290,20 +288,6 @@ namespace FluentScrobbler.Views
             this.DispatcherQueue?.TryEnqueue(RefreshTrackData);
         }
 
-        private void OnTrackLoveChanged(object? sender, (string Track, string Artist, bool IsLoved) e)
-        {
-            this.DispatcherQueue?.TryEnqueue(() =>
-            {
-                var current = ScrobblerBackgroundService.Instance.CurrentTrack;
-                if (current != null &&
-                    string.Equals(current.Track, e.Track, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(current.Artist, e.Artist, StringComparison.OrdinalIgnoreCase))
-                {
-                    HeartUiHelper.SetHeartVisual(LikeTrackIcon, e.IsLoved);
-                }
-            });
-        }
-
         private void OnOfflineModeChanged(object? sender, bool isOffline)
         {
             this.DispatcherQueue?.TryEnqueue(RefreshTrackData);
@@ -327,13 +311,7 @@ namespace FluentScrobbler.Views
                 SetTrackTitle(current.Track);
                 ArtistNameText.Text = !string.IsNullOrWhiteSpace(current.Artist) ? current.Artist : "Unknown artist";
 
-                bool? cachedLoved = LastFmService.GetLocalLoveCache(current.Track, current.Artist ?? string.Empty);
-                bool isLoved = cachedLoved ?? false;
-                HeartUiHelper.SetHeartVisual(LikeTrackIcon, isLoved);
-                if (!cachedLoved.HasValue)
-                {
-                    _ = _lastFmService.CheckTrackLovedAsync(current.Track, current.Artist ?? string.Empty);
-                }
+                HeartUiHelper.SetHeartVisual(LikeTrackIcon, false);
                 IgnoreUiHelper.SetIgnoreVisual(IgnoreTrackButton, IgnoreTrackIcon, null, null, isIgnored, hasScrobbled, isBlocked);
 
                 bool isTrackBlocked = BlockedRulesService.Instance.IsTrackBlocked(current.Track);
@@ -708,31 +686,13 @@ namespace FluentScrobbler.Views
             this.Close();
         }
 
-        private async void LikeTrackButton_Click(object sender, RoutedEventArgs e)
+        private void LikeTrackButton_Click(object sender, RoutedEventArgs e)
         {
             if (_isLiking) return;
 
             bool willBeLoved = LikeTrackIcon.IconVariant != IconVariant.Filled;
             HeartUiHelper.SetHeartVisual(LikeTrackIcon, willBeLoved);
             HeartUiHelper.AnimateHeartPop(LikeTrackIcon);
-
-            var current = ScrobblerBackgroundService.Instance.CurrentTrack;
-            if (current == null || string.IsNullOrWhiteSpace(current.Track) || string.IsNullOrWhiteSpace(current.Artist))
-            {
-                return;
-            }
-
-            _isLiking = true;
-            LikeTrackButton.IsEnabled = false;
-            try
-            {
-                await _lastFmService.ToggleLoveTrackAsync(current.Track, current.Artist, willBeLoved);
-            }
-            finally
-            {
-                LikeTrackButton.IsEnabled = true;
-                _isLiking = false;
-            }
         }
 
         private void IgnoreTrackButton_Click(object sender, RoutedEventArgs e)

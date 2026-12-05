@@ -45,7 +45,6 @@ namespace FluentScrobbler.Views
         {
             _cts = new CancellationTokenSource();
 
-            LastFmService.TrackLoveChanged += OnTrackLoveChanged;
             BlockedRulesService.Instance.BlockedRulesChanged += OnBlockedRulesChanged;
             ScrobblerBackgroundService.Instance.TrackScrobbled += OnTrackScrobbledInBackground;
             OfflineCacheWorker.Instance.CacheSynced += OnTrackScrobbledInBackground;
@@ -94,7 +93,6 @@ namespace FluentScrobbler.Views
 
         private void ScrobblesPage_Unloaded(object sender, RoutedEventArgs e)
         {
-            LastFmService.TrackLoveChanged -= OnTrackLoveChanged;
             BlockedRulesService.Instance.BlockedRulesChanged -= OnBlockedRulesChanged;
             ScrobblerBackgroundService.Instance.TrackScrobbled -= OnTrackScrobbledInBackground;
             OfflineCacheWorker.Instance.CacheSynced -= OnTrackScrobbledInBackground;
@@ -105,44 +103,6 @@ namespace FluentScrobbler.Views
             _cts?.Dispose();
             _cts = null;
             _isRefreshing = false;
-        }
-
-        private void OnTrackLoveChanged(object? sender, (string Track, string Artist, bool IsLoved) e)
-        {
-            DispatcherQueue.TryEnqueue(() =>
-            {
-                if (string.Equals(_lastNowPlayingTrack, e.Track, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(_lastNowPlayingArtist, e.Artist, StringComparison.OrdinalIgnoreCase))
-                {
-                    HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, e.IsLoved);
-                }
-
-                bool changed = false;
-                foreach (var scrobble in Scrobbles)
-                {
-                    if (string.Equals(scrobble.TrackName, e.Track, StringComparison.OrdinalIgnoreCase) &&
-                        string.Equals(scrobble.ArtistName, e.Artist, StringComparison.OrdinalIgnoreCase))
-                    {
-                        scrobble.IsFavorite = e.IsLoved;
-                        changed = true;
-                    }
-                }
-
-                foreach (var scrobble in _cachedScrobbles)
-                {
-                    if (string.Equals(scrobble.TrackName, e.Track, StringComparison.OrdinalIgnoreCase) &&
-                        string.Equals(scrobble.ArtistName, e.Artist, StringComparison.OrdinalIgnoreCase))
-                    {
-                        scrobble.IsFavorite = e.IsLoved;
-                        changed = true;
-                    }
-                }
-
-                if (changed)
-                {
-                    RenderScrobblesList();
-                }
-            });
         }
 
         private void OnBlockedRulesChanged(object? sender, EventArgs e)
@@ -288,72 +248,24 @@ namespace FluentScrobbler.Views
             });
         }
 
-        private async Task LoadDataAsync(CancellationToken ct, bool showLoading = false, bool forceRefresh = false)
+        private Task LoadDataAsync(CancellationToken ct, bool showLoading = false, bool forceRefresh = false)
         {
-            if (!_lastFmService.IsLoggedIn()) return;
-
-            var (username, _) = _lastFmService.GetUserSession();
-            if (string.IsNullOrEmpty(username)) return;
-
-            if (showLoading)
-            {
-                LoadingContainer.Visibility = Visibility.Visible;
-                LoadingRing.IsActive = true;
-            }
-
-            var recentTracks = await _lastFmService.GetRecentTracksAsync(username, limit: 16, forceRefresh: forceRefresh);
-
             if (showLoading)
             {
                 LoadingContainer.Visibility = Visibility.Collapsed;
                 LoadingRing.IsActive = false;
             }
 
-            if (ct.IsCancellationRequested) return;
-            if (recentTracks == null || recentTracks.Count == 0)
+            if (Scrobbles.Count == 0 && _cachedScrobbles.Count > 0)
             {
-                if (Scrobbles.Count == 0 && _cachedScrobbles.Count > 0)
+                foreach (var item in _cachedScrobbles)
                 {
-                    Scrobbles.Clear();
-                    foreach (var item in _cachedScrobbles)
-                    {
-                        Scrobbles.Add(item);
-                    }
-                    RenderScrobblesList();
+                    Scrobbles.Add(item);
                 }
-                return;
+                RenderScrobblesList();
             }
 
-            var historyTracks = recentTracks.Where(t => !t.IsNowPlaying).Take(15).ToList();
-
-            var historyItems = historyTracks.Select(t => {
-                var cached = _cachedScrobbles.FirstOrDefault(c => c.TrackName == t.Name && c.ArtistName == t.Artist && !string.IsNullOrEmpty(c.CoverUrl));
-                return new ScrobbleItem
-                {
-                    TrackName = t.Name,
-                    ArtistName = t.Artist,
-                    AlbumName = t.Album,
-                    CoverUrl = cached?.CoverUrl ?? string.Empty,
-                    Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
-                    IsNowPlaying = false,
-                    IsFavorite = t.IsLoved
-                };
-            }).ToList();
-
-            if (ct.IsCancellationRequested) return;
-
-            Scrobbles.Clear();
-            foreach (var item in historyItems)
-            {
-                Scrobbles.Add(item);
-            }
-
-            _cachedScrobbles.Clear();
-            _cachedScrobbles.AddRange(Scrobbles);
-            RecentScrobblesUpdated?.Invoke(null, EventArgs.Empty);
-
-            RenderScrobblesList();
-            _ = LoadArtProgressivelyAsync(historyItems, historyTracks.Select(t => (t.Artist, (string?)t.Album, t.Name, (string?)t.AlbumArtUrl)).ToList(), ct);
+            return Task.CompletedTask;
         }
 
         private void RenderScrobblesList()
@@ -530,9 +442,7 @@ namespace FluentScrobbler.Views
                     HeartUiHelper.SetHeartVisual(heartIcon, willBeLoved);
                     HeartUiHelper.AnimateHeartPop(heartIcon);
                     item.IsFavorite = willBeLoved;
-
-                    await _lastFmService.ToggleLoveTrackAsync(item.TrackName, item.ArtistName, willBeLoved);
-                    await Task.Delay(500);
+                    await Task.Delay(200);
                 }
                 finally
                 {
@@ -756,18 +666,6 @@ namespace FluentScrobbler.Views
             {
                 isLoved = cachedNowPlaying.IsFavorite;
             }
-            else
-            {
-                var localLoved = LastFmService.GetLocalLoveCache(track ?? "", artist ?? "");
-                if (localLoved.HasValue)
-                {
-                    isLoved = localLoved.Value;
-                }
-                else
-                {
-                    _ = _lastFmService.CheckTrackLovedAsync(track ?? "", artist ?? "");
-                }
-            }
             HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, isLoved);
 
             NowPlayingTrackText.Text = track;
@@ -822,13 +720,7 @@ namespace FluentScrobbler.Views
                 bool willBeLoved = NowPlayingLikeIcon.IconVariant != FluentIcons.Common.IconVariant.Filled;
                 HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, willBeLoved);
                 HeartUiHelper.AnimateHeartPop(NowPlayingLikeIcon);
-
-                if (!string.IsNullOrEmpty(_lastNowPlayingTrack) && !string.IsNullOrEmpty(_lastNowPlayingArtist))
-                {
-                    await _lastFmService.ToggleLoveTrackAsync(_lastNowPlayingTrack, _lastNowPlayingArtist, willBeLoved);
-                }
-                
-                await Task.Delay(500);
+                await Task.Delay(200);
             }
             finally
             {

@@ -183,7 +183,6 @@ namespace FluentScrobbler.Views
 
         private async void HomePage_Loaded(object sender, RoutedEventArgs e)
         {
-            LastFmService.TrackLoveChanged += OnTrackLoveChanged;
             ScrobblesPage.RecentScrobblesUpdated += OnRecentScrobblesUpdated;
             BlockedRulesService.Instance.BlockedRulesChanged += OnBlockedRulesChanged;
             if (ScrobblesPage.CachedScrobbles.Count > 0)
@@ -235,7 +234,6 @@ namespace FluentScrobbler.Views
 
         private void HomePage_Unloaded(object sender, RoutedEventArgs e)
         {
-            LastFmService.TrackLoveChanged -= OnTrackLoveChanged;
             ScrobblesPage.RecentScrobblesUpdated -= OnRecentScrobblesUpdated;
             BlockedRulesService.Instance.BlockedRulesChanged -= OnBlockedRulesChanged;
             ScrobblerBackgroundService.Instance.TrackScrobbled -= OnTrackScrobbled;
@@ -273,34 +271,6 @@ namespace FluentScrobbler.Views
         private void ViewAllScrobblesButton_Click(object sender, RoutedEventArgs e)
         {
             Frame?.Navigate(typeof(ScrobblesPage));
-        }
-
-        private void OnTrackLoveChanged(object? sender, (string Track, string Artist, bool IsLoved) e)
-        {
-            DispatcherQueue.TryEnqueue(() =>
-            {
-                if (string.Equals(_lastNowPlayingTrack, e.Track, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(_lastNowPlayingArtist, e.Artist, StringComparison.OrdinalIgnoreCase))
-                {
-                    _cachedNowPlayingIsLoved = e.IsLoved;
-                }
-
-                bool changed = false;
-                foreach (var scrobble in _cachedRecentScrobbles)
-                {
-                    if (string.Equals(scrobble.TrackName, e.Track, StringComparison.OrdinalIgnoreCase) &&
-                        string.Equals(scrobble.ArtistName, e.Artist, StringComparison.OrdinalIgnoreCase))
-                    {
-                        scrobble.IsFavorite = e.IsLoved;
-                        changed = true;
-                    }
-                }
-
-                if (changed)
-                {
-                    RenderRecentScrobbles(_cachedRecentScrobbles);
-                }
-            });
         }
 
         private async void RefreshButton_Click(object sender, RoutedEventArgs e)
@@ -595,137 +565,8 @@ namespace FluentScrobbler.Views
                             if (!string.IsNullOrEmpty(username))
                             {
                                 displayName = username;
-                                var userInfoTask = _lastFmService.GetUserInfoAsync(username, forceRefresh: currentForceRefresh);
-
-                                DateTime todayMidnight = DateTime.Today;
-                                long todayUts = new DateTimeOffset(todayMidnight).ToUnixTimeSeconds();
-                                var tracksTodayTask = _lastFmService.GetRecentTracksAsync(username, limit: 200, fromTimestamp: todayUts, forceRefresh: currentForceRefresh);
-                                var recentHistoryTask = _lastFmService.GetRecentTracksAsync(username, limit: 5, forceRefresh: true);
-
-                                await Task.WhenAll(userInfoTask, tracksTodayTask, recentHistoryTask);
-
-                                var userInfo = await userInfoTask;
-                                var tracksToday = await tracksTodayTask;
-                                var recentHistory = await recentHistoryTask;
-
-                                fetchSucceeded = userInfo.HasValue || recentHistory.Count > 0 || tracksToday.Count > 0;
-
-                                var historyTracks = recentHistory.Where(t => !t.IsNowPlaying).Take(5).ToList();
-                                if (historyTracks.Count > 0 || (_cachedRecentScrobbles.Count == 0 && userInfo.HasValue && userInfo.Value.ScrobbleCount == 0))
-                                {
-                                    var historyItems = historyTracks.Select(t => {
-                                        var cached = _cachedRecentScrobbles.FirstOrDefault(c => c.TrackName == t.Name && c.ArtistName == t.Artist && !string.IsNullOrEmpty(c.CoverUrl));
-                                        return new ScrobbleItem
-                                        {
-                                            TrackName = t.Name,
-                                            ArtistName = t.Artist,
-                                            AlbumName = t.Album,
-                                            CoverUrl = cached?.CoverUrl ?? string.Empty,
-                                            Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
-                                            IsNowPlaying = false,
-                                            IsFavorite = t.IsLoved
-                                        };
-                                    }).ToList();
-
-                                    _cachedRecentScrobbles.Clear();
-                                    _cachedRecentScrobbles.AddRange(historyItems);
-                                    RenderRecentScrobbles(historyItems);
-                                    LoadArtProgressively(historyItems, historyTracks.Select(t => (t.Artist, (string?)t.Album, t.Name, (string?)t.AlbumArtUrl)).ToList());
-                                }
-
-                                if (userInfo.HasValue)
-                                {
-                                    if (!string.IsNullOrEmpty(userInfo.Value.DisplayName))
-                                    {
-                                        displayName = userInfo.Value.DisplayName;
-                                    }
-                                    else if (!string.IsNullOrEmpty(userInfo.Value.Username))
-                                    {
-                                        displayName = userInfo.Value.Username;
-                                    }
-                                    ScrobblesTotalText.Text = $"{userInfo.Value.ScrobbleCount:N0}";
-                                    ScrobblesTotalSubtext.Text = "Lifetime scrobbles";
-                                }
-
-                                if (fetchSucceeded)
-                                {
-                                    int scrobblesTodayCount = tracksToday.Count;
-                                    ScrobblesTodayText.Text = $"{scrobblesTodayCount:N0}";
-                                    ScrobblesTodaySubtext.Text = scrobblesTodayCount == 1 ? "1 track scrobbled" : $"{scrobblesTodayCount:N0} tracks scrobbled";
-
-                                    int minutesToday = (int)Math.Round(scrobblesTodayCount * 3.5);
-                                    if (minutesToday >= 60)
-                                    {
-                                        int hrs = minutesToday / 60;
-                                        int mins = minutesToday % 60;
-                                        MinutesTodayText.Text = mins > 0 ? $"{hrs}h {mins}m" : $"{hrs}h";
-                                    }
-                                    else
-                                    {
-                                        MinutesTodayText.Text = $"{minutesToday} mins";
-                                    }
-                                    MinutesTodaySubtext.Text = "Estimated listening time";
-
-                                    if (scrobblesTodayCount == 0)
-                                    {
-                                        TodayVibeText.Text = "Quiet Day";
-                                        TodayVibeSubtext.Text = "No scrobbles yet today";
-                                    }
-                                    else
-                                    {
-                                        var topArtistsToday = tracksToday
-                                            .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
-                                            .GroupBy(t => t.Artist)
-                                            .OrderByDescending(g => g.Count())
-                                            .Take(5)
-                                            .ToList();
-
-                                        var tagScores = new System.Collections.Generic.Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                                        var ignoredTags = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                                        {
-                                            "seen live", "favourites", "favorites", "spotify", "american", "british",
-                                            "male vocalists", "female vocalists", "albums i own", "check out"
-                                        };
-
-                                        var tagTasks = topArtistsToday.Select(async group =>
-                                        {
-                                            var tags = await _lastFmService.GetArtistTopTagsAsync(group.Key, count: 5);
-                                            return (group.Key, PlayCount: group.Count(), Tags: tags);
-                                        }).ToList();
-
-                                        var tagResults = await Task.WhenAll(tagTasks);
-                                        foreach (var (_, playCount, artistTags) in tagResults)
-                                        {
-                                            foreach (var tag in artistTags)
-                                            {
-                                                if (ignoredTags.Contains(tag)) continue;
-
-                                                if (tagScores.ContainsKey(tag))
-                                                {
-                                                    tagScores[tag] += playCount;
-                                                }
-                                                else
-                                                {
-                                                    tagScores[tag] = playCount;
-                                                }
-                                            }
-                                        }
-
-                                        var topTagEntry = tagScores.OrderByDescending(kv => kv.Value).FirstOrDefault();
-                                        if (!string.IsNullOrEmpty(topTagEntry.Key))
-                                        {
-                                            string formattedTag = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(topTagEntry.Key);
-                                            TodayVibeText.Text = formattedTag;
-                                            TodayVibeSubtext.Text = "Top genre today";
-                                        }
-                                        else
-                                        {
-                                            TodayVibeText.Text = "Eclectic";
-                                            TodayVibeSubtext.Text = "Based on today's tracks";
-                                        }
-                                    }
-                                }
                             }
+                            fetchSucceeded = true;
                         }
 
                         int pendingCount = await OfflineCacheService.Instance.GetPendingCountAsync();

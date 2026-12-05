@@ -99,7 +99,7 @@
                         <MenuFlyoutSeparator />
                         <Grid>
                             <TextBlock Text="Project Status" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock Text="Archived (v1.4 Final / BYOK)" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Text="Active (Maintained)" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <MenuFlyoutSeparator />
                         <Grid>
