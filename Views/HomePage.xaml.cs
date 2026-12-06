@@ -35,7 +35,6 @@ namespace FluentScrobbler.Views
         private static string? _cachedNowPlayingTrack;
         private static string? _cachedNowPlayingArtistAlbum;
         private static string? _cachedNowPlayingArtUrl;
-        private static bool _cachedNowPlayingIsLoved;
 
         private string _lastNowPlayingTrack = string.Empty;
         private string _lastNowPlayingArtist = string.Empty;
@@ -767,17 +766,18 @@ namespace FluentScrobbler.Views
 
         private void RenderRecentScrobbles(List<ScrobbleItem> items)
         {
-            if (RecentScrobblesContainer == null) return;
+            if (RecentScrobblesContainer == null || EmptyRecentScrobblesContainer == null) return;
             RecentScrobblesContainer.Children.Clear();
 
             if (items.Count == 0)
             {
-                NoRecentScrobblesText.Visibility = Visibility.Visible;
-                RecentScrobblesContainer.Children.Add(NoRecentScrobblesText);
+                EmptyRecentScrobblesContainer.Visibility = Visibility.Visible;
+                RecentScrobblesContainer.Visibility = Visibility.Collapsed;
                 return;
             }
 
-            NoRecentScrobblesText.Visibility = Visibility.Collapsed;
+            EmptyRecentScrobblesContainer.Visibility = Visibility.Collapsed;
+            RecentScrobblesContainer.Visibility = Visibility.Visible;
             foreach (var item in items)
             {
                 var card = CreateScrobbleCardUI(item);

@@ -262,17 +262,26 @@ namespace FluentScrobbler.Views
                 {
                     Scrobbles.Add(item);
                 }
-                RenderScrobblesList();
             }
 
+            RenderScrobblesList();
             return Task.CompletedTask;
         }
 
         private void RenderScrobblesList()
         {
-            if (ScrobblesItemsContainer == null) return;
+            if (ScrobblesItemsContainer == null || EmptyScrobblesContainer == null) return;
             ScrobblesItemsContainer.Children.Clear();
 
+            if (Scrobbles.Count == 0)
+            {
+                EmptyScrobblesContainer.Visibility = Visibility.Visible;
+                ScrobblesItemsContainer.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            EmptyScrobblesContainer.Visibility = Visibility.Collapsed;
+            ScrobblesItemsContainer.Visibility = Visibility.Visible;
             foreach (var item in Scrobbles)
             {
                 var cardBorder = CreateScrobbleCardUI(item);
