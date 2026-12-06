@@ -33,19 +33,35 @@
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" Margin="0,0,16,0">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock x:Name="AccountTitleText" Text="Login to Lastfm Account" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="AccountTitleText" Text="Connect an Account" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <TextBlock x:Name="AccountSubtitleText" Text="Not connected" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="AccountDetailsText" Text="" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <Button x:Name="ActionButton" Grid.Column="2" VerticalAlignment="Center" Style="{ThemeResource AccentButtonStyle}" Padding="20,10" Click="OnActionButtonClick">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ProgressRing x:Name="ActionButtonRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
-                            <ic:SymbolIcon x:Name="ActionButtonIcon" Symbol="Open" FontSize="16" />
-                            <TextBlock x:Name="ActionButtonText" Text="Login" FontSize="14" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
+                    <DropDownButton x:Name="ConnectDropDownButton" Grid.Column="2" VerticalAlignment="Center" Style="{ThemeResource AccentButtonStyle}" Padding="16,10">
+                        <DropDownButton.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ProgressRing x:Name="ActionButtonRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
+                                <ic:SymbolIcon x:Name="ActionButtonIcon" Symbol="Link" FontSize="16" />
+                                <TextBlock x:Name="ActionButtonText" Text="Connect" FontSize="14" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </DropDownButton.Content>
+                        <DropDownButton.Flyout>
+                            <MenuFlyout x:Name="ConnectMenuFlyout">
+                                <MenuFlyoutItem x:Name="ListenBrainzMenuItem" Text="Connect ListenBrainz" Click="ListenBrainzMenuItem_Click">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="MusicNote2" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Name="LastFmMenuItem" Text="Connect Last.fm" Click="LastFmMenuItem_Click">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="Globe" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
                 </Grid>
             </Border>
 

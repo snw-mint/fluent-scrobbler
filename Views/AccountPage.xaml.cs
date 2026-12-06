@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Windows.Storage.Pickers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using FluentScrobbler.Services;
 
@@ -126,60 +127,109 @@ namespace FluentScrobbler.Views
             }
             else
             {
-                AccountSubtitleText.Text = "Waiting for authorization in browser...";
-                ActionButtonText.Text = "Complete Login";
+                AccountSubtitleText.Text = "Waiting for Last.fm authorization in browser...";
+                ActionButtonText.Text = "Connect";
             }
         }
 
         private Task LoadAccountStateAsync()
         {
-            bool isLoggedIn = _lastFmService.IsLoggedIn();
-            MainWindow.Current?.UpdateNavigationState(isLoggedIn);
+            bool isLastFmLoggedIn = _lastFmService.IsLoggedIn();
+            MainWindow.Current?.UpdateNavigationState(isLastFmLoggedIn);
 
-            if (isLoggedIn)
+            if (isLastFmLoggedIn)
             {
                 var (username, _) = _lastFmService.GetUserSession();
-                AccountTitleText.Text = username ?? "Last.fm User";
+                AccountTitleText.Text = username ?? "Connected User";
                 AccountSubtitleText.Text = "Connected to Last.fm";
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
                 UserAvatarImage.Visibility = Visibility.Collapsed;
                 UserAvatarIcon.Visibility = Visibility.Visible;
 
-                ActionButton.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
-                ActionButton.IsEnabled = true;
-                ActionButtonText.Text = "Log out";
-                ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Open;
+                ConnectDropDownButton.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
+                ConnectDropDownButton.IsEnabled = true;
+                ActionButtonText.Text = "Accounts";
+                ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Link;
+                LastFmMenuItem.Text = $"Disconnect Last.fm ({username})";
                 _dataLoaded = true;
             }
             else
             {
-                AccountTitleText.Text = "Login to Last.fm Account";
+                AccountTitleText.Text = "Connect an Account";
                 AccountSubtitleText.Text = "Not connected";
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
                 UserAvatarImage.Visibility = Visibility.Collapsed;
                 UserAvatarIcon.Visibility = Visibility.Visible;
 
-                ActionButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
-                ActionButton.IsEnabled = true;
-                ActionButtonText.Text = string.IsNullOrEmpty(_currentAuthToken) ? "Login" : "Complete Login";
-                ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Open;
+                ConnectDropDownButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+                ConnectDropDownButton.IsEnabled = true;
+                ActionButtonText.Text = "Connect";
+                ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Link;
+                LastFmMenuItem.Text = string.IsNullOrEmpty(_currentAuthToken) ? "Connect Last.fm" : "Complete Last.fm Login";
             }
 
-            if (ExportConfigButton != null) ExportConfigButton.IsEnabled = isLoggedIn;
-            if (ImportConfigButton != null) ImportConfigButton.IsEnabled = isLoggedIn;
+            ListenBrainzMenuItem.Text = "Connect ListenBrainz";
+
+            if (ExportConfigButton != null) ExportConfigButton.IsEnabled = isLastFmLoggedIn;
+            if (ImportConfigButton != null) ImportConfigButton.IsEnabled = isLastFmLoggedIn;
             if (ConfigBackupDescription != null)
             {
-                ConfigBackupDescription.Text = isLoggedIn
+                ConfigBackupDescription.Text = isLastFmLoggedIn
                     ? "Export your settings to a JSON file or import existing preferences."
-                    : "Log in to your account to export or import your application settings.";
+                    : "Connect an account to export or import your application settings.";
             }
 
             return Task.CompletedTask;
         }
 
-        private async void OnActionButtonClick(object sender, RoutedEventArgs e)
+        private async void ListenBrainzMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            var tokenInput = new PasswordBox
+            {
+                Header = "User Token",
+                PlaceholderText = "Paste your ListenBrainz User Token"
+            };
+
+            var tokenLink = new HyperlinkButton
+            {
+                Content = "Get your User Token on ListenBrainz",
+                NavigateUri = new Uri("https://listenbrainz.org/settings/"),
+                Padding = new Thickness(0)
+            };
+
+            var contentPanel = new StackPanel { Spacing = 10 };
+            contentPanel.Children.Add(new TextBlock
+            {
+                Text = "Enter your ListenBrainz User Token to scrobble and load your listening history.",
+                Style = (Style)Application.Current.Resources["BodyTextBlockStyle"],
+                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                TextWrapping = TextWrapping.Wrap
+            });
+            contentPanel.Children.Add(tokenInput);
+            contentPanel.Children.Add(tokenLink);
+
+            var dialog = new ContentDialog
+            {
+                Title = "Connect ListenBrainz",
+                Content = contentPanel,
+                PrimaryButtonText = "Connect",
+                CloseButtonText = "Cancel",
+                DefaultButton = ContentDialogButton.Primary,
+                IsPrimaryButtonEnabled = false,
+                XamlRoot = this.XamlRoot
+            };
+
+            tokenInput.PasswordChanged += (s, args) =>
+            {
+                dialog.IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(tokenInput.Password);
+            };
+
+            await dialog.ShowAsync();
+        }
+
+        private async void LastFmMenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (_lastFmService.IsLoggedIn())
             {
@@ -193,7 +243,7 @@ namespace FluentScrobbler.Views
             {
                 try
                 {
-                    ActionButton.IsEnabled = false;
+                    ConnectDropDownButton.IsEnabled = false;
                     ActionButtonIcon.Visibility = Visibility.Collapsed;
                     ActionButtonRing.Visibility = Visibility.Visible;
                     ActionButtonRing.IsActive = true;
@@ -217,21 +267,21 @@ namespace FluentScrobbler.Views
 
                     if (!string.IsNullOrEmpty(_currentAuthToken))
                     {
-                        AccountSubtitleText.Text = "Authorize in browser, then click Complete Login";
-                        ActionButtonText.Text = "Complete Login";
+                        AccountSubtitleText.Text = "Authorize Last.fm in browser...";
+                        LastFmMenuItem.Text = "Complete Last.fm Login";
                         await _lastFmService.OpenAuthPageInBrowserAsync(_currentAuthToken);
                         StartAuthPolling(_currentAuthToken);
                     }
                     else
                     {
-                        AccountSubtitleText.Text = "Failed to request token. Please try again.";
-                        ActionButtonText.Text = "Retry Login";
+                        AccountSubtitleText.Text = "Failed to request Last.fm token. Please try again.";
+                        LastFmMenuItem.Text = "Retry Last.fm Login";
                         _currentAuthToken = null;
                     }
                 }
                 finally
                 {
-                    ActionButton.IsEnabled = true;
+                    ConnectDropDownButton.IsEnabled = true;
                     ActionButtonRing.IsActive = false;
                     ActionButtonRing.Visibility = Visibility.Collapsed;
                     ActionButtonIcon.Visibility = Visibility.Visible;
