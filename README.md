@@ -20,7 +20,7 @@
 <p align="center">
   <a href="https://github.com/snw-mint/fluent-scrobbler/releases">Download</a> •
   <a href="https://snw-mint.github.io/fluent-scrobbler/privacy.html">Privacy Policy</a> •
-  <a href="https://snw-mint.github.io/fluent-scrobbler/privacy.html">Contributing</a> •
+  <a href="CONTRIBUTING.md">Contributing</a> •
   <a href="LICENSE">License</a>
 </p>
 
