@@ -11,16 +11,7 @@
   <img src="https://img.shields.io/badge/maintained-message?style=plastic&label=status&color=%232EA44F" alt="status" />
 </p>
 
-> [!NOTE]
-> **Project Status Update**
->
-> Following Last.fm's decision to keep core scrobbling endpoints (`auth.getToken`, `auth.getSession`, `track.updateNowPlaying`, `track.scrobble`) open without a Pro API key, **Fluent Scrobbler is back in active development** (BYOK is no longer required).
->
-> - **Last.fm Scrobbling**: Works out of the box with no API key or Pro subscription required for scrobbling and Now Playing updates.
-> - **ListenBrainz Support**: Native scrobbling, listening history, and statistics powered by ListenBrainz's open API.
-> - **Local History & Offline Queue**: Scrobbles are stored locally in SQLite so you can track history and stats even when using Last.fm alone.
-
-![Fluent Scrobbler](Repo/mockup.webp)
+![Fluent Scrobbler](Repo\banner.png)
 
 <p align="center">
   <strong>A Lightweight, and Modern Scrobbler for Windows 11</strong>
@@ -28,7 +19,8 @@
 
 <p align="center">
   <a href="https://github.com/snw-mint/fluent-scrobbler/releases">Download</a> •
-  <a href="https://listenbrainz.org/">ListenBrainz</a> •
+  <a href="https://snw-mint.github.io/fluent-scrobbler/privacy.html">Privacy Policy</a> •
+  <a href="https://snw-mint.github.io/fluent-scrobbler/privacy.html">Contributing</a> •
   <a href="LICENSE">License</a>
 </p>
 
@@ -65,6 +57,7 @@
 - **Language**: C# (.NET 8.0)
 - **UI Framework**: WinUI 3 / Windows App SDK 1.5+
 - **Media API**: Windows.Media.Control (GlobalSystemMediaTransportControlsSessionManager)
+- **Memory usage:** 5MB-60MB
 
 ## License & Legal Notice
 
