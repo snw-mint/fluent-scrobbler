@@ -48,17 +48,9 @@
                             </StackPanel>
                         </DropDownButton.Content>
                         <DropDownButton.Flyout>
-                            <MenuFlyout x:Name="ConnectMenuFlyout">
-                                <MenuFlyoutItem x:Name="ListenBrainzMenuItem" Text="Connect ListenBrainz" Click="ListenBrainzMenuItem_Click">
-                                    <MenuFlyoutItem.Icon>
-                                        <ic:SymbolIcon Symbol="MusicNote2" />
-                                    </MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                                <MenuFlyoutItem x:Name="LastFmMenuItem" Text="Connect Last.fm" Click="LastFmMenuItem_Click">
-                                    <MenuFlyoutItem.Icon>
-                                        <ic:SymbolIcon Symbol="Globe" />
-                                    </MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
+                            <MenuFlyout x:Name="ConnectMenuFlyout" Placement="Bottom">
+                                <MenuFlyoutItem x:Name="ListenBrainzMenuItem" Text="Connect ListenBrainz" Click="ListenBrainzMenuItem_Click" />
+                                <MenuFlyoutItem x:Name="LastFmMenuItem" Text="Connect Last.fm" Click="LastFmMenuItem_Click" />
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>

@@ -13,6 +13,7 @@ namespace FluentScrobbler.Views
     public sealed partial class AccountPage : Page
     {
         private readonly LastFmService _lastFmService = new();
+        private readonly ListenBrainzProvider _listenBrainzProvider = new();
         private string? _currentAuthToken;
         private bool _dataLoaded;
         private System.Threading.CancellationTokenSource? _authPollCts;
@@ -134,14 +135,22 @@ namespace FluentScrobbler.Views
 
         private Task LoadAccountStateAsync()
         {
+            bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
             bool isLastFmLoggedIn = _lastFmService.IsLoggedIn();
-            MainWindow.Current?.UpdateNavigationState(isLastFmLoggedIn);
+            bool isAnyLoggedIn = isLbLoggedIn || isLastFmLoggedIn;
+            MainWindow.Current?.UpdateNavigationState(isAnyLoggedIn);
 
-            if (isLastFmLoggedIn)
+            var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
+            var (lfmUsername, _) = _lastFmService.GetUserSession();
+
+            if (isAnyLoggedIn)
             {
-                var (username, _) = _lastFmService.GetUserSession();
-                AccountTitleText.Text = username ?? "Connected User";
-                AccountSubtitleText.Text = "Connected to Last.fm";
+                var connectedNames = new List<string>(2);
+                if (isLbLoggedIn) connectedNames.Add("ListenBrainz");
+                if (isLastFmLoggedIn) connectedNames.Add("Last.fm");
+
+                AccountTitleText.Text = lbUsername ?? lfmUsername ?? "Connected User";
+                AccountSubtitleText.Text = $"Connected to {string.Join(" • ", connectedNames)}";
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
                 UserAvatarImage.Visibility = Visibility.Collapsed;
@@ -151,7 +160,6 @@ namespace FluentScrobbler.Views
                 ConnectDropDownButton.IsEnabled = true;
                 ActionButtonText.Text = "Accounts";
                 ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Link;
-                LastFmMenuItem.Text = $"Disconnect Last.fm ({username})";
                 _dataLoaded = true;
             }
             else
@@ -167,16 +175,21 @@ namespace FluentScrobbler.Views
                 ConnectDropDownButton.IsEnabled = true;
                 ActionButtonText.Text = "Connect";
                 ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Link;
-                LastFmMenuItem.Text = string.IsNullOrEmpty(_currentAuthToken) ? "Connect Last.fm" : "Complete Last.fm Login";
             }
 
-            ListenBrainzMenuItem.Text = "Connect ListenBrainz";
+            ListenBrainzMenuItem.Text = isLbLoggedIn
+                ? $"Disconnect ListenBrainz ({lbUsername})"
+                : "Connect ListenBrainz";
 
-            if (ExportConfigButton != null) ExportConfigButton.IsEnabled = isLastFmLoggedIn;
-            if (ImportConfigButton != null) ImportConfigButton.IsEnabled = isLastFmLoggedIn;
+            LastFmMenuItem.Text = isLastFmLoggedIn
+                ? $"Disconnect Last.fm ({lfmUsername})"
+                : (string.IsNullOrEmpty(_currentAuthToken) ? "Connect Last.fm" : "Complete Last.fm Login");
+
+            if (ExportConfigButton != null) ExportConfigButton.IsEnabled = isAnyLoggedIn;
+            if (ImportConfigButton != null) ImportConfigButton.IsEnabled = isAnyLoggedIn;
             if (ConfigBackupDescription != null)
             {
-                ConfigBackupDescription.Text = isLastFmLoggedIn
+                ConfigBackupDescription.Text = isAnyLoggedIn
                     ? "Export your settings to a JSON file or import existing preferences."
                     : "Connect an account to export or import your application settings.";
             }
@@ -186,10 +199,26 @@ namespace FluentScrobbler.Views
 
         private async void ListenBrainzMenuItem_Click(object sender, RoutedEventArgs e)
         {
+            if (_listenBrainzProvider.IsLoggedIn())
+            {
+                _listenBrainzProvider.ClearUserSession();
+                _dataLoaded = false;
+                await LoadAccountStateAsync();
+                return;
+            }
+
             var tokenInput = new PasswordBox
             {
                 Header = "User Token",
                 PlaceholderText = "Paste your ListenBrainz User Token"
+            };
+
+            var errorText = new TextBlock
+            {
+                Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+                Foreground = new SolidColorBrush(Microsoft.UI.Colors.IndianRed),
+                TextWrapping = TextWrapping.Wrap,
+                Visibility = Visibility.Collapsed
             };
 
             var tokenLink = new HyperlinkButton
@@ -208,6 +237,7 @@ namespace FluentScrobbler.Views
                 TextWrapping = TextWrapping.Wrap
             });
             contentPanel.Children.Add(tokenInput);
+            contentPanel.Children.Add(errorText);
             contentPanel.Children.Add(tokenLink);
 
             var dialog = new ContentDialog
@@ -223,10 +253,43 @@ namespace FluentScrobbler.Views
 
             tokenInput.PasswordChanged += (s, args) =>
             {
+                errorText.Visibility = Visibility.Collapsed;
                 dialog.IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(tokenInput.Password);
             };
 
-            await dialog.ShowAsync();
+            dialog.PrimaryButtonClick += async (s, args) =>
+            {
+                var deferral = args.GetDeferral();
+                try
+                {
+                    dialog.IsPrimaryButtonEnabled = false;
+                    tokenInput.IsEnabled = false;
+                    var (success, username, errorMessage) = await _listenBrainzProvider.ValidateAndSaveTokenAsync(tokenInput.Password);
+                    if (success && !string.IsNullOrEmpty(username))
+                    {
+                        NotificationService.ShowAuthSuccessNotification(username);
+                    }
+                    else
+                    {
+                        args.Cancel = true;
+                        errorText.Text = errorMessage ?? "Invalid user token.";
+                        errorText.Visibility = Visibility.Visible;
+                        dialog.IsPrimaryButtonEnabled = true;
+                        tokenInput.IsEnabled = true;
+                    }
+                }
+                finally
+                {
+                    deferral.Complete();
+                }
+            };
+
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                _dataLoaded = false;
+                await LoadAccountStateAsync();
+            }
         }
 
         private async void LastFmMenuItem_Click(object sender, RoutedEventArgs e)

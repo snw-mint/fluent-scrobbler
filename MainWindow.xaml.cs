@@ -698,22 +698,30 @@ namespace FluentScrobbler
 
         private void NavView_Loaded(object sender, RoutedEventArgs e)
         {
-            var service = new LastFmService();
-            bool isLoggedIn = service.IsLoggedIn();
+            var lastFmService = new LastFmService();
+            var listenBrainzProvider = new ListenBrainzProvider();
+            bool isLoggedIn = listenBrainzProvider.IsLoggedIn() || lastFmService.IsLoggedIn();
             UpdateNavigationState(isLoggedIn);
 
             ScrobblerBackgroundService.Instance.Start();
             OfflineCacheWorker.Instance.Start();
 
-            LastFmService.SessionInvalidated += (s, e) =>
+            void HandleSessionInvalidated()
             {
                 this.DispatcherQueue.TryEnqueue(() =>
                 {
-                    UpdateNavigationState(false);
-                    ContentFrame.Navigate(typeof(AccountPage));
-                    SetSelectedItemByTag("AccountPage");
+                    bool anyLoggedIn = listenBrainzProvider.IsLoggedIn() || lastFmService.IsLoggedIn();
+                    UpdateNavigationState(anyLoggedIn);
+                    if (!anyLoggedIn)
+                    {
+                        ContentFrame.Navigate(typeof(AccountPage));
+                        SetSelectedItemByTag("AccountPage");
+                    }
                 });
-            };
+            }
+
+            LastFmService.SessionInvalidated += (s, args) => HandleSessionInvalidated();
+            ListenBrainzProvider.SessionInvalidated += (s, args) => HandleSessionInvalidated();
 
             UpdateService.Instance.UpdateStatusChanged += (s, e) =>
             {

@@ -26,7 +26,7 @@ namespace FluentScrobbler.Services
         private static readonly Lazy<ScrobblerBackgroundService> _instance = new(() => new ScrobblerBackgroundService());
         public static ScrobblerBackgroundService Instance => _instance.Value;
 
-        private readonly IScrobbleProvider[] _providers = new IScrobbleProvider[] { new LastFmService() };
+        private readonly IScrobbleProvider[] _providers = new IScrobbleProvider[] { new ListenBrainzProvider(), new LastFmService() };
         private readonly MediaArtResolver _mediaArtResolver = new();
         private readonly WindowsMediaService _windowsMediaService = new();
         private readonly ILegacyPlayerWatcher _legacyPlayerWatcher = LegacyPlayerWatcher.Instance;
