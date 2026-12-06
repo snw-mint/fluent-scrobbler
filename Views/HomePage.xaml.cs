@@ -565,15 +565,8 @@ namespace FluentScrobbler.Views
                     _pendingForceRefresh = false;
                     forceRefresh = false;
 
-                    int hour = DateTime.Now.Hour;
-                    string greeting = hour switch
-                    {
-                        >= 5 and < 12 => "Good morning",
-                        >= 12 and < 18 => "Good afternoon",
-                        _ => "Good evening"
-                    };
-
                     string displayName = "User";
+                    int scrobblesTodayCount = 0;
                     bool fetchSucceeded = false;
 
                     try
@@ -663,7 +656,7 @@ namespace FluentScrobbler.Views
                         ScrobblesTotalText.Text = totalScrobbles > 0 ? $"{totalScrobbles:N0}" : "00";
                         ScrobblesTotalSubtext.Text = usingListenBrainz ? "Lifetime listens" : "Local scrobbles";
 
-                        int scrobblesTodayCount = tracksToday.Count;
+                        scrobblesTodayCount = tracksToday.Count;
                         ScrobblesTodayText.Text = scrobblesTodayCount > 0 ? $"{scrobblesTodayCount:N0}" : "00";
                         ScrobblesTodaySubtext.Text = scrobblesTodayCount == 1 ? "1 track scrobbled" : $"{scrobblesTodayCount:N0} tracks scrobbled";
 
@@ -753,8 +746,13 @@ namespace FluentScrobbler.Views
                         continue;
                     }
 
-                    DashboardTitleText.Text = $"{greeting}, {displayName}";
-                    DashboardSubtitleText.Text = "Welcome back! Here is a summary of your activity today.";
+                    DashboardTitleText.Text = BuildDashboardGreeting(displayName);
+                    DashboardSubtitleText.Text = scrobblesTodayCount switch
+                    {
+                        0 => "Nothing scrobbled yet today. Hit play to get started.",
+                        1 => "1 track scrobbled so far today.",
+                        _ => $"{scrobblesTodayCount:N0} tracks scrobbled so far today."
+                    };
                     if (fetchSucceeded)
                     {
                         _dashboardLoaded = true;
@@ -768,6 +766,41 @@ namespace FluentScrobbler.Views
             {
                 _isLoadingDashboard = false;
             }
+        }
+
+        private static string BuildDashboardGreeting(string displayName)
+        {
+            int hour = DateTime.Now.Hour;
+            string[] templates = hour switch
+            {
+                >= 5 and < 12 => new[]
+                {
+                    "Good morning, {0}",
+                    "Morning, {0}",
+                    "Ready for some morning tunes, {0}?"
+                },
+                >= 12 and < 18 => new[]
+                {
+                    "Good afternoon, {0}",
+                    "Hey {0}",
+                    "Spinning anything good, {0}?"
+                },
+                >= 18 and < 23 => new[]
+                {
+                    "Good evening, {0}",
+                    "Evening, {0}",
+                    "Unwinding with music, {0}?"
+                },
+                _ => new[]
+                {
+                    "Late night listening, {0}",
+                    "Still up, {0}?",
+                    "Night owl session, {0}"
+                }
+            };
+
+            string template = templates[Random.Shared.Next(templates.Length)];
+            return string.Format(template, displayName);
         }
 
         private void QuickAction_Click(object sender, RoutedEventArgs e)
