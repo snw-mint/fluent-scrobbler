@@ -956,12 +956,12 @@ namespace FluentScrobbler.Services
 
         private async Task UpdateDiscordPresenceAsync(string track, string artist, string album, long fallbackStart)
         {
+            if (SettingsService.GetSetting("DiscordRichPresence") != "true") return;
+
             long seq = Interlocked.Increment(ref _discordUpdateSeq);
             try
             {
-                string? val = SettingsService.GetSetting("DiscordRichPresence");
-                LogService.LogInfo($"[Discord RPC] UpdatePresence: setting={val}, track='{track}', artist='{artist}'");
-                if (val != "true") return;
+                LogService.LogInfo($"[Discord RPC] UpdatePresence: track='{track}', artist='{artist}'");
 
                 long start = fallbackStart;
                 long? end = null;
@@ -1016,13 +1016,12 @@ namespace FluentScrobbler.Services
         private async Task ClearDiscordPresenceAsync()
         {
             Interlocked.Increment(ref _discordUpdateSeq);
+            if (!DiscordRpcService.Instance.IsConnected) return;
+
             try
             {
                 LogService.LogInfo("[Discord RPC] ClearPresence called");
-                if (DiscordRpcService.Instance.IsConnected)
-                {
-                    await DiscordRpcService.Instance.ClearActivityAsync();
-                }
+                await DiscordRpcService.Instance.ClearActivityAsync();
             }
             catch (Exception ex)
             {
