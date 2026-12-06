@@ -133,6 +133,60 @@
               "https://github.com/snw-mint/fluent-scrobbler/releases",
               "https://apps.microsoft.com/detail/9n5rmd87spvm"
             ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://snw-mint.github.io/fluent-scrobbler/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Fluent Scrobbler support both Last.fm and ListenBrainz?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. You can connect Last.fm, ListenBrainz, or both accounts simultaneously. Fluent Scrobbler sends Now Playing and scrobbles to every connected service while showing ListenBrainz history and local SQLite stats."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need a Last.fm Pro subscription or custom API key?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Fluent Scrobbler v2.0 works out of the box with Last.fm free scrobbling and authentication endpoints, alongside full ListenBrainz integration and local SQLite listening history."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which music players and apps work on Windows?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Any media app or browser integrated with Windows System Media Transport Controls (SMTC) such as Spotify, Apple Music, Tidal, YouTube Music, and SoundCloud, plus legacy players like Winamp and AIMP. VLC works with the vlc-win10smtc plugin."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What happens if my internet connection drops?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Failed scrobbles are queued locally per provider in SQLite and automatically synced when your connection returns."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Fluent Scrobbler include Discord Rich Presence and a system tray mode?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Fluent Scrobbler offers optional real-time Discord Rich Presence with album artwork, a compact Windows 11 system tray quick flyout, and optional startup minimized to tray."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Fluent Scrobbler free and open source?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Fluent Scrobbler is 100% free and open source under the GPL-3.0 license, with zero telemetry, zero ads, and credentials stored locally in the Windows Credential Locker."
+                }
+              }
+            ]
           }
         ]
       }
@@ -424,6 +478,89 @@
               alt="Fluent Scrobbler account settings for Last.fm and ListenBrainz with offline cache status"
               class="showcase-img" width="2048" height="1152" loading="lazy" decoding="async" />
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="faq-header">
+          <h2 id="faq-heading" class="section-title">Frequently Asked Questions</h2>
+          <p class="faq-subtitle">Everything you need to know about scrobbling to Last.fm and ListenBrainz on Windows.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>Does Fluent Scrobbler support both Last.fm and ListenBrainz?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.22 8.47a.75.75 0 0 1 1.06 0L12 15.19l6.72-6.72a.75.75 0 1 1 1.06 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L4.22 9.53a.75.75 0 0 1 0-1.06" fill="currentColor" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              <p>Yes. You can connect Last.fm, ListenBrainz, or both accounts simultaneously. Fluent Scrobbler sends Now Playing and scrobbles to every connected service while showing ListenBrainz history and local SQLite stats.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>Do I need a Last.fm Pro subscription or custom API key?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.22 8.47a.75.75 0 0 1 1.06 0L12 15.19l6.72-6.72a.75.75 0 1 1 1.06 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L4.22 9.53a.75.75 0 0 1 0-1.06" fill="currentColor" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              <p>No. Fluent Scrobbler v2.0 works out of the box with Last.fm free scrobbling and authentication endpoints, alongside full ListenBrainz integration and local SQLite listening history.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>Which music players and apps work on Windows?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.22 8.47a.75.75 0 0 1 1.06 0L12 15.19l6.72-6.72a.75.75 0 1 1 1.06 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L4.22 9.53a.75.75 0 0 1 0-1.06" fill="currentColor" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              <p>Any media app or browser integrated with Windows System Media Transport Controls (SMTC) such as Spotify, Apple Music, Tidal, YouTube Music, and SoundCloud, plus legacy players like Winamp and AIMP. VLC works with the vlc-win10smtc plugin.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>What happens if my internet connection drops?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.22 8.47a.75.75 0 0 1 1.06 0L12 15.19l6.72-6.72a.75.75 0 1 1 1.06 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L4.22 9.53a.75.75 0 0 1 0-1.06" fill="currentColor" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              <p>Failed scrobbles are queued locally per provider in SQLite and automatically synced when your connection returns.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>Does Fluent Scrobbler include Discord Rich Presence and a system tray mode?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.22 8.47a.75.75 0 0 1 1.06 0L12 15.19l6.72-6.72a.75.75 0 1 1 1.06 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L4.22 9.53a.75.75 0 0 1 0-1.06" fill="currentColor" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              <p>Yes. Fluent Scrobbler offers optional real-time Discord Rich Presence with album artwork, a compact Windows 11 system tray quick flyout, and optional startup minimized to tray.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>Is Fluent Scrobbler free and open source?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.22 8.47a.75.75 0 0 1 1.06 0L12 15.19l6.72-6.72a.75.75 0 1 1 1.06 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L4.22 9.53a.75.75 0 0 1 0-1.06" fill="currentColor" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              <p>Yes. Fluent Scrobbler is 100% free and open source under the GPL-3.0 license, with zero telemetry, zero ads, and credentials stored locally in the Windows Credential Locker.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
