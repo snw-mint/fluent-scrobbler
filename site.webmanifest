@@ -1,15 +1,15 @@
 {
   "name": "Fluent Scrobbler",
   "short_name": "FluentScrobbler",
-  "description": "A Native Scrobbler for Windows 11",
+  "description": "A Native Last.fm & ListenBrainz Scrobbler for Windows 11",
   "icons": [
     {
-      "src": "/android-chrome-192x192.png",
+      "src": "./android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/android-chrome-512x512.png",
+      "src": "./android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
@@ -17,5 +17,5 @@
   "theme_color": "#0f6cbd",
   "background_color": "#ffffff",
   "display": "standalone",
-  "start_url": "/index.html"
+  "start_url": "./"
 }

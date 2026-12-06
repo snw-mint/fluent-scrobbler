@@ -4,33 +4,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fluent Scrobbler - Native Last.fm Scrobbler for Windows 11</title>
-  <meta name="title" content="Fluent Scrobbler - Native Last.fm Scrobbler for Windows 11" />
+  <title>Fluent Scrobbler - Native Last.fm &amp; ListenBrainz Scrobbler for Windows 11</title>
+  <meta name="title" content="Fluent Scrobbler - Native Last.fm &amp; ListenBrainz Scrobbler for Windows 11" />
   <meta name="description"
-    content="Fluent Scrobbler is a native, open-source Windows 11 scrobbler for Last.fm. Track media playback automatically with Windows System Media Controls, offline caching, and zero telemetry." />
+    content="Free, open-source Windows 11 &amp; 10 scrobbler for Last.fm and ListenBrainz. Automatic SMTC &amp; Winamp tracking, Discord Rich Presence, offline SQLite queue, zero telemetry." />
   <meta name="keywords"
-    content="fluent scrobbler, last.fm scrobbler, windows 11 scrobbler, winui 3, native scrobbler, windows media scrobbler, open source scrobbler, lastfm windows, music scrobbler" />
+    content="fluent scrobbler, last.fm scrobbler, listenbrainz scrobbler, listenbrainz windows, windows 11 scrobbler, winui 3 scrobbler, native windows scrobbler, spotify scrobbler windows, apple music scrobbler windows, winamp scrobbler, aimp scrobbler, discord rich presence music, open source scrobbler" />
   <meta name="google-site-verification" content="o8yUQzgwJaDdduUxp62pQBIaOHGTHUSK1EhFHfpFtI4" />
-  <meta name="author" content="snw-mint" />
-  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Snow Mint" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="language" content="English" />
   <meta name="application-name" content="Fluent Scrobbler" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://snw-mint.github.io/fluent-scrobbler/" />
-  <meta property="og:title" content="Fluent Scrobbler - Native Last.fm Scrobbler for Windows 11" />
+  <meta property="og:title" content="Fluent Scrobbler - Native Last.fm &amp; ListenBrainz Scrobbler for Windows 11" />
   <meta property="og:description"
-    content="Fluent Scrobbler is a native, open-source Windows 11 scrobbler for Last.fm with system media controls, offline cache, and zero telemetry." />
+    content="Free, open-source Windows 11 &amp; 10 scrobbler for Last.fm and ListenBrainz with automatic system media tracking, Discord Rich Presence, and offline SQLite cache." />
   <meta property="og:image" content="https://snw-mint.github.io/fluent-scrobbler/assets/og-image.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:alt" content="Fluent Scrobbler desktop interface preview" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Fluent Scrobbler for Windows 11 - Last.fm and ListenBrainz scrobbling dashboard" />
   <meta property="og:site_name" content="Fluent Scrobbler" />
   <meta property="og:locale" content="en_US" />
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://snw-mint.github.io/fluent-scrobbler/" />
-  <meta property="twitter:title" content="Fluent Scrobbler - Native Last.fm Scrobbler for Windows 11" />
-  <meta property="twitter:description"
-    content="Fluent Scrobbler is a native, open-source Windows 11 scrobbler for Last.fm with system media controls, offline cache, and zero telemetry." />
-  <meta property="twitter:image" content="https://snw-mint.github.io/fluent-scrobbler/assets/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://snw-mint.github.io/fluent-scrobbler/" />
+  <meta name="twitter:title" content="Fluent Scrobbler - Native Last.fm &amp; ListenBrainz Scrobbler for Windows 11" />
+  <meta name="twitter:description"
+    content="Free, open-source Windows 11 &amp; 10 scrobbler for Last.fm and ListenBrainz with automatic system media tracking, Discord Rich Presence, and offline SQLite cache." />
+  <meta name="twitter:image" content="https://snw-mint.github.io/fluent-scrobbler/assets/og-image.jpg" />
+  <meta name="twitter:image:alt" content="Fluent Scrobbler for Windows 11 - Last.fm and ListenBrainz scrobbling dashboard" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
@@ -38,6 +41,8 @@
   <meta name="theme-color" content="#0f6cbd" />
   <link rel="canonical" href="https://snw-mint.github.io/fluent-scrobbler/" />
   <link rel="alternate" hreflang="en" href="https://snw-mint.github.io/fluent-scrobbler/" />
+  <link rel="alternate" hreflang="x-default" href="https://snw-mint.github.io/fluent-scrobbler/" />
+  <link rel="preload" as="image" href="assets/main.webp" fetchpriority="high" />
   <link rel="stylesheet" href="style.css" />
   <script>
     (() => {
@@ -49,47 +54,95 @@
       } catch (e) { }
     })();
   </script>
-  <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Fluent Scrobbler",
-        "url": "https://snw-mint.github.io/fluent-scrobbler/"
-      }
-    </script>
   <script id="software-schema" type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Fluent Scrobbler",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Windows 10, Windows 11",
-        "description": "A native, open-source Last.fm scrobbler for Windows 11 built with WinUI 3, featuring automatic Windows System Media Transport Controls tracking, offline caching, and zero telemetry.",
-        "url": "https://snw-mint.github.io/fluent-scrobbler/",
-        "image": "https://snw-mint.github.io/fluent-scrobbler/assets/main.webp",
-        "downloadUrl": "https://snw-mint.github.io/fluent-scrobbler/download.html",
-        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-        "author": {
-          "@type": "Person",
-          "name": "snow mint",
-          "url": "https://github.com/snw-mint"
-        },
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "sameAs": ["https://github.com/snw-mint/fluent-scrobbler", "https://github.com/snw-mint/fluent-scrobbler/releases"]
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://snw-mint.github.io/fluent-scrobbler/#website",
+            "name": "Fluent Scrobbler",
+            "url": "https://snw-mint.github.io/fluent-scrobbler/",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://snw-mint.github.io/fluent-scrobbler/#webpage",
+            "url": "https://snw-mint.github.io/fluent-scrobbler/",
+            "name": "Fluent Scrobbler - Native Last.fm & ListenBrainz Scrobbler for Windows 11",
+            "description": "Free, open-source Windows 11 and Windows 10 scrobbler for Last.fm and ListenBrainz built with WinUI 3.",
+            "inLanguage": "en",
+            "isPartOf": {
+              "@id": "https://snw-mint.github.io/fluent-scrobbler/#website"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://snw-mint.github.io/fluent-scrobbler/assets/og-image.jpg",
+              "width": 1200,
+              "height": 630
+            },
+            "about": {
+              "@id": "https://snw-mint.github.io/fluent-scrobbler/#application"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://snw-mint.github.io/fluent-scrobbler/#application",
+            "name": "Fluent Scrobbler",
+            "softwareVersion": "2.0.0",
+            "applicationCategory": "MultimediaApplication",
+            "applicationSubCategory": "Music Scrobbler",
+            "operatingSystem": "Windows 10 version 1809+, Windows 11",
+            "processorRequirements": "x64, ARM64",
+            "description": "A native, open-source Last.fm and ListenBrainz scrobbler for Windows 11 and Windows 10 built with WinUI 3, featuring automatic System Media Transport Controls tracking, Winamp and AIMP legacy player support, Discord Rich Presence, local SQLite history, offline caching, and zero telemetry.",
+            "url": "https://snw-mint.github.io/fluent-scrobbler/",
+            "image": "https://snw-mint.github.io/fluent-scrobbler/assets/main.webp",
+            "screenshot": [
+              "https://snw-mint.github.io/fluent-scrobbler/assets/main.webp",
+              "https://snw-mint.github.io/fluent-scrobbler/assets/section1.webp",
+              "https://snw-mint.github.io/fluent-scrobbler/assets/section2.webp",
+              "https://snw-mint.github.io/fluent-scrobbler/assets/section.webp",
+              "https://snw-mint.github.io/fluent-scrobbler/assets/section4.webp"
+            ],
+            "downloadUrl": "https://snw-mint.github.io/fluent-scrobbler/download.html",
+            "installUrl": "https://apps.microsoft.com/detail/9n5rmd87spvm",
+            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+            "isAccessibleForFree": true,
+            "featureList": [
+              "Simultaneous Last.fm and ListenBrainz scrobbling",
+              "Automatic Windows System Media Transport Controls (SMTC) detection",
+              "Legacy player support for Winamp and AIMP",
+              "Real-time Discord Rich Presence with album art",
+              "Local SQLite scrobble history and offline sync queue",
+              "Native WinUI 3 Fluent Design with Mica and System Tray flyout"
+            ],
+            "author": {
+              "@type": "Person",
+              "name": "Snow Mint",
+              "url": "https://github.com/snw-mint"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "sameAs": [
+              "https://github.com/snw-mint/fluent-scrobbler",
+              "https://github.com/snw-mint/fluent-scrobbler/releases",
+              "https://apps.microsoft.com/detail/9n5rmd87spvm"
+            ]
+          }
+        ]
       }
     </script>
 </head>
 
 <body>
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Primary">
     <div class="container nav-content">
       <div class="nav-left">
         <div class="logo">
-          <img class="logo-mark" src="logo.webp" alt="Fluent Scrobbler logo" />
+          <img class="logo-mark" src="logo.webp" alt="Fluent Scrobbler logo" width="30" height="30" decoding="async" />
           <span>Fluent Scrobbler</span>
         </div>
         <div class="nav-divider"></div>
@@ -126,17 +179,17 @@
     </div>
   </nav>
 
+  <main id="main-content">
   <header class="hero" id="overview">
     <div class="container hero-content">
       <h1 class="title">
         A Native Scrobbler for
         <span class="gradient-text">Windows 11</span>
       </h1>
-      <p class="subtitle">Track what you listen to across all your Windows media players with a clean, native desktop
-        experience.</p>
+      <p class="subtitle">Track what you listen to across Spotify, Apple Music, browsers, and desktop players to Last.fm and ListenBrainz with a native WinUI 3 experience.</p>
 
       <a href="download.html" class="main-download-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path
             d="M18.2498 20.5009C18.664 20.5008 19 20.8365 19 21.2507C19 21.6649 18.6644 22.0008 18.2502 22.0047C4.836 22.0048 4.5 21.6691 4.5 21.2549C4.5 20.8407 4.83557 20.5048 5.24978 20.5047L18.2498 20.5009ZM11.6482 2.01271L11.75 2.00586C12.1297 2.00586 12.4435 2.28801 12.4932 2.65409L12.5 2.75586L12.499 16.4409L16.2208 12.7205C16.4871 12.4543 16.9038 12.4301 17.1974 12.648L17.2815 12.7206C17.5477 12.9869 17.5719 13.4036 17.354 13.6972L17.2814 13.7813L12.2837 18.7779C12.0176 19.044 11.6012 19.0683 11.3076 18.8507L11.2235 18.7782L6.22003 13.7816C5.92694 13.4889 5.92661 13.014 6.21931 12.7209C6.48539 12.4545 6.90204 12.43 7.1958 12.6477L7.27997 12.7202L10.999 16.4339L11 2.75586C11 2.37616 11.2822 2.06237 11.6482 2.01271L11.75 2.00586L11.6482 2.01271Z"
             fill="#fff" />
@@ -144,16 +197,17 @@
         <span>Download Fluent Scrobbler</span>
       </a>
       <p class="download-disclaimer">Fluent Scrobbler is an independent open-source project and is not affiliated with,
-        endorsed by, or sponsored by Microsoft Corporation or Last.fm.</p>
+        endorsed by, or sponsored by Microsoft Corporation, Last.fm, or ListenBrainz.</p>
 
       <div class="hero-visual-container">
-        <img id="hero-fallback" class="fluent-media" src="assets/main.webp" alt="Fluent Scrobbler Interface" />
+        <img id="hero-fallback" class="fluent-media" src="assets/main.webp" alt="Fluent Scrobbler Windows 11 dashboard showing Last.fm and ListenBrainz scrobble activity" width="2731" height="1536" fetchpriority="high" decoding="async" />
       </div>
     </div>
   </header>
 
   <section class="featured-section" aria-label="Featured Highlights">
     <div class="container">
+      <h2 class="sr-only">Core Highlights</h2>
       <div class="featured-grid">
         <div class="featured-card">
           <div class="featured-card-icon">
@@ -248,14 +302,14 @@
     <div class="container">
       <div class="showcase-row">
         <div class="showcase-content">
-          <h2 class="showcase-title">Live Scrobbles & Recent History</h2>
+          <h2 class="showcase-title">Live Scrobbles &amp; Recent History</h2>
           <p class="showcase-desc">Browse your complete scrobbling feed in real time directly inside a native Windows
             interface.</p>
           <p class="showcase-desc">Track submission statuses, view now playing details, and monitor your listening
-            statistics with instant Last.fm synchronization.</p>
+            statistics with ListenBrainz sync and local SQLite history.</p>
           <a href="download.html" class="feature-cta-btn">
             <span class="cta-icon-box">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path
                   d="M8.46967 4.21967C8.17678 4.51256 8.17678 4.98744 8.46967 5.28033L15.1893 12L8.46967 18.7197C8.17678 19.0126 8.17678 19.4874 8.46967 19.7803C8.76256 20.0732 9.23744 20.0732 9.53033 19.7803L16.7803 12.5303C17.0732 12.2374 17.0732 11.7626 16.7803 11.4697L9.53033 4.21967C9.23744 3.92678 8.76256 3.92678 8.46967 4.21967Z"
                   fill="#fff" />
@@ -265,8 +319,8 @@
           </a>
         </div>
         <div class="showcase-image-wrapper">
-          <img src="assets/section1.webp" alt="Live Scrobbles & Recent History" class="showcase-img" width="2731"
-            height="1536" />
+          <img src="assets/section1.webp" alt="Fluent Scrobbler live scrobbles feed and recent listening history in Windows 11" class="showcase-img" width="2560"
+            height="1440" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
@@ -293,8 +347,8 @@
           </a>
         </div>
         <div class="showcase-image-wrapper">
-          <img src="assets/section2.webp" alt="Unobtrusive System Tray Integration" class="showcase-img" width="2731"
-            height="1536" />
+          <img src="assets/section2.webp" alt="Fluent Scrobbler Windows 11 system tray quick flyout window" class="showcase-img" width="2560"
+            height="1440" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
@@ -321,8 +375,8 @@
           </a>
         </div>
         <div class="showcase-image-wrapper">
-          <img src="assets/section.webp" alt="Granular Settings & Customization" class="showcase-img" width="2731"
-            height="1536" />
+          <img src="assets/section.webp" alt="Fluent Scrobbler source filtering, track rules, and Windows 11 Mica theme settings" class="showcase-img" width="2560"
+            height="1440" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
@@ -332,14 +386,14 @@
     <div class="container">
       <div class="showcase-row row-reverse">
         <div class="showcase-content">
-          <h2 class="showcase-title">Secure Account & Data Control</h2>
-          <p class="showcase-desc">Connect your Last.fm account effortlessly with direct authorization, keeping
-            credentials protected in the Windows Credential Locker.</p>
-          <p class="showcase-desc">Enjoy full ownership of your data with one-click account disconnection and zero
-            telemetry or background tracking.</p>
+          <h2 class="showcase-title">Multi-Account &amp; Offline Control</h2>
+          <p class="showcase-desc">Connect Last.fm and ListenBrainz simultaneously, keeping your session tokens encrypted
+            inside the native Windows Credential Locker.</p>
+          <p class="showcase-desc">Enjoy full ownership of your listening data with local SQLite offline caching,
+            one-click account disconnection, and zero telemetry.</p>
           <a href="download.html" class="feature-cta-btn">
             <span class="cta-icon-box">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path
                   d="M8.46967 4.21967C8.17678 4.51256 8.17678 4.98744 8.46967 5.28033L15.1893 12L8.46967 18.7197C8.17678 19.0126 8.17678 19.4874 8.46967 19.7803C8.76256 20.0732 9.23744 20.0732 9.53033 19.7803L16.7803 12.5303C17.0732 12.2374 17.0732 11.7626 16.7803 11.4697L9.53033 4.21967C9.23744 3.92678 8.76256 3.92678 8.46967 4.21967Z"
                   fill="#fff" />
@@ -349,8 +403,8 @@
           </a>
         </div>
         <div class="showcase-image-wrapper">
-          <img src="assets/section4.webp" alt="Secure Account & Data Control" class="showcase-img" width="2731"
-            height="1536" />
+          <img src="assets/section4.webp" alt="Fluent Scrobbler account settings for Last.fm and ListenBrainz with offline cache status" class="showcase-img" width="2560"
+            height="1440" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
@@ -358,9 +412,9 @@
 
   <section id="download" class="download-section">
     <div class="container">
-      <img class="download-section-logo" src="logo.webp" alt="Fluent Scrobbler logo" />
+      <img class="download-section-logo" src="logo.webp" alt="Fluent Scrobbler logo" width="48" height="48" loading="lazy" decoding="async" />
       <h2 class="section-title">Get Started Now</h2>
-      <p class="download-subtitle">Experience seamless native scrobbling today on Windows.</p>
+      <p class="download-subtitle">Experience seamless native Last.fm and ListenBrainz scrobbling today on Windows.</p>
 
       <div class="hero-actions">
         <a href="download.html" class="btn-primary">Download Fluent Scrobbler</a>
@@ -368,23 +422,24 @@
           on GitHub</a>
       </div>
       <p class="download-disclaimer">Fluent Scrobbler is an independent open-source project and is not affiliated with
-        Microsoft Corporation or Last.fm.</p>
+        Microsoft Corporation, Last.fm, or ListenBrainz.</p>
 
       <div class="hero-visual-container">
-        <img class="fluent-media" src="assets/download.webp" alt="Fluent Scrobbler Interface" />
+        <img class="fluent-media" src="assets/download.webp" alt="Fluent Scrobbler download preview on Windows 11" width="3627" height="2160" loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
+  </main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="logo">
-          <img class="logo-mark" src="logo.webp" alt="Fluent Scrobbler logo" />
+          <img class="logo-mark" src="logo.webp" alt="Fluent Scrobbler logo" width="30" height="30" loading="lazy" decoding="async" />
           <span>Fluent Scrobbler</span>
         </div>
         <p class="footer-description">Fluent Scrobbler is an independent open-source project and is not affiliated with,
-          endorsed by, or sponsored by Microsoft Corporation or Last.fm.</p>
+          endorsed by, or sponsored by Microsoft Corporation, Last.fm, or ListenBrainz.</p>
       </div>
 
       <div class="footer-nav">
