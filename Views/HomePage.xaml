@@ -72,10 +72,10 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon Symbol="MusicNote1" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="Scrobbles Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="Scrobbles Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
-                        <TextBlock x:Name="ScrobblesTodayText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="ScrobblesTodaySubtext" Text="Scrobbled today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="ScrobblesTodayText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="ScrobblesTodaySubtext" Text="Scrobbled today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
 
@@ -83,10 +83,10 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon Symbol="Timer" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="Minutes Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="Minutes Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
-                        <TextBlock x:Name="MinutesTodayText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="MinutesTodaySubtext" Text="Estimated listening time" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="MinutesTodayText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="MinutesTodaySubtext" Text="Estimated listening time" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
 
@@ -94,10 +94,10 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon x:Name="VibeCardIcon" Symbol="Sparkle" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock x:Name="VibeCardTitleText" Text="Today's Vibe" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="VibeCardTitleText" Text="Today's Vibe" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
-                        <TextBlock x:Name="TodayVibeText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="TodayVibeSubtext" Text="Top genre today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="TodayVibeText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="TodayVibeSubtext" Text="Top genre today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
 
@@ -105,10 +105,10 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon Symbol="DataHistogram" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="Total Scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="Total Scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
-                        <TextBlock x:Name="ScrobblesTotalText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="ScrobblesTotalSubtext" Text="Lifetime scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="ScrobblesTotalText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="ScrobblesTotalSubtext" Text="Lifetime scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
             </Grid>

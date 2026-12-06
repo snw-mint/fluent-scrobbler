@@ -92,7 +92,11 @@ namespace FluentScrobbler.Views
             if (_cachedMinutesTodaySub != null) MinutesTodaySubtext.Text = _cachedMinutesTodaySub;
             if (_cachedVibeCardTitle != null) VibeCardTitleText.Text = _cachedVibeCardTitle;
             VibeCardIcon.Symbol = _cachedVibeIsArtistMode ? FluentIcons.Common.Symbol.Person : FluentIcons.Common.Symbol.Sparkle;
-            if (_cachedVibeToday != null) TodayVibeText.Text = _cachedVibeToday;
+            if (_cachedVibeToday != null)
+            {
+                TodayVibeText.Text = _cachedVibeToday;
+                ToolTipService.SetToolTip(TodayVibeText, _cachedVibeToday == "00" ? null : _cachedVibeToday);
+            }
             if (_cachedVibeTodaySub != null) TodayVibeSubtext.Text = _cachedVibeTodaySub;
             if (_cachedTotalScrobbles != null) ScrobblesTotalText.Text = _cachedTotalScrobbles;
             if (_cachedTotalScrobblesSub != null) ScrobblesTotalSubtext.Text = _cachedTotalScrobblesSub;
@@ -685,6 +689,7 @@ namespace FluentScrobbler.Views
                             VibeCardTitleText.Text = usingListenBrainz ? "Today's Vibe" : "Top Artist";
                             VibeCardIcon.Symbol = usingListenBrainz ? FluentIcons.Common.Symbol.Sparkle : FluentIcons.Common.Symbol.Person;
                             TodayVibeText.Text = "00";
+                            ToolTipService.SetToolTip(TodayVibeText, null);
                             TodayVibeSubtext.Text = "No scrobbles yet today";
                         }
                         else
@@ -707,6 +712,7 @@ namespace FluentScrobbler.Views
                                 VibeCardTitleText.Text = "Today's Vibe";
                                 VibeCardIcon.Symbol = FluentIcons.Common.Symbol.Sparkle;
                                 TodayVibeText.Text = topGenre;
+                                ToolTipService.SetToolTip(TodayVibeText, topGenre);
                                 TodayVibeSubtext.Text = "Top genre today";
                             }
                             else
@@ -721,12 +727,15 @@ namespace FluentScrobbler.Views
 
                                 if (topArtist != null)
                                 {
-                                    TodayVibeText.Text = topArtist.First().Artist;
+                                    string artistName = topArtist.First().Artist;
+                                    TodayVibeText.Text = artistName;
+                                    ToolTipService.SetToolTip(TodayVibeText, artistName);
                                     TodayVibeSubtext.Text = "Most played today";
                                 }
                                 else
                                 {
                                     TodayVibeText.Text = "00";
+                                    ToolTipService.SetToolTip(TodayVibeText, null);
                                     TodayVibeSubtext.Text = "Based on today's tracks";
                                 }
                             }
