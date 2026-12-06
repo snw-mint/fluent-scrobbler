@@ -488,6 +488,42 @@ namespace FluentScrobbler.Views
         {
             try
             {
+                int localCount = await LocalHistoryService.Instance.GetTotalCountAsync();
+                string countLabel = localCount == 1 ? "1 local scrobble" : $"{localCount:N0} local scrobbles";
+
+                var includeHistoryCheckBox = new CheckBox
+                {
+                    Content = $"Include local scrobble history & loved tracks ({countLabel})",
+                    IsChecked = true
+                };
+
+                var optionsPanel = new StackPanel { Spacing = 10 };
+                optionsPanel.Children.Add(new TextBlock
+                {
+                    Text = "Export your settings, media source filters, and blocked rules to a backup JSON file.",
+                    Style = (Style)Application.Current.Resources["BodyTextBlockStyle"],
+                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                    TextWrapping = TextWrapping.Wrap
+                });
+                optionsPanel.Children.Add(includeHistoryCheckBox);
+
+                var optionsDialog = new ContentDialog
+                {
+                    Title = "Export Backup",
+                    Content = optionsPanel,
+                    PrimaryButtonText = "Continue",
+                    CloseButtonText = "Cancel",
+                    DefaultButton = ContentDialogButton.Primary,
+                    XamlRoot = this.XamlRoot
+                };
+
+                if (await optionsDialog.ShowAsync() != ContentDialogResult.Primary)
+                {
+                    return;
+                }
+
+                bool includeLocalHistory = includeHistoryCheckBox.IsChecked == true;
+
                 var savePicker = new FileSavePicker();
                 var hwnd = GetWindowHandle();
                 if (hwnd != IntPtr.Zero)
@@ -497,17 +533,17 @@ namespace FluentScrobbler.Views
 
                 savePicker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
                 savePicker.FileTypeChoices.Add("JSON File", new List<string> { ".json" });
-                savePicker.SuggestedFileName = $"FluentScrobbler-Settings-{DateTime.Now:yyyyMMdd}.json";
+                savePicker.SuggestedFileName = $"FluentScrobbler-Backup-{DateTime.Now:yyyyMMdd}.json";
 
                 var file = await savePicker.PickSaveFileAsync();
                 if (file != null)
                 {
-                    await SettingsService.ExportSettingsAsync(file.Path);
+                    await SettingsService.ExportSettingsAsync(file.Path, includeLocalHistory);
 
                     var dialog = new ContentDialog
                     {
-                        Title = "Settings Exported",
-                        Content = $"Your settings were successfully exported to:\n{file.Path}",
+                        Title = "Backup Exported",
+                        Content = $"Your backup was successfully exported to:\n{file.Path}",
                         CloseButtonText = "OK",
                         DefaultButton = ContentDialogButton.Close,
                         XamlRoot = this.XamlRoot

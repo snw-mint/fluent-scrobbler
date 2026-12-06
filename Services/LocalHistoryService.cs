@@ -167,5 +167,71 @@ namespace FluentScrobbler.Services
 
             TrackLoveChanged?.Invoke(this, (track.Trim(), artist.Trim(), isLoved));
         }
+
+        public async Task<(List<LocalScrobbleRecord> Scrobbles, List<LovedTrackRecord> Loved)> ExportAllAsync()
+        {
+            await _initTask;
+            var scrobbles = await _db.Table<LocalScrobbleRecord>().OrderBy(s => s.Timestamp).ToListAsync();
+            var loved = await _db.Table<LovedTrackRecord>().Where(x => x.IsLoved).ToListAsync();
+            return (scrobbles, loved);
+        }
+
+        public async Task ImportRecordsAsync(List<LocalScrobbleRecord>? scrobbles, List<LovedTrackRecord>? loved)
+        {
+            await _initTask;
+
+            if (scrobbles != null && scrobbles.Count > 0)
+            {
+                var existing = await _db.Table<LocalScrobbleRecord>().ToListAsync();
+                var existingKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var e in existing)
+                {
+                    existingKeys.Add($"{e.Artist.Trim()}|{e.Track.Trim()}|{e.Timestamp / 60}");
+                }
+
+                var toInsert = new List<LocalScrobbleRecord>();
+                foreach (var item in scrobbles)
+                {
+                    if (string.IsNullOrWhiteSpace(item.Track) || string.IsNullOrWhiteSpace(item.Artist) || item.Timestamp <= 0)
+                        continue;
+
+                    string key = $"{item.Artist.Trim()}|{item.Track.Trim()}|{item.Timestamp / 60}";
+                    if (existingKeys.Add(key))
+                    {
+                        toInsert.Add(new LocalScrobbleRecord
+                        {
+                            Track = item.Track.Trim(),
+                            Artist = item.Artist.Trim(),
+                            Album = item.Album?.Trim() ?? string.Empty,
+                            Timestamp = item.Timestamp
+                        });
+                    }
+                }
+
+                if (toInsert.Count > 0)
+                {
+                    await _db.InsertAllAsync(toInsert);
+                }
+            }
+
+            if (loved != null && loved.Count > 0)
+            {
+                foreach (var item in loved)
+                {
+                    if (string.IsNullOrWhiteSpace(item.Track) || string.IsNullOrWhiteSpace(item.Artist) || !item.IsLoved)
+                        continue;
+
+                    string key = CreateTrackKey(item.Track, item.Artist);
+                    _loveCache[key] = true;
+                    await _db.InsertOrReplaceAsync(new LovedTrackRecord
+                    {
+                        TrackKey = key,
+                        Track = item.Track.Trim(),
+                        Artist = item.Artist.Trim(),
+                        IsLoved = true
+                    });
+                }
+            }
+        }
     }
 }

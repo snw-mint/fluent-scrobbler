@@ -164,7 +164,12 @@ namespace FluentScrobbler.Services
 
         public static string GetSettingsFilePath() => SettingsFilePath;
 
-        public static async Task ExportSettingsAsync(string destinationFilePath)
+        private const string BlockedRulesBackupKey = "backup:blocked_rules";
+        private const string LocalScrobblesBackupKey = "backup:local_scrobbles";
+        private const string LovedTracksBackupKey = "backup:loved_tracks";
+        private const string LocalScrobbleCountBackupKey = "backup:local_scrobble_count";
+
+        public static async Task ExportSettingsAsync(string destinationFilePath, bool includeLocalHistory = true)
         {
             Dictionary<string, string> settings;
             lock (LockObj)
@@ -190,9 +195,33 @@ namespace FluentScrobbler.Services
                 }
             }
 
+            settings.Remove("LastFmSessionKey");
+            settings.Remove("LastFmUsername");
+            settings.Remove("ListenBrainzUsername");
+
             foreach (var pair in WindowsMediaService.GetSettingsSnapshot())
             {
                 settings[MediaKeyPrefix + pair.Key] = pair.Value;
+            }
+
+            var blockedRules = BlockedRulesService.Instance.GetRules().ToList();
+            if (blockedRules.Count > 0)
+            {
+                settings[BlockedRulesBackupKey] = JsonSerializer.Serialize(blockedRules, AppJsonContext.Default.ListBlockedRule);
+            }
+
+            if (includeLocalHistory)
+            {
+                var (scrobbles, loved) = await LocalHistoryService.Instance.ExportAllAsync();
+                settings[LocalScrobbleCountBackupKey] = scrobbles.Count.ToString();
+                if (scrobbles.Count > 0)
+                {
+                    settings[LocalScrobblesBackupKey] = JsonSerializer.Serialize(scrobbles, AppJsonContext.Default.ListLocalScrobbleRecord);
+                }
+                if (loved.Count > 0)
+                {
+                    settings[LovedTracksBackupKey] = JsonSerializer.Serialize(loved, AppJsonContext.Default.ListLovedTrackRecord);
+                }
             }
 
             string json = JsonSerializer.Serialize(settings, AppJsonContext.Default.DictionaryStringString);
@@ -206,6 +235,63 @@ namespace FluentScrobbler.Services
             string json = await File.ReadAllTextAsync(sourceFilePath);
             var imported = JsonSerializer.Deserialize(json, AppJsonContext.Default.DictionaryStringString);
             if (imported == null || imported.Count == 0) return false;
+
+            if (imported.TryGetValue(BlockedRulesBackupKey, out string? blockedJson))
+            {
+                imported.Remove(BlockedRulesBackupKey);
+                if (!string.IsNullOrWhiteSpace(blockedJson))
+                {
+                    try
+                    {
+                        var rules = JsonSerializer.Deserialize(blockedJson, AppJsonContext.Default.ListBlockedRule);
+                        if (rules != null)
+                        {
+                            BlockedRulesService.Instance.ReplaceRules(rules);
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            List<LocalScrobbleRecord>? importedScrobbles = null;
+            List<LovedTrackRecord>? importedLoved = null;
+
+            if (imported.TryGetValue(LocalScrobblesBackupKey, out string? scrobblesJson))
+            {
+                imported.Remove(LocalScrobblesBackupKey);
+                if (!string.IsNullOrWhiteSpace(scrobblesJson))
+                {
+                    try
+                    {
+                        importedScrobbles = JsonSerializer.Deserialize(scrobblesJson, AppJsonContext.Default.ListLocalScrobbleRecord);
+                    }
+                    catch { }
+                }
+            }
+
+            if (imported.TryGetValue(LovedTracksBackupKey, out string? lovedJson))
+            {
+                imported.Remove(LovedTracksBackupKey);
+                if (!string.IsNullOrWhiteSpace(lovedJson))
+                {
+                    try
+                    {
+                        importedLoved = JsonSerializer.Deserialize(lovedJson, AppJsonContext.Default.ListLovedTrackRecord);
+                    }
+                    catch { }
+                }
+            }
+
+            imported.Remove(LocalScrobbleCountBackupKey);
+
+            if (importedScrobbles != null || importedLoved != null)
+            {
+                await LocalHistoryService.Instance.ImportRecordsAsync(importedScrobbles, importedLoved);
+            }
+
+            imported.Remove("LastFmSessionKey");
+            imported.Remove("LastFmUsername");
+            imported.Remove("ListenBrainzUsername");
 
             var media = new Dictionary<string, string>();
             foreach (var pair in imported.ToList())
@@ -222,6 +308,9 @@ namespace FluentScrobbler.Services
                 WindowsMediaService.ReplaceSettings(media);
             }
 
+            string? currentLastFmUser = GetSetting("LastFmUsername");
+            string? currentLbUser = GetSetting("ListenBrainzUsername");
+
             lock (LockObj)
             {
                 _memoryCache.Clear();
@@ -229,6 +318,8 @@ namespace FluentScrobbler.Services
                 {
                     _memoryCache[pair.Key] = pair.Value;
                 }
+                if (!string.IsNullOrEmpty(currentLastFmUser)) _memoryCache["LastFmUsername"] = currentLastFmUser;
+                if (!string.IsNullOrEmpty(currentLbUser)) _memoryCache["ListenBrainzUsername"] = currentLbUser;
                 _cacheLoaded = true;
                 SaveSettingsToFile(new Dictionary<string, string>(_memoryCache, StringComparer.Ordinal));
             }

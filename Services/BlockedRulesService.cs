@@ -211,6 +211,37 @@ namespace FluentScrobbler.Services
             }
         }
 
+        public void ReplaceRules(List<BlockedRule> rules)
+        {
+            lock (_lock)
+            {
+                _rules.Clear();
+                _blockedTracks.Clear();
+                _blockedArtists.Clear();
+
+                foreach (var item in rules)
+                {
+                    if (string.IsNullOrWhiteSpace(item.Pattern)) continue;
+                    string clean = item.Pattern.Trim();
+                    item.Pattern = clean;
+                    _rules.Add(item);
+
+                    if (item.Target == BlockedRuleTarget.Track)
+                    {
+                        _blockedTracks.Add(clean);
+                    }
+                    else if (item.Target == BlockedRuleTarget.Artist)
+                    {
+                        _blockedArtists.Add(clean);
+                    }
+                }
+
+                SaveLocked();
+            }
+
+            BlockedRulesChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         private void Load()
         {
             lock (_lock)
