@@ -15,6 +15,7 @@ namespace FluentScrobbler.Views
     public sealed partial class HomePage : Page
     {
         private readonly LastFmService _lastFmService = new();
+        private readonly ListenBrainzProvider _listenBrainzProvider = new();
         private readonly MediaArtResolver _mediaArtResolver = new();
         private readonly WindowsMediaService _windowsMediaService = new();
 
@@ -482,11 +483,20 @@ namespace FluentScrobbler.Views
             });
         }
 
+        private string GetActiveSourcesLabel()
+        {
+            var sources = new List<string>(2);
+            if (_listenBrainzProvider.IsLoggedIn()) sources.Add("ListenBrainz");
+            if (_lastFmService.IsLoggedIn()) sources.Add("Last.fm");
+            return sources.Count > 0 ? string.Join(" • ", sources) : "Offline";
+        }
+
         private async Task ApplyNowPlayingAsync(string artist, string album, string track, string? lastFmArtUrl)
         {
             NowPlayingIdleContainer.Visibility = Visibility.Collapsed;
             NowPlayingActiveContainer.Visibility = Visibility.Visible;
             NowPlayingIdleIcon.Visibility = Visibility.Collapsed;
+            NowPlayingSourceText.Text = GetActiveSourcesLabel();
             NowPlayingTrackText.Text = track;
             bool isBlocked = BlockedRulesService.Instance.IsBlocked(track, artist);
             IgnoreUiHelper.SetIgnoreVisual(
@@ -558,14 +568,135 @@ namespace FluentScrobbler.Views
 
                     try
                     {
-                        if (_lastFmService.IsLoggedIn())
+                        bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
+                        bool isLastFmLoggedIn = _lastFmService.IsLoggedIn();
+                        var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
+                        var (lfmUsername, _) = _lastFmService.GetUserSession();
+
+                        if (!string.IsNullOrEmpty(lbUsername))
                         {
-                            var (username, _) = _lastFmService.GetUserSession();
-                            if (!string.IsNullOrEmpty(username))
+                            displayName = lbUsername;
+                        }
+                        else if (!string.IsNullOrEmpty(lfmUsername))
+                        {
+                            displayName = lfmUsername;
+                        }
+
+                        DateTime todayMidnight = DateTime.Today;
+                        long todayUts = new DateTimeOffset(todayMidnight).ToUnixTimeSeconds();
+
+                        List<ScrobbleTrack> recentHistory = new();
+                        List<ScrobbleTrack> tracksToday = new();
+                        int totalScrobbles = 0;
+                        bool usingListenBrainz = false;
+
+                        if (isLbLoggedIn && !string.IsNullOrEmpty(lbUsername))
+                        {
+                            var countTask = _listenBrainzProvider.GetListenCountAsync(lbUsername, forceRefresh: currentForceRefresh);
+                            var todayTask = _listenBrainzProvider.GetRecentListensAsync(lbUsername, count: 200, minTimestamp: todayUts, forceRefresh: currentForceRefresh);
+                            var recentTask = _listenBrainzProvider.GetRecentListensAsync(lbUsername, count: 5, forceRefresh: currentForceRefresh);
+
+                            await Task.WhenAll(countTask, todayTask, recentTask);
+
+                            var lbCount = await countTask;
+                            var lbToday = await todayTask;
+                            var lbRecent = await recentTask;
+
+                            if (lbCount.HasValue || lbRecent.Count > 0 || lbToday.Count > 0)
                             {
-                                displayName = username;
+                                usingListenBrainz = true;
+                                totalScrobbles = lbCount ?? lbRecent.Count;
+                                tracksToday = lbToday;
+                                recentHistory = lbRecent;
                             }
-                            fetchSucceeded = true;
+                        }
+
+                        if (!usingListenBrainz)
+                        {
+                            var localTotalTask = LocalHistoryService.Instance.GetTotalCountAsync();
+                            var localTodayTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(200, todayUts);
+                            var localRecentTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(5);
+
+                            await Task.WhenAll(localTotalTask, localTodayTask, localRecentTask);
+
+                            totalScrobbles = await localTotalTask;
+                            tracksToday = await localTodayTask;
+                            recentHistory = await localRecentTask;
+                        }
+
+                        fetchSucceeded = isLbLoggedIn || isLastFmLoggedIn || totalScrobbles > 0;
+
+                        var historyTracks = recentHistory.Where(t => !t.IsNowPlaying).Take(5).ToList();
+                        var historyItems = historyTracks.Select(t =>
+                        {
+                            var cached = _cachedRecentScrobbles.FirstOrDefault(c => c.TrackName == t.Name && c.ArtistName == t.Artist && !string.IsNullOrEmpty(c.CoverUrl));
+                            return new ScrobbleItem
+                            {
+                                TrackName = t.Name,
+                                ArtistName = t.Artist,
+                                AlbumName = t.Album,
+                                CoverUrl = cached?.CoverUrl ?? string.Empty,
+                                Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
+                                IsNowPlaying = false,
+                                IsFavorite = t.IsLoved
+                            };
+                        }).ToList();
+
+                        _cachedRecentScrobbles.Clear();
+                        _cachedRecentScrobbles.AddRange(historyItems);
+                        RenderRecentScrobbles(historyItems);
+                        if (historyItems.Count > 0)
+                        {
+                            LoadArtProgressively(historyItems, historyTracks.Select(t => (t.Artist, (string?)t.Album, t.Name, (string?)t.AlbumArtUrl)).ToList());
+                        }
+
+                        ScrobblesTotalText.Text = totalScrobbles > 0 ? $"{totalScrobbles:N0}" : "00";
+                        ScrobblesTotalSubtext.Text = usingListenBrainz ? "Lifetime listens" : "Local scrobbles";
+
+                        int scrobblesTodayCount = tracksToday.Count;
+                        ScrobblesTodayText.Text = scrobblesTodayCount > 0 ? $"{scrobblesTodayCount:N0}" : "00";
+                        ScrobblesTodaySubtext.Text = scrobblesTodayCount == 1 ? "1 track scrobbled" : $"{scrobblesTodayCount:N0} tracks scrobbled";
+
+                        int minutesToday = (int)Math.Round(scrobblesTodayCount * 3.5);
+                        if (minutesToday >= 60)
+                        {
+                            int hrs = minutesToday / 60;
+                            int mins = minutesToday % 60;
+                            MinutesTodayText.Text = mins > 0 ? $"{hrs}h {mins}m" : $"{hrs}h";
+                        }
+                        else if (minutesToday > 0)
+                        {
+                            MinutesTodayText.Text = $"{minutesToday} mins";
+                        }
+                        else
+                        {
+                            MinutesTodayText.Text = "00";
+                        }
+                        MinutesTodaySubtext.Text = "Estimated listening time";
+
+                        if (scrobblesTodayCount == 0)
+                        {
+                            TodayVibeText.Text = "00";
+                            TodayVibeSubtext.Text = "No scrobbles yet today";
+                        }
+                        else
+                        {
+                            var topArtist = tracksToday
+                                .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
+                                .GroupBy(t => t.Artist, StringComparer.OrdinalIgnoreCase)
+                                .OrderByDescending(g => g.Count())
+                                .FirstOrDefault();
+
+                            if (topArtist != null)
+                            {
+                                TodayVibeText.Text = topArtist.First().Artist;
+                                TodayVibeSubtext.Text = "Top artist today";
+                            }
+                            else
+                            {
+                                TodayVibeText.Text = "00";
+                                TodayVibeSubtext.Text = "Based on today's tracks";
+                            }
                         }
 
                         int pendingCount = await OfflineCacheService.Instance.GetPendingCountAsync();

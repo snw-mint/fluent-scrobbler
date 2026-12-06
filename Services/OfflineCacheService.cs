@@ -29,7 +29,7 @@ namespace FluentScrobbler.Services
             _initTask = _db.CreateTableAsync<ScrobbleEntry>();
         }
 
-        public async Task AddScrobbleAsync(string track, string artist, string album, long timestamp)
+        public async Task AddScrobbleAsync(string track, string artist, string album, long timestamp, string provider = "Last.fm")
         {
             if (string.IsNullOrWhiteSpace(track) || string.IsNullOrWhiteSpace(artist))
             {
@@ -42,9 +42,11 @@ namespace FluentScrobbler.Services
                 return;
             }
 
+            string targetProvider = string.IsNullOrWhiteSpace(provider) ? "Last.fm" : provider;
+
             await _initTask;
             var existing = await _db.Table<ScrobbleEntry>()
-                                    .Where(s => s.Status == "Pending" && s.Track == track && s.Artist == artist)
+                                    .Where(s => s.Status == "Pending" && s.Track == track && s.Artist == artist && s.Provider == targetProvider)
                                     .ToListAsync();
             if (existing.Any(e => Math.Abs(e.Timestamp - timestamp) <= 60))
             {
@@ -57,6 +59,7 @@ namespace FluentScrobbler.Services
                 Artist = artist,
                 Album = album,
                 Timestamp = timestamp,
+                Provider = targetProvider,
                 Status = "Pending"
             };
             await _db.InsertAsync(entry);
@@ -67,6 +70,25 @@ namespace FluentScrobbler.Services
             await _initTask;
             return await _db.Table<ScrobbleEntry>()
                             .Where(s => s.Status == "Pending")
+                            .OrderBy(s => s.Timestamp)
+                            .Take(limit)
+                            .ToListAsync();
+        }
+
+        public async Task<List<ScrobbleEntry>> GetPendingScrobblesByProviderAsync(string provider, int limit = 50)
+        {
+            await _initTask;
+            if (string.Equals(provider, "Last.fm", StringComparison.OrdinalIgnoreCase))
+            {
+                return await _db.Table<ScrobbleEntry>()
+                                .Where(s => s.Status == "Pending" && (s.Provider == "Last.fm" || s.Provider == null || s.Provider == ""))
+                                .OrderBy(s => s.Timestamp)
+                                .Take(limit)
+                                .ToListAsync();
+            }
+
+            return await _db.Table<ScrobbleEntry>()
+                            .Where(s => s.Status == "Pending" && s.Provider == provider)
                             .OrderBy(s => s.Timestamp)
                             .Take(limit)
                             .ToListAsync();

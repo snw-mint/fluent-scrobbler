@@ -17,6 +17,7 @@ namespace FluentScrobbler.Views
     public sealed partial class ScrobblesPage : Page
     {
         private readonly LastFmService _lastFmService = new();
+        private readonly ListenBrainzProvider _listenBrainzProvider = new();
         private readonly MediaArtResolver _mediaArtResolver = new();
         private readonly WindowsMediaService _windowsMediaService = new();
 
@@ -45,6 +46,7 @@ namespace FluentScrobbler.Views
         {
             _cts = new CancellationTokenSource();
 
+            LocalHistoryService.TrackLoveChanged += OnTrackLoveChanged;
             BlockedRulesService.Instance.BlockedRulesChanged += OnBlockedRulesChanged;
             ScrobblerBackgroundService.Instance.TrackScrobbled += OnTrackScrobbledInBackground;
             OfflineCacheWorker.Instance.CacheSynced += OnTrackScrobbledInBackground;
@@ -93,6 +95,7 @@ namespace FluentScrobbler.Views
 
         private void ScrobblesPage_Unloaded(object sender, RoutedEventArgs e)
         {
+            LocalHistoryService.TrackLoveChanged -= OnTrackLoveChanged;
             BlockedRulesService.Instance.BlockedRulesChanged -= OnBlockedRulesChanged;
             ScrobblerBackgroundService.Instance.TrackScrobbled -= OnTrackScrobbledInBackground;
             OfflineCacheWorker.Instance.CacheSynced -= OnTrackScrobbledInBackground;
@@ -103,6 +106,44 @@ namespace FluentScrobbler.Views
             _cts?.Dispose();
             _cts = null;
             _isRefreshing = false;
+        }
+
+        private void OnTrackLoveChanged(object? sender, (string Track, string Artist, bool IsLoved) e)
+        {
+            DispatcherQueue?.TryEnqueue(() =>
+            {
+                if (string.Equals(_lastNowPlayingTrack, e.Track, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(_lastNowPlayingArtist, e.Artist, StringComparison.OrdinalIgnoreCase))
+                {
+                    HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, e.IsLoved);
+                }
+
+                bool changed = false;
+                foreach (var scrobble in Scrobbles)
+                {
+                    if (string.Equals(scrobble.TrackName, e.Track, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(scrobble.ArtistName, e.Artist, StringComparison.OrdinalIgnoreCase))
+                    {
+                        scrobble.IsFavorite = e.IsLoved;
+                        changed = true;
+                    }
+                }
+
+                foreach (var scrobble in _cachedScrobbles)
+                {
+                    if (string.Equals(scrobble.TrackName, e.Track, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(scrobble.ArtistName, e.Artist, StringComparison.OrdinalIgnoreCase))
+                    {
+                        scrobble.IsFavorite = e.IsLoved;
+                        changed = true;
+                    }
+                }
+
+                if (changed)
+                {
+                    RenderScrobblesList();
+                }
+            });
         }
 
         private void OnBlockedRulesChanged(object? sender, EventArgs e)
@@ -248,24 +289,70 @@ namespace FluentScrobbler.Views
             });
         }
 
-        private Task LoadDataAsync(CancellationToken ct, bool showLoading = false, bool forceRefresh = false)
+        private async Task LoadDataAsync(CancellationToken ct, bool showLoading = false, bool forceRefresh = false)
         {
+            if (showLoading)
+            {
+                LoadingContainer.Visibility = Visibility.Visible;
+                LoadingRing.IsActive = true;
+            }
+
+            List<ScrobbleTrack> recentTracks = new();
+            if (_listenBrainzProvider.IsLoggedIn())
+            {
+                var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
+                if (!string.IsNullOrEmpty(lbUsername))
+                {
+                    recentTracks = await _listenBrainzProvider.GetRecentListensAsync(lbUsername, count: 25, forceRefresh: forceRefresh);
+                }
+            }
+
+            if (recentTracks.Count == 0)
+            {
+                recentTracks = await LocalHistoryService.Instance.GetRecentScrobblesAsync(25);
+            }
+
             if (showLoading)
             {
                 LoadingContainer.Visibility = Visibility.Collapsed;
                 LoadingRing.IsActive = false;
             }
 
-            if (Scrobbles.Count == 0 && _cachedScrobbles.Count > 0)
+            if (ct.IsCancellationRequested) return;
+
+            var historyTracks = recentTracks.Where(t => !t.IsNowPlaying).Take(25).ToList();
+            var historyItems = historyTracks.Select(t =>
             {
-                foreach (var item in _cachedScrobbles)
+                var cached = _cachedScrobbles.FirstOrDefault(c => c.TrackName == t.Name && c.ArtistName == t.Artist && !string.IsNullOrEmpty(c.CoverUrl));
+                return new ScrobbleItem
                 {
-                    Scrobbles.Add(item);
-                }
+                    TrackName = t.Name,
+                    ArtistName = t.Artist,
+                    AlbumName = t.Album,
+                    CoverUrl = cached?.CoverUrl ?? string.Empty,
+                    Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
+                    IsNowPlaying = false,
+                    IsFavorite = t.IsLoved
+                };
+            }).ToList();
+
+            if (ct.IsCancellationRequested) return;
+
+            Scrobbles.Clear();
+            foreach (var item in historyItems)
+            {
+                Scrobbles.Add(item);
             }
 
+            _cachedScrobbles.Clear();
+            _cachedScrobbles.AddRange(Scrobbles);
+            RecentScrobblesUpdated?.Invoke(null, EventArgs.Empty);
+
             RenderScrobblesList();
-            return Task.CompletedTask;
+            if (historyItems.Count > 0)
+            {
+                _ = LoadArtProgressivelyAsync(historyItems, historyTracks.Select(t => (t.Artist, (string?)t.Album, t.Name, (string?)t.AlbumArtUrl)).ToList(), ct);
+            }
         }
 
         private void RenderScrobblesList()
@@ -451,6 +538,7 @@ namespace FluentScrobbler.Views
                     HeartUiHelper.SetHeartVisual(heartIcon, willBeLoved);
                     HeartUiHelper.AnimateHeartPop(heartIcon);
                     item.IsFavorite = willBeLoved;
+                    await LocalHistoryService.Instance.SetTrackLovedAsync(item.TrackName, item.ArtistName, willBeLoved);
                     await Task.Delay(200);
                 }
                 finally
@@ -667,14 +755,12 @@ namespace FluentScrobbler.Views
                 ScrobblerBackgroundService.Instance.HasScrobbledCurrentTrack,
                 BlockedRulesService.Instance.IsBlocked(track, artist));
 
-            bool isLoved = false;
-            var cachedNowPlaying = _cachedScrobbles.FirstOrDefault(t =>
-                string.Equals(t.TrackName, track, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(t.ArtistName, artist, StringComparison.OrdinalIgnoreCase));
-            if (cachedNowPlaying != null)
-            {
-                isLoved = cachedNowPlaying.IsFavorite;
-            }
+            var activeSources = new List<string>(2);
+            if (_listenBrainzProvider.IsLoggedIn()) activeSources.Add("ListenBrainz");
+            if (_lastFmService.IsLoggedIn()) activeSources.Add("Last.fm");
+            NowPlayingSourceText.Text = activeSources.Count > 0 ? string.Join(" • ", activeSources) : "Offline";
+
+            bool isLoved = LocalHistoryService.Instance.GetCachedLove(track ?? string.Empty, artist ?? string.Empty);
             HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, isLoved);
 
             NowPlayingTrackText.Text = track;
@@ -729,6 +815,10 @@ namespace FluentScrobbler.Views
                 bool willBeLoved = NowPlayingLikeIcon.IconVariant != FluentIcons.Common.IconVariant.Filled;
                 HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, willBeLoved);
                 HeartUiHelper.AnimateHeartPop(NowPlayingLikeIcon);
+                if (!string.IsNullOrEmpty(_lastNowPlayingTrack) && !string.IsNullOrEmpty(_lastNowPlayingArtist))
+                {
+                    await LocalHistoryService.Instance.SetTrackLovedAsync(_lastNowPlayingTrack, _lastNowPlayingArtist, willBeLoved);
+                }
                 await Task.Delay(200);
             }
             finally

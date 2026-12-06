@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using SQLite;
+using FluentScrobbler.Models;
+
+namespace FluentScrobbler.Services
+{
+    [Table("LocalScrobbles")]
+    public class LocalScrobbleRecord
+    {
+        [PrimaryKey, AutoIncrement]
+        public int Id { get; set; }
+
+        public string Track { get; set; } = string.Empty;
+
+        public string Artist { get; set; } = string.Empty;
+
+        public string Album { get; set; } = string.Empty;
+
+        [Indexed]
+        public long Timestamp { get; set; }
+    }
+
+    [Table("LovedTracks")]
+    public class LovedTrackRecord
+    {
+        [PrimaryKey]
+        public string TrackKey { get; set; } = string.Empty;
+
+        public string Track { get; set; } = string.Empty;
+
+        public string Artist { get; set; } = string.Empty;
+
+        public bool IsLoved { get; set; }
+    }
+
+    public class LocalHistoryService
+    {
+        private static readonly Lazy<LocalHistoryService> _instance = new(() => new LocalHistoryService());
+        public static LocalHistoryService Instance => _instance.Value;
+
+        public static event EventHandler<(string Track, string Artist, bool IsLoved)>? TrackLoveChanged;
+
+        private readonly SQLiteAsyncConnection _db;
+        private readonly Task _initTask;
+        private readonly ConcurrentDictionary<string, bool> _loveCache = new(StringComparer.OrdinalIgnoreCase);
+
+        private LocalHistoryService()
+        {
+            var dbPath = Path.Combine(AppInfoService.AppDataPath, "Data", "local_history.db");
+            var dir = Path.GetDirectoryName(dbPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            _db = new SQLiteAsyncConnection(dbPath);
+            _initTask = InitializeAsync();
+        }
+
+        private async Task InitializeAsync()
+        {
+            await _db.CreateTableAsync<LocalScrobbleRecord>();
+            await _db.CreateTableAsync<LovedTrackRecord>();
+            var loved = await _db.Table<LovedTrackRecord>().Where(x => x.IsLoved).ToListAsync();
+            foreach (var item in loved)
+            {
+                _loveCache[item.TrackKey] = true;
+            }
+        }
+
+        private static string CreateTrackKey(string track, string artist) =>
+            $"{artist.Trim().ToLowerInvariant()}|{track.Trim().ToLowerInvariant()}";
+
+        public async Task RecordScrobbleAsync(string track, string artist, string album, long timestamp)
+        {
+            if (string.IsNullOrWhiteSpace(track) || string.IsNullOrWhiteSpace(artist)) return;
+
+            await _initTask;
+            long minTs = timestamp - 60;
+            long maxTs = timestamp + 60;
+
+            var recent = await _db.Table<LocalScrobbleRecord>()
+                                  .Where(s => s.Timestamp >= minTs && s.Timestamp <= maxTs && s.Track == track && s.Artist == artist)
+                                  .FirstOrDefaultAsync();
+            if (recent != null) return;
+
+            await _db.InsertAsync(new LocalScrobbleRecord
+            {
+                Track = track.Trim(),
+                Artist = artist.Trim(),
+                Album = album.Trim(),
+                Timestamp = timestamp
+            });
+        }
+
+        public async Task<List<ScrobbleTrack>> GetRecentScrobblesAsync(int limit = 50, long? fromTimestamp = null)
+        {
+            await _initTask;
+            var query = _db.Table<LocalScrobbleRecord>();
+            if (fromTimestamp.HasValue)
+            {
+                long ts = fromTimestamp.Value;
+                query = query.Where(s => s.Timestamp >= ts);
+            }
+
+            var records = await query.OrderByDescending(s => s.Timestamp)
+                                     .Take(limit)
+                                     .ToListAsync();
+
+            return records.Select(r => new ScrobbleTrack
+            {
+                Name = r.Track,
+                Artist = r.Artist,
+                Album = r.Album,
+                PlayedAt = DateTimeOffset.FromUnixTimeSeconds(r.Timestamp),
+                IsLoved = GetCachedLove(r.Track, r.Artist)
+            }).ToList();
+        }
+
+        public async Task<int> GetTotalCountAsync()
+        {
+            await _initTask;
+            return await _db.Table<LocalScrobbleRecord>().CountAsync();
+        }
+
+        public async Task<int> GetCountSinceAsync(long fromTimestamp)
+        {
+            await _initTask;
+            return await _db.Table<LocalScrobbleRecord>()
+                            .Where(s => s.Timestamp >= fromTimestamp)
+                            .CountAsync();
+        }
+
+        public bool GetCachedLove(string track, string artist)
+        {
+            if (string.IsNullOrWhiteSpace(track) || string.IsNullOrWhiteSpace(artist)) return false;
+            return _loveCache.TryGetValue(CreateTrackKey(track, artist), out bool isLoved) && isLoved;
+        }
+
+        public async Task<bool> IsTrackLovedAsync(string track, string artist)
+        {
+            if (string.IsNullOrWhiteSpace(track) || string.IsNullOrWhiteSpace(artist)) return false;
+            await _initTask;
+            return GetCachedLove(track, artist);
+        }
+
+        public async Task SetTrackLovedAsync(string track, string artist, bool isLoved)
+        {
+            if (string.IsNullOrWhiteSpace(track) || string.IsNullOrWhiteSpace(artist)) return;
+
+            await _initTask;
+            string key = CreateTrackKey(track, artist);
+            _loveCache[key] = isLoved;
+
+            await _db.InsertOrReplaceAsync(new LovedTrackRecord
+            {
+                TrackKey = key,
+                Track = track.Trim(),
+                Artist = artist.Trim(),
+                IsLoved = isLoved
+            });
+
+            TrackLoveChanged?.Invoke(this, (track.Trim(), artist.Trim(), isLoved));
+        }
+    }
+}

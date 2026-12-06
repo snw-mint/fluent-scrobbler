@@ -182,10 +182,7 @@
                 </Grid>
                 <Border x:Name="EmptyRecentScrobblesContainer"
                         Height="360"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="12"
+                        Background="Transparent"
                         Padding="24">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
                         <Viewbox Width="88" Height="88" Stretch="Uniform">

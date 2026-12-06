@@ -850,40 +850,57 @@ namespace FluentScrobbler.Services
                     }
                 }
 
-                bool success = false;
-                try
+                await LocalHistoryService.Instance.RecordScrobbleAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
+
+                bool anySuccess = false;
+                bool anyFailure = false;
+
+                for (int i = 0; i < _providers.Length; i++)
                 {
-                    for (int i = 0; i < _providers.Length; i++)
+                    var provider = _providers[i];
+                    if (!provider.IsLoggedIn()) continue;
+
+                    bool pSuccess = false;
+                    try
                     {
-                        if (_providers[i].IsLoggedIn())
-                        {
-                            bool pSuccess = await _providers[i].ScrobbleTrackAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
-                            if (pSuccess) success = true;
-                        }
+                        pSuccess = await provider.ScrobbleTrackAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
+                    }
+                    catch (Exception ex) when (ex is System.Net.Http.HttpRequestException || ex is TaskCanceledException)
+                    {
+                        LogService.LogError($"[Network Error] Scrobble to {provider.Name} failed due to network, queueing offline.", ex);
+                    }
+                    catch (Exception ex)
+                    {
+                        LogService.LogError($"[API Error] Scrobble to {provider.Name} failed.", ex);
+                    }
+
+                    if (pSuccess)
+                    {
+                        anySuccess = true;
+                    }
+                    else
+                    {
+                        anyFailure = true;
+                        await OfflineCacheService.Instance.AddScrobbleAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime, provider.Name);
                     }
                 }
-                catch (Exception ex) when (ex is System.Net.Http.HttpRequestException || ex is TaskCanceledException)
-                {
-                    LogService.LogError("[Network Error] Scrobble failed due to network, queueing offline.", ex);
-                }
-                catch (Exception ex)
-                {
-                    LogService.LogError("[API Error] Scrobble failed.", ex);
-                }
 
-                if (success)
+                if (anySuccess)
                 {
                     SetStatus(ScrobbleStatus.Sent, _currentTrack, _currentArtist, _currentAlbum);
                     OfflineCacheWorker.Instance.NotifyNetworkSuccess();
-                    TrackScrobbled?.Invoke(this, EventArgs.Empty);
                 }
-                else
+
+                if (anyFailure)
                 {
-                    SetStatus(ScrobbleStatus.Error, _currentTrack, _currentArtist, _currentAlbum);
-                    await OfflineCacheService.Instance.AddScrobbleAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
+                    if (!anySuccess)
+                    {
+                        SetStatus(ScrobbleStatus.Error, _currentTrack, _currentArtist, _currentAlbum);
+                    }
                     await OfflineCacheWorker.Instance.TriggerOfflineModeAsync();
-                    TrackScrobbled?.Invoke(this, EventArgs.Empty);
                 }
+
+                TrackScrobbled?.Invoke(this, EventArgs.Empty);
             }
             finally
             {

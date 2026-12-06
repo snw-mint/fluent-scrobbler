@@ -16,7 +16,9 @@ namespace FluentScrobbler.Models
         public string Album { get; set; } = string.Empty;
         
         public long Timestamp { get; set; }
-        
+
+        public string Provider { get; set; } = "Last.fm";
+
         public string Status { get; set; } = "Pending";
     }
 }

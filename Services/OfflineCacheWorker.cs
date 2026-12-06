@@ -14,6 +14,7 @@ namespace FluentScrobbler.Services
         public static OfflineCacheWorker Instance => _instance.Value;
         private readonly OfflineCacheService _cacheService = OfflineCacheService.Instance;
         private readonly LastFmService _lastFmService = new();
+        private readonly ListenBrainzProvider _listenBrainzProvider = new();
         private System.Timers.Timer? _timer;
         private readonly SemaphoreSlim _processLock = new SemaphoreSlim(1, 1);
         private int _currentBackoffLevel = 0;
@@ -200,73 +201,94 @@ namespace FluentScrobbler.Services
 
                     OfflineMode = true;
 
-                    var pendingScrobbles = await _cacheService.GetPendingScrobblesAsync(50);
-                    if (!pendingScrobbles.Any()) break;
+                    bool anyProviderSynced = false;
+                    bool anyTransientError = false;
+                    var providerNames = new[] { "ListenBrainz", "Last.fm" };
 
-                    var uniqueEntries = new List<FluentScrobbler.Models.ScrobbleEntry>();
-                    var invalidOrDuplicateIds = new List<int>();
-                    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-                    foreach (var s in pendingScrobbles)
+                    foreach (string providerName in providerNames)
                     {
-                        if (string.IsNullOrWhiteSpace(s.Artist) || string.IsNullOrWhiteSpace(s.Track) || s.Timestamp < cutoff)
+                        bool isLoggedIn = providerName == "ListenBrainz"
+                            ? _listenBrainzProvider.IsLoggedIn()
+                            : _lastFmService.IsLoggedIn();
+                        if (!isLoggedIn) continue;
+
+                        var pendingScrobbles = await _cacheService.GetPendingScrobblesByProviderAsync(providerName, 50);
+                        if (!pendingScrobbles.Any()) continue;
+
+                        var uniqueEntries = new List<FluentScrobbler.Models.ScrobbleEntry>();
+                        var invalidOrDuplicateIds = new List<int>();
+                        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                        foreach (var s in pendingScrobbles)
                         {
-                            invalidOrDuplicateIds.Add(s.Id);
+                            if (string.IsNullOrWhiteSpace(s.Artist) || string.IsNullOrWhiteSpace(s.Track) || s.Timestamp < cutoff)
+                            {
+                                invalidOrDuplicateIds.Add(s.Id);
+                                continue;
+                            }
+
+                            string key = $"{s.Artist.Trim().ToLowerInvariant()}|{s.Track.Trim().ToLowerInvariant()}|{s.Timestamp / 60}";
+                            if (seen.Add(key))
+                            {
+                                uniqueEntries.Add(s);
+                            }
+                            else
+                            {
+                                invalidOrDuplicateIds.Add(s.Id);
+                            }
+                        }
+
+                        if (invalidOrDuplicateIds.Count > 0)
+                        {
+                            await _cacheService.RemoveScrobblesAsync(invalidOrDuplicateIds);
+                        }
+
+                        if (uniqueEntries.Count == 0)
+                        {
+                            await UpdateCacheCountAsync();
                             continue;
                         }
 
-                        string key = $"{s.Artist.Trim().ToLowerInvariant()}|{s.Track.Trim().ToLowerInvariant()}|{s.Timestamp / 60}";
-                        if (seen.Add(key))
+                        var batchResult = providerName == "ListenBrainz"
+                            ? await _listenBrainzProvider.ScrobbleBatchAsync(uniqueEntries)
+                            : await _lastFmService.ScrobbleBatchAsync(uniqueEntries);
+
+                        if (batchResult == BatchScrobbleResult.Success)
                         {
-                            uniqueEntries.Add(s);
+                            anyBatchSynced = true;
+                            anyProviderSynced = true;
+                            var ids = uniqueEntries.Select(s => s.Id).ToList();
+                            await _cacheService.RemoveScrobblesAsync(ids);
+                            _currentBackoffLevel = 0;
+                            SetTimerInterval();
+                            await UpdateCacheCountAsync();
+                        }
+                        else if (batchResult == BatchScrobbleResult.PermanentError)
+                        {
+                            LogService.LogWarning($"[OfflineWorker] Permanent error encountered in {providerName} batch. Discarding invalid entries to unblock queue.");
+                            var ids = uniqueEntries.Select(s => s.Id).ToList();
+                            await _cacheService.RemoveScrobblesAsync(ids);
+                            await UpdateCacheCountAsync();
+                            anyProviderSynced = true;
                         }
                         else
                         {
-                            invalidOrDuplicateIds.Add(s.Id);
+                            anyTransientError = true;
                         }
                     }
 
-                    if (invalidOrDuplicateIds.Count > 0)
+                    if (anyProviderSynced)
                     {
-                        await _cacheService.RemoveScrobblesAsync(invalidOrDuplicateIds);
-                    }
-
-                    if (uniqueEntries.Count == 0)
-                    {
-                        await UpdateCacheCountAsync();
-                        continue;
-                    }
-
-                    var batchResult = await _lastFmService.ScrobbleBatchAsync(uniqueEntries);
-
-                    if (batchResult == BatchScrobbleResult.Success)
-                    {
-                        anyBatchSynced = true;
-                        var ids = uniqueEntries.Select(s => s.Id).ToList();
-                        await _cacheService.RemoveScrobblesAsync(ids);
-
-                        _currentBackoffLevel = 0;
-                        SetTimerInterval();
-
-                        await UpdateCacheCountAsync();
-
                         int remaining = await _cacheService.GetPendingCountAsync();
-                        if (remaining > 0)
+                        if (remaining > 0 && !anyTransientError)
                         {
                             await Task.Delay(1000);
                             continue;
                         }
                         break;
                     }
-                    else if (batchResult == BatchScrobbleResult.PermanentError)
-                    {
-                        LogService.LogWarning("[OfflineWorker] Permanent error encountered in batch. Discarding invalid entries to unblock queue.");
-                        var ids = uniqueEntries.Select(s => s.Id).ToList();
-                        await _cacheService.RemoveScrobblesAsync(ids);
-                        await UpdateCacheCountAsync();
-                        continue;
-                    }
-                    else
+
+                    if (anyTransientError)
                     {
                         if (_retryRequested)
                         {
@@ -277,6 +299,8 @@ namespace FluentScrobbler.Services
                         IncreaseBackoff();
                         break;
                     }
+
+                    break;
                 }
             }
             catch (Exception ex)

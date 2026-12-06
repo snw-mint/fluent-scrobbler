@@ -58,6 +58,12 @@ namespace FluentScrobbler.Services
         private static readonly HttpClient _httpClient;
         private static readonly ConcurrentDictionary<string, DateTimeOffset> _submittedScrobbles = new(StringComparer.OrdinalIgnoreCase);
         private static (string? Username, string? Token)? _cachedSession;
+        private static List<ScrobbleTrack>? _cachedRecentListens;
+        private static DateTime _lastListensFetchTime = DateTime.MinValue;
+        private static string _lastListensFetchUsername = string.Empty;
+        private static int? _cachedListenCount;
+        private static string? _cachedListenCountUsername;
+        private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(30);
 
         static ListenBrainzProvider()
         {
@@ -159,6 +165,11 @@ namespace FluentScrobbler.Services
 
             _submittedScrobbles.Clear();
             _cachedSession = null;
+            _cachedRecentListens = null;
+            _lastListensFetchTime = DateTime.MinValue;
+            _lastListensFetchUsername = string.Empty;
+            _cachedListenCount = null;
+            _cachedListenCountUsername = null;
         }
 
         private static void InvalidateSession()
@@ -410,6 +421,128 @@ namespace FluentScrobbler.Services
             }
 
             return false;
+        }
+
+        public async Task<int?> GetListenCountAsync(string username, bool forceRefresh = false)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return null;
+
+            if (!forceRefresh && _cachedListenCount.HasValue && string.Equals(_cachedListenCountUsername, username, StringComparison.OrdinalIgnoreCase))
+            {
+                return _cachedListenCount;
+            }
+
+            try
+            {
+                string url = $"{BaseUrl}user/{Uri.EscapeDataString(username)}/listen-count";
+                using var response = await _httpClient.GetAsync(url);
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("payload", out var payload) &&
+                        payload.TryGetProperty("count", out var countProp) &&
+                        countProp.TryGetInt32(out int count))
+                    {
+                        _cachedListenCount = count;
+                        _cachedListenCountUsername = username;
+                        return count;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (ex is not (HttpRequestException or TaskCanceledException or TimeoutException))
+                {
+                    LogService.LogError("[ListenBrainz] Failed to fetch listen count", ex);
+                }
+            }
+
+            return _cachedListenCountUsername == username ? _cachedListenCount : null;
+        }
+
+        public async Task<List<ScrobbleTrack>> GetRecentListensAsync(string username, int count = 50, long? minTimestamp = null, bool forceRefresh = false)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return new List<ScrobbleTrack>();
+
+            if (!forceRefresh
+                && !minTimestamp.HasValue
+                && _cachedRecentListens != null
+                && string.Equals(_lastListensFetchUsername, username, StringComparison.OrdinalIgnoreCase)
+                && (DateTime.Now - _lastListensFetchTime) < CacheDuration)
+            {
+                return _cachedRecentListens.Take(count).ToList();
+            }
+
+            var tracks = new List<ScrobbleTrack>();
+            try
+            {
+                string url = $"{BaseUrl}user/{Uri.EscapeDataString(username)}/listens?count={count}";
+                if (minTimestamp.HasValue)
+                {
+                    url += $"&min_ts={minTimestamp.Value}";
+                }
+
+                using var response = await _httpClient.GetAsync(url);
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("payload", out var payload) &&
+                        payload.TryGetProperty("listens", out var listens) &&
+                        listens.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var item in listens.EnumerateArray())
+                        {
+                            if (!item.TryGetProperty("track_metadata", out var meta) || meta.ValueKind != JsonValueKind.Object)
+                                continue;
+
+                            string trackName = meta.TryGetProperty("track_name", out var tn) ? tn.GetString() ?? string.Empty : string.Empty;
+                            string artistName = meta.TryGetProperty("artist_name", out var an) ? an.GetString() ?? string.Empty : string.Empty;
+                            string albumName = meta.TryGetProperty("release_name", out var rn) ? rn.GetString() ?? string.Empty : string.Empty;
+
+                            if (string.IsNullOrWhiteSpace(trackName) && string.IsNullOrWhiteSpace(artistName))
+                                continue;
+
+                            var track = new ScrobbleTrack
+                            {
+                                Name = trackName,
+                                Artist = artistName,
+                                Album = albumName,
+                                IsLoved = LocalHistoryService.Instance.GetCachedLove(trackName, artistName)
+                            };
+
+                            if (item.TryGetProperty("listened_at", out var la) && la.TryGetInt64(out long uts))
+                            {
+                                track.PlayedAt = DateTimeOffset.FromUnixTimeSeconds(uts);
+                            }
+
+                            tracks.Add(track);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (ex is not (HttpRequestException or TaskCanceledException or TimeoutException))
+                {
+                    LogService.LogError("[ListenBrainz] Failed to fetch recent listens", ex);
+                }
+
+                if (_cachedRecentListens != null && string.Equals(_lastListensFetchUsername, username, StringComparison.OrdinalIgnoreCase) && !minTimestamp.HasValue)
+                {
+                    return _cachedRecentListens.Take(count).ToList();
+                }
+            }
+
+            if (!minTimestamp.HasValue && tracks.Count > 0)
+            {
+                _cachedRecentListens = tracks;
+                _lastListensFetchTime = DateTime.Now;
+                _lastListensFetchUsername = username;
+            }
+
+            return tracks;
         }
     }
 }
