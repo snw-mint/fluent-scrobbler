@@ -81,8 +81,54 @@ body {
 }
 
 .navbar {
-  background-color: transparent;
-  padding: 24px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1000;
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  padding: 12px 64px 12px 24px;
+}
+
+[data-theme="dark"] .navbar {
+  background-color: rgba(11, 12, 15, 0.9);
+}
+
+.github-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  color: #ffffff;
+  fill: #151513;
+  line-height: 0;
+}
+
+[data-theme="dark"] .github-corner {
+  color: #0b0c0f;
+  fill: #ffffff;
+}
+
+.github-corner:hover .octo-arm {
+  animation: octocat-wave 560ms ease-in-out;
+}
+
+@keyframes octocat-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  60% {
+    transform: rotate(-25deg);
+  }
+  40%,
+  80% {
+    transform: rotate(10deg);
+  }
 }
 
 .navbar .container {
@@ -114,16 +160,17 @@ body {
   gap: 8px;
   font-weight: 600;
   font-size: 1.1rem;
-  color: #707070;
+  color: #000000;
   text-decoration: none;
 }
 
 .logo span {
-  color: #707070;
+  color: #000000;
 }
 
+[data-theme="dark"] .logo,
 [data-theme="dark"] .logo span {
-  color: #a0a0a0;
+  color: #ffffff;
 }
 
 .logo-mark {
@@ -192,7 +239,7 @@ body {
 .hero,
 .download-hero {
   background: radial-gradient(112.37% 96.84% at 50% 3.16%, #ffffff 55%, #f4fafd 81.63%);
-  padding: 5rem 0;
+  padding: 7rem 0 5rem;
   text-align: center;
 }
 
@@ -1419,8 +1466,7 @@ body {
 
 @media (max-width: 52rem) {
   .navbar {
-    position: relative;
-    padding: 16px 24px;
+    padding: 10px 56px 10px 16px;
   }
 
   .nav-content {
@@ -1537,15 +1583,15 @@ body {
 }
 
 .faq-item {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: #f5f6f8;
+  border: none;
   border-radius: 0.5rem;
   overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.faq-item[open] {
-  border-color: var(--color-primary);
+[data-theme="dark"] .faq-item {
+  background-color: var(--color-surface);
 }
 
 .faq-question {
