@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/maintained-message?style=plastic&label=status&color=%232EA44F" alt="status" />
 </p>
 
-![Fluent Scrobbler](Repo\banner.png)
+![Fluent Scrobbler](Repo/banner.png)
 
 <p align="center">
   <strong>A Lightweight, and Modern Scrobbler for Windows 11</strong>
