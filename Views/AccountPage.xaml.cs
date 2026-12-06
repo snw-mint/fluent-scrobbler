@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Windows.Storage.Pickers;
 using Microsoft.UI.Xaml;
@@ -12,6 +14,9 @@ namespace FluentScrobbler.Views
 {
     public sealed partial class AccountPage : Page
     {
+        private static readonly HttpClient _avatarHttpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
+        private static readonly string UserAvatarCachePath = Path.Combine(AppInfoService.AppDataPath, "Data", "user_avatar.png");
+
         private readonly LastFmService _lastFmService = new();
         private readonly ListenBrainzProvider _listenBrainzProvider = new();
         private string? _currentAuthToken;
@@ -153,8 +158,8 @@ namespace FluentScrobbler.Views
                 AccountSubtitleText.Text = $"Connected to {string.Join(" • ", connectedNames)}";
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
-                UserAvatarImage.Visibility = Visibility.Collapsed;
-                UserAvatarIcon.Visibility = Visibility.Visible;
+                UserAvatarPicture.DisplayName = AccountTitleText.Text;
+                _ = LoadOrFetchUserAvatarAsync();
 
                 ConnectDropDownButton.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
                 ConnectDropDownButton.IsEnabled = true;
@@ -168,8 +173,9 @@ namespace FluentScrobbler.Views
                 AccountSubtitleText.Text = "Not connected";
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
-                UserAvatarImage.Visibility = Visibility.Collapsed;
-                UserAvatarIcon.Visibility = Visibility.Visible;
+                UserAvatarPicture.ProfilePicture = null;
+                UserAvatarPicture.DisplayName = string.Empty;
+                DeleteCachedUserAvatar();
 
                 ConnectDropDownButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
                 ConnectDropDownButton.IsEnabled = true;
@@ -195,6 +201,72 @@ namespace FluentScrobbler.Views
             }
 
             return Task.CompletedTask;
+        }
+
+        private async Task LoadOrFetchUserAvatarAsync()
+        {
+            try
+            {
+                if (File.Exists(UserAvatarCachePath))
+                {
+                    SetAvatarFromDisk();
+                    return;
+                }
+
+                string seed = Guid.NewGuid().ToString("N");
+                string url = $"https://api.dicebear.com/11.x/slice/png?seed={seed}&size=160";
+                using var response = await _avatarHttpClient.GetAsync(url);
+                if (!response.IsSuccessStatusCode) return;
+
+                byte[] bytes = await response.Content.ReadAsByteArrayAsync();
+                if (bytes.Length == 0) return;
+
+                string? dir = Path.GetDirectoryName(UserAvatarCachePath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+
+                await File.WriteAllBytesAsync(UserAvatarCachePath, bytes);
+                this.DispatcherQueue?.TryEnqueue(SetAvatarFromDisk);
+            }
+            catch (Exception ex)
+            {
+                LogService.LogError("[AccountPage] Failed to load DiceBear avatar", ex);
+            }
+        }
+
+        private void SetAvatarFromDisk()
+        {
+            try
+            {
+                if (!File.Exists(UserAvatarCachePath)) return;
+                var bmp = new BitmapImage
+                {
+                    DecodePixelWidth = 160,
+                    CreateOptions = BitmapCreateOptions.IgnoreImageCache,
+                    UriSource = new Uri(UserAvatarCachePath)
+                };
+                UserAvatarPicture.ProfilePicture = bmp;
+            }
+            catch (Exception ex)
+            {
+                LogService.LogError("[AccountPage] Failed to render cached avatar", ex);
+            }
+        }
+
+        private static void DeleteCachedUserAvatar()
+        {
+            try
+            {
+                if (File.Exists(UserAvatarCachePath))
+                {
+                    File.Delete(UserAvatarCachePath);
+                }
+            }
+            catch
+            {
+            }
         }
 
         private async void ListenBrainzMenuItem_Click(object sender, RoutedEventArgs e)
