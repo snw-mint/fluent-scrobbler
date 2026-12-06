@@ -62,10 +62,22 @@ namespace FluentScrobbler
                         }
                     });
                 }
-                else if (action == "open_update_url")
+                else if (action == "open_update_dialog" || action == "open_update_url")
                 {
-                    string url = AppInfoService.IsPackaged ? UpdateService.StoreProductUrl : UpdateService.DefaultReleasesUrl;
-                    _ = Windows.System.Launcher.LaunchUriAsync(new Uri(url));
+                    MainWindow.Current?.DispatcherQueue.TryEnqueue(async () =>
+                    {
+                        if (MainWindow.Current != null)
+                        {
+                            if (MainWindow.Current.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter &&
+                                presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized)
+                            {
+                                presenter.Restore();
+                            }
+                            MainWindow.Current.AppWindow.Show();
+                            MainWindow.Current.Activate();
+                            await MainWindow.Current.ShowUpdateDialogAsync();
+                        }
+                    });
                 }
             }
         }

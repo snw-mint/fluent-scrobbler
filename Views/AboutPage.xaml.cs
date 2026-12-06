@@ -79,8 +79,15 @@ namespace FluentScrobbler.Views
 
         private async void UpdateNowButton_Click(object sender, RoutedEventArgs e)
         {
-            string url = AppInfoService.IsPackaged ? UpdateService.StoreProductUrl : UpdateService.DefaultReleasesUrl;
-            await Windows.System.Launcher.LaunchUriAsync(new Uri(url));
+            if (MainWindow.Current != null)
+            {
+                await MainWindow.Current.ShowUpdateDialogAsync();
+            }
+            else
+            {
+                string url = AppInfoService.IsPackaged ? UpdateService.StoreProductUrl : UpdateService.DefaultReleasesUrl;
+                await Windows.System.Launcher.LaunchUriAsync(new Uri(url));
+            }
         }
 
         private void OpenLogsButton_Click(object sender, RoutedEventArgs e)

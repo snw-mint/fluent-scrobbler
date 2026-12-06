@@ -816,13 +816,208 @@ namespace FluentScrobbler
             }
         }
 
-        private void StatusButton_Click(object sender, RoutedEventArgs e)
+        private async void StatusButton_Click(object sender, RoutedEventArgs e)
         {
+            if (UpdateService.Instance.IsUpdateAvailable)
+            {
+                await ShowUpdateDialogAsync();
+                return;
+            }
+
             if (ContentFrame.CurrentSourcePageType != typeof(AboutPage))
             {
                 ContentFrame.Navigate(typeof(AboutPage));
             }
             SetSelectedItemByTag("AboutPage");
+        }
+
+        private bool _isUpdateDialogOpen;
+
+        public async Task ShowUpdateDialogAsync()
+        {
+            if (_isUpdateDialogOpen || this.Content is not FrameworkElement root || root.XamlRoot == null) return;
+            if (!UpdateService.Instance.IsUpdateAvailable) return;
+
+            _isUpdateDialogOpen = true;
+            try
+            {
+                var channel = AppInfoService.IsPackaged
+                    ? InstallChannel.MicrosoftStore
+                    : UpdateService.Instance.DetectedChannel;
+                string latest = UpdateService.Instance.LatestVersion;
+
+                var panel = new StackPanel { Spacing = 12, MaxWidth = 440 };
+
+                string channelLabel = channel switch
+                {
+                    InstallChannel.MicrosoftStore => "Microsoft Store",
+                    InstallChannel.WinGet => "WinGet",
+                    _ => "Standalone Installer"
+                };
+
+                panel.Children.Add(new TextBlock
+                {
+                    Text = $"Fluent Scrobbler {latest} is available ({channelLabel}).",
+                    Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
+                    TextWrapping = TextWrapping.Wrap
+                });
+
+                string description = channel switch
+                {
+                    InstallChannel.MicrosoftStore => "Updates for Microsoft Store installations are managed automatically through the Store. You can open the Store page to update now.",
+                    InstallChannel.WinGet => "Pause your music if needed. Fluent Scrobbler will close briefly while WinGet installs the update. Your local scrobble history and settings will be preserved.",
+                    _ => "Pause your music if needed. Fluent Scrobbler will download the installer and close briefly to apply the update. Your local scrobble history and settings will be preserved."
+                };
+
+                panel.Children.Add(new TextBlock
+                {
+                    Text = description,
+                    Style = (Style)Application.Current.Resources["BodyTextBlockStyle"],
+                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                    TextWrapping = TextWrapping.Wrap
+                });
+
+                var statusText = new TextBlock
+                {
+                    Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                    TextWrapping = TextWrapping.Wrap,
+                    Visibility = Visibility.Collapsed
+                };
+
+                var progressBar = new ProgressBar
+                {
+                    Minimum = 0,
+                    Maximum = 100,
+                    Value = 0,
+                    Visibility = Visibility.Collapsed
+                };
+
+                panel.Children.Add(progressBar);
+                panel.Children.Add(statusText);
+
+                string primaryText = channel switch
+                {
+                    InstallChannel.MicrosoftStore => "Open Microsoft Store",
+                    InstallChannel.WinGet => "Update via WinGet",
+                    _ => !string.IsNullOrEmpty(UpdateService.Instance.InstallerDownloadUrl) ? "Download & Install" : "Open Releases"
+                };
+
+                using var cts = new System.Threading.CancellationTokenSource();
+
+                var dialog = new ContentDialog
+                {
+                    Title = "Update Available",
+                    Content = panel,
+                    PrimaryButtonText = primaryText,
+                    CloseButtonText = "Later",
+                    DefaultButton = ContentDialogButton.Primary,
+                    XamlRoot = root.XamlRoot
+                };
+
+                dialog.CloseButtonClick += (s, args) =>
+                {
+                    cts.Cancel();
+                };
+
+                dialog.PrimaryButtonClick += async (s, args) =>
+                {
+                    var deferral = args.GetDeferral();
+                    try
+                    {
+                        if (channel == InstallChannel.MicrosoftStore)
+                        {
+                            await Windows.System.Launcher.LaunchUriAsync(new Uri(UpdateService.StoreProductUrl));
+                            return;
+                        }
+
+                        if (channel == InstallChannel.WinGet)
+                        {
+                            if (UpdateService.Instance.LaunchWinGetUpgrade())
+                            {
+                                ForceExitForUpdate();
+                                return;
+                            }
+
+                            args.Cancel = true;
+                            statusText.Text = "Failed to start WinGet. Opening GitHub Releases instead.";
+                            statusText.Visibility = Visibility.Visible;
+                            await Windows.System.Launcher.LaunchUriAsync(new Uri(UpdateService.DefaultReleasesUrl));
+                            return;
+                        }
+
+                        if (string.IsNullOrEmpty(UpdateService.Instance.InstallerDownloadUrl))
+                        {
+                            await Windows.System.Launcher.LaunchUriAsync(new Uri(UpdateService.DefaultReleasesUrl));
+                            return;
+                        }
+
+                        dialog.IsPrimaryButtonEnabled = false;
+                        progressBar.Visibility = Visibility.Visible;
+                        progressBar.IsIndeterminate = false;
+                        statusText.Text = "Downloading update...";
+                        statusText.Visibility = Visibility.Visible;
+
+                        var progress = new Progress<double>(pct =>
+                        {
+                            this.DispatcherQueue.TryEnqueue(() =>
+                            {
+                                progressBar.Value = pct;
+                                statusText.Text = $"Downloading update... {pct:F0}%";
+                            });
+                        });
+
+                        string? installerPath = await UpdateService.Instance.DownloadStandaloneInstallerAsync(progress, cts.Token);
+                        if (!string.IsNullOrEmpty(installerPath) && File.Exists(installerPath))
+                        {
+                            statusText.Text = "Launching installer...";
+                            if (UpdateService.Instance.LaunchStandaloneInstaller(installerPath))
+                            {
+                                ForceExitForUpdate();
+                                return;
+                            }
+                        }
+
+                        args.Cancel = true;
+                        dialog.IsPrimaryButtonEnabled = true;
+                        progressBar.Visibility = Visibility.Collapsed;
+                        statusText.Text = "Download failed. Please try again or download manually from GitHub Releases.";
+                    }
+                    catch (OperationCanceledException)
+                    {
+                    }
+                    catch (Exception ex)
+                    {
+                        LogService.LogError("[UpdateDialog] Update flow failed", ex);
+                        args.Cancel = true;
+                        dialog.IsPrimaryButtonEnabled = true;
+                        progressBar.Visibility = Visibility.Collapsed;
+                        statusText.Text = $"Update failed: {ex.Message}";
+                        statusText.Visibility = Visibility.Visible;
+                    }
+                    finally
+                    {
+                        deferral.Complete();
+                    }
+                };
+
+                await dialog.ShowAsync();
+            }
+            finally
+            {
+                _isUpdateDialogOpen = false;
+            }
+        }
+
+        private void ForceExitForUpdate()
+        {
+            try
+            {
+                AppTrayIcon?.Dispose();
+            }
+            catch { }
+
+            Environment.Exit(0);
         }
 
         private void UpdateStatusUi()

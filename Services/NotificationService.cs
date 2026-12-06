@@ -12,7 +12,7 @@ namespace FluentScrobbler.Services
             {
                 var notification = new AppNotificationBuilder()
                     .AddText("Authentication Successful")
-                    .AddText($"You are connected to Last.fm as {username}.")
+                    .AddText($"You are connected as {username}.")
                     .AddArgument("action", "open_home")
                     .BuildNotification();
 
@@ -49,9 +49,8 @@ namespace FluentScrobbler.Services
             {
                 var notification = new AppNotificationBuilder()
                     .AddText("Update Available")
-                    .AddText($"Fluent Scrobbler {version} is available for download.")
-                    .AddArgument("action", "open_update_url")
-                    .AddArgument("url", releaseUrl)
+                    .AddText($"Fluent Scrobbler {version} is ready to install.")
+                    .AddArgument("action", "open_update_dialog")
                     .BuildNotification();
 
                 AppNotificationManager.Default.Show(notification);
