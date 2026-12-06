@@ -115,7 +115,7 @@
 
   <style>
     :root {
-      --dl-card-bg: var(--color-surface);
+      --dl-card-bg: #f5f6f8;
       --dl-card-border: var(--color-border);
       --dl-card-border-featured: #0f6cbd;
       --dl-badge-bg: rgba(15, 108, 189, 0.08);
@@ -160,7 +160,7 @@
       gap: 1rem;
       padding: 0.85rem 1.25rem;
       background-color: var(--dl-subtle-bg);
-      border: 1px solid var(--dl-card-border);
+      border: none;
       border-radius: 0.5rem;
       font-size: 0.9rem;
     }
@@ -217,17 +217,13 @@
 
     .dl-card {
       background-color: var(--dl-card-bg);
-      border: 1px solid var(--dl-card-border);
+      border: none;
       border-radius: 0.75rem;
       padding: 2rem 1.75rem;
       display: flex;
       flex-direction: column;
       position: relative;
       box-shadow: none !important;
-    }
-
-    .dl-card.is-featured {
-      border-color: var(--dl-card-border-featured);
     }
 
     .dl-card-header {
@@ -425,7 +421,7 @@
 
     .dl-info-card {
       background-color: var(--dl-card-bg);
-      border: 1px solid var(--dl-card-border);
+      border: none;
       border-radius: 0.75rem;
       padding: 1.75rem;
       box-shadow: none !important;
@@ -441,11 +437,6 @@
     }
 
     .dl-info-icon {
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 0.375rem;
-      background-color: var(--dl-subtle-bg);
-      border: 1px solid var(--dl-card-border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -646,12 +637,7 @@
 
     <section class="download-grid-3cards" aria-label="Download Options">
 
-      <article class="dl-card is-featured" id="card-store">
-        <div class="dl-card-header">
-          <span class="dl-card-tag tag-featured">Recommended</span>
-          <span style="font-size: 0.8rem; color: var(--color-text-muted);">Auto-Updates</span>
-        </div>
-
+      <article class="dl-card" id="card-store">
         <div class="dl-card-icon">
           <svg viewBox="0 0 256 256" width="52" height="52" xmlns="http://www.w3.org/2000/svg">
             <path
@@ -758,13 +744,8 @@
       </article>
 
       <article class="dl-card" id="card-standalone">
-        <div class="dl-card-header">
-          <span class="dl-card-tag">Direct Setup</span>
-          <span style="font-size: 0.8rem; color: var(--color-text-muted);">x64 & ARM64</span>
-        </div>
-
         <div class="dl-card-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="42 78 428 408" width="52" height="52">
             <defs>
               <linearGradient id="a" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#f4c983" />
@@ -891,11 +872,6 @@
       </article>
 
       <article class="dl-card" id="card-cli">
-        <div class="dl-card-header">
-          <span class="dl-card-tag">Command Line</span>
-          <span style="font-size: 0.8rem; color: var(--color-text-muted);">Package Manager</span>
-        </div>
-
         <div class="dl-card-icon">
           <svg width="52" height="39" viewBox="0 0 48 36" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M0 7h16V0H2C.9 0 0 .9 0 2Z" fill="#ccc" />
