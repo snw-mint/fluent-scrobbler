@@ -127,8 +127,8 @@ body {
 }
 
 .logo-mark {
-  width: 30px !important;
-  height: 30px !important;
+  width: 40px !important;
+  height: 40px !important;
   object-fit: contain;
 }
 
@@ -548,8 +548,8 @@ body {
 }
 
 .beta-disclaimer-box svg {
- width: 35px;
- height: 35px;
+  width: 35px;
+  height: 35px;
 }
 
 .beta-disclaimer-box strong {
@@ -1027,6 +1027,7 @@ body {
 }
 
 @media (max-width: 62rem) {
+
   .showcase-row,
   .showcase-row.row-reverse {
     flex-direction: column;
@@ -1139,6 +1140,7 @@ body {
     width: 100%;
   }
 }
+
 .feature-card,
 .minor-card,
 .support-card {
@@ -1174,17 +1176,19 @@ body {
   opacity: 1;
 }
 
-.feature-card > *,
-.minor-card > *,
-.support-card > * {
+.feature-card>*,
+.minor-card>*,
+.support-card>* {
   position: relative;
   z-index: 1;
 }
+
 @keyframes fluentSlideUp {
   0% {
     opacity: 0;
     transform: translateY(20px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -1209,6 +1213,7 @@ body {
   opacity: 0;
   animation: fluentSlideUp 0.8s cubic-bezier(0.1, 0.9, 0.2, 1) 0.3s forwards;
 }
+
 .showcase-image-wrapper,
 .showcase-card {
   opacity: 0;
@@ -1220,6 +1225,7 @@ body {
 .showcase-row:not(.row-reverse) .showcase-image-wrapper {
   transform: translateX(-30px);
 }
+
 .showcase-row:not(.row-reverse) .showcase-card {
   transform: translateX(30px);
 }
@@ -1227,6 +1233,7 @@ body {
 .row-reverse .showcase-image-wrapper {
   transform: translateX(30px);
 }
+
 .row-reverse .showcase-card {
   transform: translateX(-30px);
 }
@@ -1248,15 +1255,19 @@ body {
 .review-stars.animate-stars svg:nth-child(1) {
   animation-delay: 0.1s;
 }
+
 .review-stars.animate-stars svg:nth-child(2) {
   animation-delay: 0.2s;
 }
+
 .review-stars.animate-stars svg:nth-child(3) {
   animation-delay: 0.3s;
 }
+
 .review-stars.animate-stars svg:nth-child(4) {
   animation-delay: 0.4s;
 }
+
 .review-stars.animate-stars svg:nth-child(5) {
   animation-delay: 0.5s;
 }
@@ -1266,11 +1277,13 @@ body {
     opacity: 0;
     transform: scale(0.5);
   }
+
   100% {
     opacity: 1;
     transform: scale(1);
   }
 }
+
 .fluent-bmc-sidebar {
   display: flex;
   align-items: center;
