@@ -183,37 +183,41 @@
         <h2>1. No Data Collection or Telemetry</h2>
         <p>Fluent Scrobbler does not collect, record, track, or share any personal information. There is no telemetry, analytics code, or advertising integration within the app.</p>
 
-        <h2>2. Windows Media Integration</h2>
-        <p>The application uses the native Windows System Media Transport Controls (GSMTC) session manager to detect currently playing audio.</p>
+        <h2>2. Windows Media &amp; Desktop Integration</h2>
+        <p>The application uses native Windows System Media Transport Controls (GSMTC) and, when enabled, legacy player detection (Winamp, AIMP) to read currently playing audio metadata.</p>
         <ul>
           <li>
             <strong>Accessed Data:</strong>
-            Track title, artist name, album name, and playback state.
+            Track title, artist name, album name, playback duration, and playback state.
+          </li>
+          <li>
+            <strong>Optional Discord Rich Presence:</strong>
+            When enabled, playback metadata is sent locally to your running Discord desktop client over Windows named pipes (<code>discord-ipc-*</code>).
           </li>
           <li>
             <strong>Protection:</strong>
-            Fluent Scrobbler does not access your local files, documents, microphone, or browsing history.
+            Fluent Scrobbler does not access your personal files, documents, microphone, or browsing history.
           </li>
         </ul>
 
         <h2>3. Local Storage and Credentials</h2>
-        <p>All sensitive data and settings are stored locally on your machine:</p>
+        <p>All sensitive data, history, and settings are stored locally on your machine:</p>
         <ul>
           <li>
             <strong>Credentials:</strong>
-            Account session keys are securely stored in the native Windows Credential Locker (
-            <code>PasswordVault</code>
-            ).
+            Last.fm session keys and ListenBrainz User Tokens are encrypted and stored in the native Windows Credential Locker (<code>PasswordVault</code>).
           </li>
           <li>
             <strong>Preferences:</strong>
-            User settings are stored locally in
-            <code>%LocalAppData%\FluentScrobbler\settings.json</code>
-            .
+            User settings are stored locally in <code>%LocalAppData%\FluentScrobbler\settings.json</code>.
           </li>
           <li>
-            <strong>Offline Cache:</strong>
-            Scrobbles made while offline are saved locally until a connection is restored.
+            <strong>Local History &amp; Offline Queue:</strong>
+            Scrobble history, loved tracks, and pending offline scrobbles are stored locally in SQLite databases inside <code>%LocalAppData%\FluentScrobbler\Data\</code>.
+          </li>
+          <li>
+            <strong>Cached Artwork &amp; Avatar:</strong>
+            Resolved album covers and your optional profile avatar (generated from a random anonymous seed) are cached locally on disk.
           </li>
         </ul>
 
@@ -243,11 +247,11 @@
           </li>
           <li>
             <strong>Album Art &amp; Avatar Lookups:</strong>
-            Resolves cover art via Deezer, MusicBrainz/Cover Art Archive, or iTunes Search, and optionally generates a local avatar via DiceBear.
+            Resolves cover art via Deezer, MusicBrainz/Cover Art Archive, or iTunes Search using track/album metadata only, and fetches an optional DiceBear avatar using a random anonymous GUID seed (never your username).
           </li>
           <li>
-            <strong>GitHub API:</strong>
-            Checks for new application releases.
+            <strong>GitHub API &amp; Releases:</strong>
+            Checks for new application releases and downloads verified installers when you initiate an update.
           </li>
         </ul>
         <p>No intermediate proxy servers are used.</p>
@@ -257,15 +261,15 @@
         <ul>
           <li>
             <strong>Disconnect:</strong>
-            Logging out removes your session credentials from the Windows Credential Locker immediately.
+            Logging out removes your session credentials from the Windows Credential Locker immediately (and clears your cached avatar when all accounts are disconnected).
           </li>
           <li>
             <strong>Revoke Access:</strong>
             You can revoke access at any time from your Last.fm account settings or rotate your ListenBrainz User Token.
           </li>
           <li>
-            <strong>Uninstall:</strong>
-            Uninstalling the application removes all application binaries and local files from your system.
+            <strong>Uninstall &amp; Local Data:</strong>
+            Uninstalling removes application binaries while preserving <code>%LocalAppData%\FluentScrobbler</code> across version upgrades. You can delete that folder at any time to wipe all local history and preferences.
           </li>
         </ul>
 
