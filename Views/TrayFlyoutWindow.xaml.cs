@@ -113,6 +113,7 @@ namespace FluentScrobbler.Views
 
         private const double FlyoutWidthDip = 196;
         private const double FlyoutHeightDip = 234;
+        private const double FlyoutNoLikeHeightDip = 200;
         private const double FlyoutIdleHeightDip = 118;
         private const double ScreenMarginDip = 12;
         private const float MarqueeGapDip = 36f;
@@ -536,7 +537,14 @@ namespace FluentScrobbler.Views
 
             var current = ScrobblerBackgroundService.Instance.CurrentTrack;
             bool isPlaying = current != null && !string.IsNullOrWhiteSpace(current.Track);
-            double heightDip = isPlaying ? FlyoutHeightDip : FlyoutIdleHeightDip;
+            bool hasLike = isPlaying && _listenBrainzProvider.IsLoggedIn();
+
+            FlyoutContainer.Measure(new Size(FlyoutWidthDip, double.PositiveInfinity));
+            double measuredHeight = FlyoutContainer.DesiredSize.Height;
+            double fallbackHeight = isPlaying
+                ? (hasLike ? FlyoutHeightDip : FlyoutNoLikeHeightDip)
+                : FlyoutIdleHeightDip;
+            double heightDip = measuredHeight > 0 ? Math.Ceiling(measuredHeight) : fallbackHeight;
 
             int widthPx = (int)Math.Round(FlyoutWidthDip * scale);
             int heightPx = (int)Math.Round(heightDip * scale);
