@@ -33,6 +33,8 @@ namespace FluentScrobbler.Models
         public DateTime Timestamp { get; set; }
         public bool IsNowPlaying { get; set; }
         public bool IsFavorite { get; set; }
+        public string? RecordingMsid { get; set; }
+        public string? RecordingMbid { get; set; }
 
         public string TimeFormatted => IsNowPlaying ? "Scrobbling Now..." : FormatTimeAgo(Timestamp);
         public string ScrobbleCountText => $"{ScrobbleCount} scrobbles";

@@ -46,6 +46,20 @@ namespace FluentScrobbler.Services
         public string? ReleaseName { get; set; }
     }
 
+    internal sealed class LbFeedbackRequest
+    {
+        [JsonPropertyName("recording_msid")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? RecordingMsid { get; set; }
+
+        [JsonPropertyName("recording_mbid")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? RecordingMbid { get; set; }
+
+        [JsonPropertyName("score")]
+        public int Score { get; set; }
+    }
+
     public class ListenBrainzProvider : IScrobbleProvider
     {
         public string Name => "ListenBrainz";
@@ -517,6 +531,24 @@ namespace FluentScrobbler.Services
                                 track.PlayedAt = DateTimeOffset.FromUnixTimeSeconds(uts);
                             }
 
+                            if (item.TryGetProperty("recording_msid", out var msidProp))
+                            {
+                                track.RecordingMsid = msidProp.GetString();
+                            }
+
+                            if (meta.TryGetProperty("mbid_mapping", out var mapping) &&
+                                mapping.ValueKind == JsonValueKind.Object &&
+                                mapping.TryGetProperty("recording_mbid", out var mbidProp))
+                            {
+                                track.RecordingMbid = mbidProp.GetString();
+                            }
+                            else if (meta.TryGetProperty("additional_info", out var addInfo) &&
+                                     addInfo.ValueKind == JsonValueKind.Object &&
+                                     addInfo.TryGetProperty("recording_mbid", out var addMbidProp))
+                            {
+                                track.RecordingMbid = addMbidProp.GetString();
+                            }
+
                             tracks.Add(track);
                         }
                     }
@@ -543,6 +575,153 @@ namespace FluentScrobbler.Services
             }
 
             return tracks;
+        }
+
+        public async Task<string?> LookupRecordingMbidAsync(string artist, string track)
+        {
+            if (string.IsNullOrWhiteSpace(artist) || string.IsNullOrWhiteSpace(track)) return null;
+
+            try
+            {
+                string url = $"{BaseUrl}metadata/lookup/?artist_name={Uri.EscapeDataString(artist)}&recording_name={Uri.EscapeDataString(track)}";
+                using var response = await _httpClient.GetAsync(url);
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("recording_mbid", out var mbidProp))
+                    {
+                        return mbidProp.GetString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (ex is not (HttpRequestException or TaskCanceledException or TimeoutException))
+                {
+                    LogService.LogError("[ListenBrainz] Metadata lookup failed", ex);
+                }
+            }
+            return null;
+        }
+
+        public async Task<bool> SubmitFeedbackAsync(string track, string artist, bool isLoved, string? recordingMsid = null, string? recordingMbid = null)
+        {
+            var (_, token) = GetUserSession();
+            if (string.IsNullOrEmpty(token)) return false;
+
+            string? targetMbid = recordingMbid;
+            string? targetMsid = recordingMsid;
+
+            if (string.IsNullOrWhiteSpace(targetMbid) && string.IsNullOrWhiteSpace(targetMsid))
+            {
+                targetMbid = await LookupRecordingMbidAsync(artist, track);
+            }
+
+            if (string.IsNullOrWhiteSpace(targetMbid) && string.IsNullOrWhiteSpace(targetMsid))
+            {
+                return false;
+            }
+
+            var payload = new LbFeedbackRequest
+            {
+                RecordingMbid = string.IsNullOrWhiteSpace(targetMbid) ? null : targetMbid,
+                RecordingMsid = string.IsNullOrWhiteSpace(targetMbid) ? targetMsid : null,
+                Score = isLoved ? 1 : 0
+            };
+
+            string jsonPayload = JsonSerializer.Serialize(payload, AppJsonContext.Default.LbFeedbackRequest);
+
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}feedback/recording-feedback");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Token", token);
+                request.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                using var response = await _httpClient.SendAsync(request);
+                if (response.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    InvalidateSession();
+                    return false;
+                }
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                LogService.LogError("[ListenBrainz] Feedback submission failed", ex);
+                return false;
+            }
+        }
+
+        public async Task<string?> GetTopGenreForRecordingsAsync(IEnumerable<string> recordingMbids)
+        {
+            var distinctMbids = recordingMbids
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(25)
+                .ToList();
+
+            if (distinctMbids.Count == 0) return null;
+
+            var ignoredTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "seen live", "favourites", "favorites", "spotify", "american", "british",
+                "male vocalists", "female vocalists", "albums i own", "check out"
+            };
+
+            var tagScores = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+            try
+            {
+                string mbidList = string.Join(",", distinctMbids);
+                string url = $"{BaseUrl}metadata/recording/?recording_mbids={Uri.EscapeDataString(mbidList)}&inc=tag";
+                using var response = await _httpClient.GetAsync(url);
+                if (!response.IsSuccessStatusCode) return null;
+
+                string json = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(json);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
+
+                foreach (var entry in doc.RootElement.EnumerateObject())
+                {
+                    if (!entry.Value.TryGetProperty("tag", out var tagObj) || tagObj.ValueKind != JsonValueKind.Object)
+                        continue;
+
+                    void CollectTags(string sectionName, int weight)
+                    {
+                        if (!tagObj.TryGetProperty(sectionName, out var arr) || arr.ValueKind != JsonValueKind.Array)
+                            return;
+
+                        foreach (var tagEl in arr.EnumerateArray())
+                        {
+                            if (!tagEl.TryGetProperty("tag", out var nameProp)) continue;
+                            string name = nameProp.GetString()?.Trim() ?? string.Empty;
+                            if (string.IsNullOrWhiteSpace(name) || ignoredTags.Contains(name)) continue;
+
+                            int count = tagEl.TryGetProperty("count", out var cntProp) && cntProp.TryGetInt32(out int c) ? Math.Max(1, c) : 1;
+                            tagScores[name] = tagScores.TryGetValue(name, out int existing) ? existing + (count * weight) : (count * weight);
+                        }
+                    }
+
+                    CollectTags("recording", 2);
+                    CollectTags("artist", 1);
+                }
+
+                var topTag = tagScores.OrderByDescending(kv => kv.Value).FirstOrDefault();
+                if (!string.IsNullOrEmpty(topTag.Key))
+                {
+                    return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(topTag.Key);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (ex is not (HttpRequestException or TaskCanceledException or TimeoutException))
+                {
+                    LogService.LogError("[ListenBrainz] Failed to fetch recording tags", ex);
+                }
+            }
+
+            return null;
         }
     }
 }

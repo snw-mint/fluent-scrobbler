@@ -9,6 +9,7 @@ namespace FluentScrobbler.Services
     [JsonSerializable(typeof(Dictionary<string, ListenBrainzService.DiskCacheEntry>))]
     [JsonSerializable(typeof(List<BlockedRule>))]
     [JsonSerializable(typeof(LbSubmitListensRequest))]
+    [JsonSerializable(typeof(LbFeedbackRequest))]
     internal partial class AppJsonContext : JsonSerializerContext
     {
     }

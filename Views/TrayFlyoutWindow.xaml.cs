@@ -118,7 +118,7 @@ namespace FluentScrobbler.Views
         private const float MarqueeGapDip = 36f;
 
         private readonly IntPtr _hWnd;
-        private readonly LastFmService _lastFmService = new();
+        private readonly ListenBrainzProvider _listenBrainzProvider = new();
         private readonly LowLevelMouseProc _mouseHookProc;
         private IntPtr _mouseHookId = IntPtr.Zero;
 
@@ -327,6 +327,8 @@ namespace FluentScrobbler.Views
                 SetTrackTitle(current.Track);
                 ArtistNameText.Text = !string.IsNullOrWhiteSpace(current.Artist) ? current.Artist : "Unknown artist";
 
+                bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
+                LikeTrackButton.Visibility = isLbLoggedIn ? Visibility.Visible : Visibility.Collapsed;
                 bool isLoved = LocalHistoryService.Instance.GetCachedLove(current.Track, current.Artist ?? string.Empty);
                 HeartUiHelper.SetHeartVisual(LikeTrackIcon, isLoved);
                 IgnoreUiHelper.SetIgnoreVisual(IgnoreTrackButton, IgnoreTrackIcon, null, null, isIgnored, hasScrobbled, isBlocked);
@@ -722,6 +724,10 @@ namespace FluentScrobbler.Views
             try
             {
                 await LocalHistoryService.Instance.SetTrackLovedAsync(current.Track, current.Artist, willBeLoved);
+                if (_listenBrainzProvider.IsLoggedIn())
+                {
+                    await _listenBrainzProvider.SubmitFeedbackAsync(current.Track, current.Artist, willBeLoved);
+                }
             }
             finally
             {

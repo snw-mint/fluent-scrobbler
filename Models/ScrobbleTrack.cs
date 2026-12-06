@@ -11,5 +11,7 @@ namespace FluentScrobbler.Models
         public bool IsLoved { get; set; }
         public bool IsNowPlaying { get; set; }
         public DateTimeOffset? PlayedAt { get; set; }
+        public string? RecordingMsid { get; set; }
+        public string? RecordingMbid { get; set; }
     }
 }

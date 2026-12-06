@@ -27,6 +27,8 @@ namespace FluentScrobbler.Views
         private static string? _cachedScrobblesTodaySub;
         private static string? _cachedMinutesToday;
         private static string? _cachedMinutesTodaySub;
+        private static string? _cachedVibeCardTitle;
+        private static bool _cachedVibeIsArtistMode;
         private static string? _cachedVibeToday;
         private static string? _cachedVibeTodaySub;
         private static string? _cachedTotalScrobbles;
@@ -88,6 +90,8 @@ namespace FluentScrobbler.Views
             if (_cachedScrobblesTodaySub != null) ScrobblesTodaySubtext.Text = _cachedScrobblesTodaySub;
             if (_cachedMinutesToday != null) MinutesTodayText.Text = _cachedMinutesToday;
             if (_cachedMinutesTodaySub != null) MinutesTodaySubtext.Text = _cachedMinutesTodaySub;
+            if (_cachedVibeCardTitle != null) VibeCardTitleText.Text = _cachedVibeCardTitle;
+            VibeCardIcon.Symbol = _cachedVibeIsArtistMode ? FluentIcons.Common.Symbol.Person : FluentIcons.Common.Symbol.Sparkle;
             if (_cachedVibeToday != null) TodayVibeText.Text = _cachedVibeToday;
             if (_cachedVibeTodaySub != null) TodayVibeSubtext.Text = _cachedVibeTodaySub;
             if (_cachedTotalScrobbles != null) ScrobblesTotalText.Text = _cachedTotalScrobbles;
@@ -175,6 +179,8 @@ namespace FluentScrobbler.Views
             _cachedScrobblesTodaySub = ScrobblesTodaySubtext.Text;
             _cachedMinutesToday = MinutesTodayText.Text;
             _cachedMinutesTodaySub = MinutesTodaySubtext.Text;
+            _cachedVibeCardTitle = VibeCardTitleText.Text;
+            _cachedVibeIsArtistMode = VibeCardIcon.Symbol == FluentIcons.Common.Symbol.Person;
             _cachedVibeToday = TodayVibeText.Text;
             _cachedVibeTodaySub = TodayVibeSubtext.Text;
             _cachedTotalScrobbles = ScrobblesTotalText.Text;
@@ -676,26 +682,53 @@ namespace FluentScrobbler.Views
 
                         if (scrobblesTodayCount == 0)
                         {
+                            VibeCardTitleText.Text = usingListenBrainz ? "Today's Vibe" : "Top Artist";
+                            VibeCardIcon.Symbol = usingListenBrainz ? FluentIcons.Common.Symbol.Sparkle : FluentIcons.Common.Symbol.Person;
                             TodayVibeText.Text = "00";
                             TodayVibeSubtext.Text = "No scrobbles yet today";
                         }
                         else
                         {
-                            var topArtist = tracksToday
-                                .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
-                                .GroupBy(t => t.Artist, StringComparer.OrdinalIgnoreCase)
-                                .OrderByDescending(g => g.Count())
-                                .FirstOrDefault();
-
-                            if (topArtist != null)
+                            string? topGenre = null;
+                            if (usingListenBrainz)
                             {
-                                TodayVibeText.Text = topArtist.First().Artist;
-                                TodayVibeSubtext.Text = "Top artist today";
+                                var mbids = tracksToday
+                                    .Where(t => !string.IsNullOrWhiteSpace(t.RecordingMbid))
+                                    .Select(t => t.RecordingMbid!)
+                                    .ToList();
+                                if (mbids.Count > 0)
+                                {
+                                    topGenre = await _listenBrainzProvider.GetTopGenreForRecordingsAsync(mbids);
+                                }
+                            }
+
+                            if (!string.IsNullOrEmpty(topGenre))
+                            {
+                                VibeCardTitleText.Text = "Today's Vibe";
+                                VibeCardIcon.Symbol = FluentIcons.Common.Symbol.Sparkle;
+                                TodayVibeText.Text = topGenre;
+                                TodayVibeSubtext.Text = "Top genre today";
                             }
                             else
                             {
-                                TodayVibeText.Text = "00";
-                                TodayVibeSubtext.Text = "Based on today's tracks";
+                                VibeCardTitleText.Text = "Top Artist";
+                                VibeCardIcon.Symbol = FluentIcons.Common.Symbol.Person;
+                                var topArtist = tracksToday
+                                    .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
+                                    .GroupBy(t => t.Artist, StringComparer.OrdinalIgnoreCase)
+                                    .OrderByDescending(g => g.Count())
+                                    .FirstOrDefault();
+
+                                if (topArtist != null)
+                                {
+                                    TodayVibeText.Text = topArtist.First().Artist;
+                                    TodayVibeSubtext.Text = "Most played today";
+                                }
+                                else
+                                {
+                                    TodayVibeText.Text = "00";
+                                    TodayVibeSubtext.Text = "Based on today's tracks";
+                                }
                             }
                         }
 

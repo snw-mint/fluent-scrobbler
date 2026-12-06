@@ -332,7 +332,9 @@ namespace FluentScrobbler.Views
                     CoverUrl = cached?.CoverUrl ?? string.Empty,
                     Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
                     IsNowPlaying = false,
-                    IsFavorite = t.IsLoved
+                    IsFavorite = t.IsLoved,
+                    RecordingMsid = t.RecordingMsid,
+                    RecordingMbid = t.RecordingMbid
                 };
             }).ToList();
 
@@ -521,7 +523,8 @@ namespace FluentScrobbler.Views
                 Style = Application.Current.Resources.TryGetValue("SubtleButtonStyle", out var subtleStyle) ? (Style)subtleStyle : null,
                 Padding = new Thickness(6),
                 VerticalAlignment = VerticalAlignment.Center,
-                Content = heartIcon
+                Content = heartIcon,
+                Visibility = _listenBrainzProvider.IsLoggedIn() ? Visibility.Visible : Visibility.Collapsed
             };
             ToolTipService.SetToolTip(likeButton, "Love track");
 
@@ -539,6 +542,10 @@ namespace FluentScrobbler.Views
                     HeartUiHelper.AnimateHeartPop(heartIcon);
                     item.IsFavorite = willBeLoved;
                     await LocalHistoryService.Instance.SetTrackLovedAsync(item.TrackName, item.ArtistName, willBeLoved);
+                    if (_listenBrainzProvider.IsLoggedIn())
+                    {
+                        await _listenBrainzProvider.SubmitFeedbackAsync(item.TrackName, item.ArtistName, willBeLoved, item.RecordingMsid, item.RecordingMbid);
+                    }
                     await Task.Delay(200);
                 }
                 finally
@@ -742,7 +749,7 @@ namespace FluentScrobbler.Views
             NowPlayingIdleContainer.Visibility = Visibility.Collapsed;
             NowPlayingActiveContainer.Visibility = Visibility.Visible;
             NowPlayingIdleIcon.Visibility = Visibility.Collapsed;
-            NowPlayingLikeButton.Visibility = Visibility.Visible;
+            NowPlayingLikeButton.Visibility = _listenBrainzProvider.IsLoggedIn() ? Visibility.Visible : Visibility.Collapsed;
             NowPlayingIgnoreButton.Visibility = Visibility.Visible;
             NowPlayingBlockButton.Visibility = Visibility.Visible;
             UpdateNowPlayingBlockVisual();
@@ -818,6 +825,10 @@ namespace FluentScrobbler.Views
                 if (!string.IsNullOrEmpty(_lastNowPlayingTrack) && !string.IsNullOrEmpty(_lastNowPlayingArtist))
                 {
                     await LocalHistoryService.Instance.SetTrackLovedAsync(_lastNowPlayingTrack, _lastNowPlayingArtist, willBeLoved);
+                    if (_listenBrainzProvider.IsLoggedIn())
+                    {
+                        await _listenBrainzProvider.SubmitFeedbackAsync(_lastNowPlayingTrack, _lastNowPlayingArtist, willBeLoved);
+                    }
                 }
                 await Task.Delay(200);
             }
