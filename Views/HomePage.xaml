@@ -180,10 +180,10 @@
                         </StackPanel>
                     </Button>
                 </Grid>
-                <Grid Height="480">
+                <Grid MinHeight="200">
                     <Border x:Name="EmptyRecentScrobblesContainer"
                             Background="Transparent"
-                            Padding="24"
+                            Padding="24,32"
                             VerticalAlignment="Center"
                             HorizontalAlignment="Center">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">

@@ -120,9 +120,9 @@
                 </StackPanel>
 
                 <Border x:Name="EmptyScrobblesContainer"
-                        Height="380"
+                        MinHeight="240"
                         Background="Transparent"
-                        Padding="24">
+                        Padding="24,32">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
                         <Viewbox Width="88" Height="88" Stretch="Uniform">
                             <Canvas Width="96" Height="96">
