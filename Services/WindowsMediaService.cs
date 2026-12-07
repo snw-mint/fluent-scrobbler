@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -37,6 +39,30 @@ namespace FluentScrobbler.Services
         private static readonly object FileLock = new object();
         private static Dictionary<string, string>? _cache;
         private static readonly Dictionary<string, List<string>> _listCache = new();
+        private static readonly ConcurrentDictionary<string, string> _resolvedDisplayNames = new(StringComparer.OrdinalIgnoreCase);
+
+        private const uint SIGDN_NORMALDISPLAY = 0;
+        private static readonly Guid IID_IShellItem = new("43826d1e-e718-42ee-bc55-a1e261c37bfe");
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = true)]
+        private static extern int SHCreateItemFromParsingName(
+            [MarshalAs(UnmanagedType.LPWStr)] string pszPath,
+            IntPtr pbc,
+            [In] ref Guid riid,
+            [MarshalAs(UnmanagedType.Interface)] out IShellItem? ppv);
+
+        [ComImport]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        [Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe")]
+        private interface IShellItem
+        {
+            void BindToHandler(IntPtr pbc, [In] ref Guid bhid, [In] ref Guid riid, out IntPtr ppv);
+            void GetParent(out IShellItem ppsi);
+            [PreserveSig]
+            int GetDisplayName(uint sigdnName, [MarshalAs(UnmanagedType.LPWStr)] out string? ppszName);
+            void GetAttributes(uint sfgaoMask, out uint psfgaoAttribs);
+            void Compare(IShellItem psi, uint hint, out int piOrder);
+        }
 
         private static Dictionary<string, string> LoadSettingsFromFile()
         {
@@ -325,8 +351,9 @@ namespace FluentScrobbler.Services
                 SaveStoredList(LocalSettingsKnownKey, knownSources);
             }
 
-            if (!string.IsNullOrWhiteSpace(displayName))
+            if (!string.IsNullOrWhiteSpace(displayName) && !string.Equals(displayName, appId, StringComparison.OrdinalIgnoreCase))
             {
+                _resolvedDisplayNames[appId] = displayName;
                 var dict = LoadSettingsFromFile();
                 string nameKey = $"SourceDisplayName_{appId.ToLowerInvariant()}";
                 if (!dict.TryGetValue(nameKey, out var existing) || existing != displayName)
@@ -340,6 +367,7 @@ namespace FluentScrobbler.Services
         public void RemoveKnownSource(string appId)
         {
             if (string.IsNullOrWhiteSpace(appId)) return;
+            _resolvedDisplayNames.TryRemove(appId, out _);
             var knownSources = GetStoredList(LocalSettingsKnownKey);
             knownSources.RemoveAll(s => string.Equals(s, appId, StringComparison.OrdinalIgnoreCase));
             SaveStoredList(LocalSettingsKnownKey, knownSources);
@@ -426,12 +454,20 @@ namespace FluentScrobbler.Services
         {
             if (string.IsNullOrWhiteSpace(appId)) return "Unknown Application";
 
+            if (_resolvedDisplayNames.TryGetValue(appId, out var cachedName))
+            {
+                return cachedName;
+            }
+
             try
             {
                 var dict = LoadSettingsFromFile();
                 string nameKey = $"SourceDisplayName_{appId.ToLowerInvariant()}";
-                if (dict.TryGetValue(nameKey, out string? customName) && !string.IsNullOrWhiteSpace(customName))
+                if (dict.TryGetValue(nameKey, out string? customName) &&
+                    !string.IsNullOrWhiteSpace(customName) &&
+                    !string.Equals(customName, appId, StringComparison.OrdinalIgnoreCase))
                 {
+                    _resolvedDisplayNames[appId] = customName;
                     return customName;
                 }
             }
@@ -439,20 +475,61 @@ namespace FluentScrobbler.Services
             {
             }
 
+            string resolved = ResolveAppDisplayName(appId);
+            _resolvedDisplayNames[appId] = resolved;
+            return resolved;
+        }
+
+        private static string ResolveAppDisplayName(string appId)
+        {
+            string? shellName = TryResolveShellAppsFolderName(appId);
+            if (!string.IsNullOrWhiteSpace(shellName) && !string.Equals(shellName, appId, StringComparison.OrdinalIgnoreCase))
+            {
+                return shellName;
+            }
+
+            string? packagedName = TryResolvePackagedAppName(appId);
+            if (!string.IsNullOrWhiteSpace(packagedName) && !string.Equals(packagedName, appId, StringComparison.OrdinalIgnoreCase))
+            {
+                return packagedName;
+            }
+
+            string? registryName = TryResolveRegistryAppName(appId);
+            if (!string.IsNullOrWhiteSpace(registryName) && !string.Equals(registryName, appId, StringComparison.OrdinalIgnoreCase))
+            {
+                return registryName;
+            }
+
             string lower = appId.ToLowerInvariant();
             if (lower.Contains("spotify")) return "Spotify";
             if (lower.Contains("chrome")) return "Google Chrome";
             if (lower.Contains("msedge") || lower.Contains("edge")) return "Microsoft Edge";
             if (lower.Contains("firefox")) return "Mozilla Firefox";
+            if (lower.Contains("zen")) return "Zen Browser";
+            if (lower.Contains("librewolf")) return "LibreWolf";
+            if (lower.Contains("floorp")) return "Floorp";
+            if (lower.Contains("waterfox")) return "Waterfox";
+            if (lower.Contains("brave")) return "Brave";
+            if (lower.Contains("vivaldi")) return "Vivaldi";
+            if (lower.Contains("opera")) return "Opera";
             if (lower.Contains("applemusic") || lower.Contains("apple.music")) return "Apple Music";
             if (lower.Contains("vlc")) return "VLC Media Player";
             if (lower.Contains("foobar")) return "foobar2000";
             if (lower.Contains("wmplayer") || lower.Contains("mediaplayer")) return "Windows Media Player";
             if (lower.Contains("winamp")) return "Winamp";
             if (lower.Contains("aimp")) return "AIMP";
+            if (lower.Contains("musicbee")) return "MusicBee";
+            if (lower.Contains("tidal")) return "TIDAL";
+            if (lower.Contains("qobuz")) return "Qobuz";
+            if (lower.Contains("deezer")) return "Deezer";
+            if (lower.Contains("ytmdesktop") || lower.Contains("youtubemusic")) return "YouTube Music";
+            if (lower.Contains("potplayer")) return "PotPlayer";
+            if (lower.Contains("mpv")) return "mpv";
+            if (lower.Contains("plex")) return "Plex";
+            if (lower.Contains("kodi")) return "Kodi";
 
             string name = Path.GetFileNameWithoutExtension(appId);
-            if (name.Contains("!"))
+            if (name.Contains('!'))
             {
                 var parts = name.Split('!');
                 name = parts[parts.Length - 1];
@@ -461,7 +538,74 @@ namespace FluentScrobbler.Services
             {
                 return char.ToUpper(name[0]) + (name.Length > 1 ? name.Substring(1) : "");
             }
-            return name;
+            return appId;
+        }
+
+        private static string? TryResolveShellAppsFolderName(string appId)
+        {
+            try
+            {
+                Guid iid = IID_IShellItem;
+                int hr = SHCreateItemFromParsingName($@"shell:AppsFolder\{appId}", IntPtr.Zero, ref iid, out IShellItem? item);
+                if (hr == 0 && item != null)
+                {
+                    try
+                    {
+                        if (item.GetDisplayName(SIGDN_NORMALDISPLAY, out string? displayName) == 0 && !string.IsNullOrWhiteSpace(displayName))
+                        {
+                            return displayName.Trim();
+                        }
+                    }
+                    finally
+                    {
+                        Marshal.ReleaseComObject(item);
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
+        private static string? TryResolvePackagedAppName(string appId)
+        {
+            try
+            {
+                var info = Windows.ApplicationModel.AppInfo.GetFromAppUserModelId(appId);
+                string? displayName = info?.DisplayInfo?.DisplayName;
+                if (!string.IsNullOrWhiteSpace(displayName))
+                {
+                    return displayName.Trim();
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
+        private static string? TryResolveRegistryAppName(string appId)
+        {
+            string subKey = $@"Software\Classes\AppUserModelId\{appId}";
+            try
+            {
+                using var cuKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(subKey);
+                if (cuKey?.GetValue("DisplayName") is string cuName && !string.IsNullOrWhiteSpace(cuName) && !cuName.StartsWith('@'))
+                {
+                    return cuName.Trim();
+                }
+
+                using var lmKey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(subKey);
+                if (lmKey?.GetValue("DisplayName") is string lmName && !string.IsNullOrWhiteSpace(lmName) && !lmName.StartsWith('@'))
+                {
+                    return lmName.Trim();
+                }
+            }
+            catch
+            {
+            }
+            return null;
         }
 
         public async Task<(string Title, string Artist, string Album, string SourceApp)?> GetCurrentWindowsMediaAsync()
