@@ -3,6 +3,21 @@ description: Suggest an idea or new feature for Fluent Scrobbler
 title: "[FEAT]: "
 labels: ["enhancement"]
 body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Which area of the app does this request relate to?
+      options:
+        - Scrobbling & Media Players
+        - ListenBrainz
+        - Last.fm
+        - UI & Fluent Design
+        - Discord Rich Presence
+        - System Tray & Background
+        - Other
+    validations:
+      required: false
   - type: textarea
     id: problem
     attributes:

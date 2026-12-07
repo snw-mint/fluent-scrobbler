@@ -18,7 +18,7 @@ body:
       placeholder: |
         1. Go to '...'
         2. Click on '...'
-        3. Scroll down to '...'
+        3. Play track in '...'
         4. See error
     validations:
       required: true
@@ -29,17 +29,48 @@ body:
       description: A clear and concise description of what you expected to happen.
     validations:
       required: true
+  - type: dropdown
+    id: install-channel
+    attributes:
+      label: Installation Method
+      description: How did you install Fluent Scrobbler?
+      options:
+        - Microsoft Store
+        - Standalone Installer (.exe)
+        - WinGet
+        - Built from source
+    validations:
+      required: true
+  - type: checkboxes
+    id: scrobble-service
+    attributes:
+      label: Connected Scrobbling Service(s)
+      description: Which service(s) were connected when the issue occurred?
+      options:
+        - label: ListenBrainz
+        - label: Last.fm
+        - label: None / Not connected
+  - type: input
+    id: media-source
+    attributes:
+      label: Media Player / Source
+      description: Which media player or browser were you using? (e.g., Spotify, Apple Music, Edge, Winamp, AIMP)
+    validations:
+      required: false
+  - type: textarea
+    id: system-info
+    attributes:
+      label: App Version & System Info
+      description: Go to **About > Copy System Info for Bug Report** inside the app and paste it here (or enter your app version and Windows 10/11 build).
+      placeholder: |
+        - App: Fluent Scrobbler v2.0.0
+        - OS: Windows 11 ...
+    validations:
+      required: false
   - type: textarea
     id: screenshots
     attributes:
       label: Screenshots or Logs
-      description: Add any visual context or error logs here if applicable.
-    validations:
-      required: false
-  - type: input
-    id: os
-    attributes:
-      label: Operating System
-      description: Windows version (e.g., Windows 11 23H2)
+      description: Add screenshots or logs from **About > Open Logs**. Please remove any personal User Tokens or API keys before pasting.
     validations:
       required: false
