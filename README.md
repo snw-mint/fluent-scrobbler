@@ -5,7 +5,7 @@
 <h1 align="center">Fluent Scrobbler</h1>
 
 <p align="center">
-  <a href="https://github.com/snw-mint/fluent-scrobbler/releases"><img src="https://img.shields.io/github/v/release/snw-mint/fluent-scrobbler?include_prereleases&display_name=release&style=plastic&color=%232485EC" alt="GitHub Release" /></a>
+  <a href="https://snw-mint.github.io/fluent-scrobbler/download.html"><img src="https://img.shields.io/github/v/release/snw-mint/fluent-scrobbler?include_prereleases&display_name=release&style=plastic&color=%232485EC" alt="GitHub Release" /></a>
   <a href="https://github.com/snw-mint/fluent-scrobbler/activity"><img src="https://img.shields.io/github/last-commit/snw-mint/fluent-scrobbler?style=plastic&color=%234767E4" alt="last commit" /></a>
   <a href="https://github.com/snw-mint/fluent-scrobbler?tab=GPL-3.0-1-ov-file"><img src="https://img.shields.io/badge/GPLv3-message?style=plastic&label=license&color=%237642E6" alt="license" /></a>
   <img src="https://img.shields.io/badge/maintained-message?style=plastic&label=status&color=%232EA44F" alt="status" />
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/snw-mint/fluent-scrobbler/releases">Download</a> •
+  <a href="https://snw-mint.github.io/fluent-scrobbler/download.html">Download</a> •
   <a href="https://snw-mint.github.io/fluent-scrobbler/privacy.html">Privacy Policy</a> •
   <a href="CONTRIBUTING.md">Contributing</a> •
   <a href="LICENSE">License</a>
