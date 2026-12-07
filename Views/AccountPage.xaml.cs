@@ -432,12 +432,14 @@ namespace FluentScrobbler.Views
             {
                 OfflineCacheStatusDescription.Text = "No scrobbles pending in offline cache.";
                 if (SyncNowButton != null) SyncNowButton.IsEnabled = false;
+                if (ClearCacheButton != null) ClearCacheButton.IsEnabled = false;
             }
             else
             {
                 string itemText = pendingCount == 1 ? "1 scrobble" : $"{pendingCount} scrobbles";
                 OfflineCacheStatusDescription.Text = $"{itemText} saved locally awaiting internet connection.";
                 if (SyncNowButton != null) SyncNowButton.IsEnabled = true;
+                if (ClearCacheButton != null) ClearCacheButton.IsEnabled = true;
             }
         }
 

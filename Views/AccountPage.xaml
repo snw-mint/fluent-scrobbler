@@ -93,7 +93,7 @@
                             <TextBlock Text="Permanently remove all locally cached scrobbles without submitting them to Last.fm." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <Button x:Name="ClearCacheButton" Grid.Column="2" Content="Clear Cache" VerticalAlignment="Center" Click="ClearCacheButton_Click" />
+                        <Button x:Name="ClearCacheButton" Grid.Column="2" Content="Clear Cache" VerticalAlignment="Center" IsEnabled="False" Click="ClearCacheButton_Click" />
                     </Grid>
                 </Border>
 
