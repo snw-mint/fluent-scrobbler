@@ -130,6 +130,7 @@ namespace FluentScrobbler.Views
         private DateTimeOffset _lastToggleTime = DateTimeOffset.MinValue;
         private bool _isClosing;
         private bool _isLiking;
+        private string _lastRemoteLoveCheckKey = string.Empty;
         private ScrobbleStatus _lastScrobbleStatus = ScrobbleStatus.Idle;
 
         public TrayFlyoutWindow()
@@ -332,6 +333,15 @@ namespace FluentScrobbler.Views
                 LikeTrackButton.Visibility = isLbLoggedIn ? Visibility.Visible : Visibility.Collapsed;
                 bool isLoved = LocalHistoryService.Instance.GetCachedLove(current.Track, current.Artist ?? string.Empty);
                 HeartUiHelper.SetHeartVisual(LikeTrackIcon, isLoved);
+                if (isLbLoggedIn && !string.IsNullOrWhiteSpace(current.Artist))
+                {
+                    string loveKey = $"{current.Artist}|{current.Track}";
+                    if (!string.Equals(_lastRemoteLoveCheckKey, loveKey, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _lastRemoteLoveCheckKey = loveKey;
+                        _ = SyncRemoteLoveAsync(current.Track, current.Artist);
+                    }
+                }
                 IgnoreUiHelper.SetIgnoreVisual(IgnoreTrackButton, IgnoreTrackIcon, null, null, isIgnored, hasScrobbled, isBlocked);
 
                 bool isTrackBlocked = BlockedRulesService.Instance.IsTrackBlocked(current.Track);
@@ -379,6 +389,7 @@ namespace FluentScrobbler.Views
             }
             else
             {
+                _lastRemoteLoveCheckKey = string.Empty;
                 ActionsContainer.Visibility = Visibility.Collapsed;
                 SetTrackTitle("No track playing");
                 ArtistNameText.Text = "Fluent Scrobbler";
@@ -399,6 +410,23 @@ namespace FluentScrobbler.Views
             {
                 UpdatePositionAndSize();
             }
+        }
+
+        private async Task SyncRemoteLoveAsync(string track, string artist)
+        {
+            bool? remoteLoved = await _listenBrainzProvider.IsTrackLovedRemoteAsync(track, artist);
+            if (!remoteLoved.HasValue) return;
+
+            this.DispatcherQueue?.TryEnqueue(() =>
+            {
+                var current = ScrobblerBackgroundService.Instance.CurrentTrack;
+                if (current != null &&
+                    string.Equals(current.Track, track, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(current.Artist, artist, StringComparison.OrdinalIgnoreCase))
+                {
+                    HeartUiHelper.SetHeartVisual(LikeTrackIcon, remoteLoved.Value);
+                }
+            });
         }
 
         private void ApplySecondaryStatusBrush()

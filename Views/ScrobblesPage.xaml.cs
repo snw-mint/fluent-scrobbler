@@ -719,7 +719,9 @@ namespace FluentScrobbler.Views
                 CoverUrl = string.Empty,
                 Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
                 IsNowPlaying = false,
-                IsFavorite = t.IsLoved
+                IsFavorite = t.IsLoved,
+                RecordingMsid = t.RecordingMsid,
+                RecordingMbid = t.RecordingMbid
             }).ToList();
 
             Scrobbles.Clear();
@@ -764,6 +766,18 @@ namespace FluentScrobbler.Views
 
             bool isLoved = LocalHistoryService.Instance.GetCachedLove(track ?? string.Empty, artist ?? string.Empty);
             HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, isLoved);
+
+            if (_listenBrainzProvider.IsLoggedIn() && !string.IsNullOrWhiteSpace(track) && !string.IsNullOrWhiteSpace(artist))
+            {
+                bool? remoteLoved = await _listenBrainzProvider.IsTrackLovedRemoteAsync(track, artist);
+                if (!ct.IsCancellationRequested &&
+                    remoteLoved.HasValue &&
+                    string.Equals(_lastNowPlayingTrack, track, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(_lastNowPlayingArtist, artist, StringComparison.OrdinalIgnoreCase))
+                {
+                    HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, remoteLoved.Value);
+                }
+            }
 
             NowPlayingTrackText.Text = track;
 

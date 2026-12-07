@@ -60,6 +60,17 @@ namespace FluentScrobbler.Services
         public int Score { get; set; }
     }
 
+    internal sealed class LbFeedbackLookupRequest
+    {
+        [JsonPropertyName("recording_msids")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string>? RecordingMsids { get; set; }
+
+        [JsonPropertyName("recording_mbids")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string>? RecordingMbids { get; set; }
+    }
+
     public class ListenBrainzProvider : IScrobbleProvider
     {
         public string Name => "ListenBrainz";
@@ -71,6 +82,7 @@ namespace FluentScrobbler.Services
 
         private static readonly HttpClient _httpClient;
         private static readonly ConcurrentDictionary<string, DateTimeOffset> _submittedScrobbles = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, (bool IsLoved, DateTime FetchedAt)> _remoteLoveCache = new(StringComparer.OrdinalIgnoreCase);
         private static (string? Username, string? Token)? _cachedSession;
         private static List<ScrobbleTrack>? _cachedRecentListens;
         private static DateTime _lastListensFetchTime = DateTime.MinValue;
@@ -213,6 +225,7 @@ namespace FluentScrobbler.Services
             SettingsService.SetSetting(UsernameSettingKey, string.Empty);
 
             _submittedScrobbles.Clear();
+            _remoteLoveCache.Clear();
             _cachedSession = null;
             _cachedRecentListens = null;
             _lastListensFetchTime = DateTime.MinValue;
@@ -241,6 +254,7 @@ namespace FluentScrobbler.Services
             SettingsService.SetSetting(UsernameSettingKey, string.Empty);
 
             _submittedScrobbles.Clear();
+            _remoteLoveCache.Clear();
             _cachedSession = null;
 
             LogService.LogWarning("[ListenBrainz] Token is invalid or revoked. Re-authentication required.");
@@ -602,6 +616,11 @@ namespace FluentScrobbler.Services
                 }
             }
 
+            if (tracks.Count > 0)
+            {
+                await SyncFeedbackForTracksAsync(username, tracks);
+            }
+
             if (!minTimestamp.HasValue && tracks.Count > 0)
             {
                 _cachedRecentListens = tracks;
@@ -610,6 +629,191 @@ namespace FluentScrobbler.Services
             }
 
             return tracks;
+        }
+
+        private static string CreateLoveCacheKey(string track, string artist) =>
+            $"{artist.Trim().ToLowerInvariant()}|{track.Trim().ToLowerInvariant()}";
+
+        private async Task SyncFeedbackForTracksAsync(string username, List<ScrobbleTrack> tracks)
+        {
+            var msids = tracks.Select(t => t.RecordingMsid).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct(StringComparer.OrdinalIgnoreCase).Cast<string>().ToList();
+            var mbids = tracks.Select(t => t.RecordingMbid).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct(StringComparer.OrdinalIgnoreCase).Cast<string>().ToList();
+            if (msids.Count == 0 && mbids.Count == 0) return;
+
+            try
+            {
+                var lookupPayload = new LbFeedbackLookupRequest
+                {
+                    RecordingMsids = msids.Count > 0 ? msids : null,
+                    RecordingMbids = mbids.Count > 0 ? mbids : null
+                };
+
+                string jsonPayload = JsonSerializer.Serialize(lookupPayload, AppJsonContext.Default.LbFeedbackLookupRequest);
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}feedback/user/{Uri.EscapeDataString(username)}/get-feedback-for-recordings");
+                var (_, token) = GetUserSession();
+                if (!string.IsNullOrEmpty(token))
+                {
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Token", token);
+                }
+                request.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                using var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode) return;
+
+                string json = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("feedback", out var feedbackArr) || feedbackArr.ValueKind != JsonValueKind.Array)
+                    return;
+
+                var lovedMbids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var lovedMsids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var unlovedMbids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var unlovedMsids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var entry in feedbackArr.EnumerateArray())
+                {
+                    int score = entry.TryGetProperty("score", out var sProp) && sProp.TryGetInt32(out int s) ? s : 0;
+                    string? mbid = entry.TryGetProperty("recording_mbid", out var mbProp) ? mbProp.GetString() : null;
+                    string? msid = entry.TryGetProperty("recording_msid", out var msProp) ? msProp.GetString() : null;
+
+                    if (score == 1)
+                    {
+                        if (!string.IsNullOrWhiteSpace(mbid)) lovedMbids.Add(mbid);
+                        if (!string.IsNullOrWhiteSpace(msid)) lovedMsids.Add(msid);
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrWhiteSpace(mbid)) unlovedMbids.Add(mbid);
+                        if (!string.IsNullOrWhiteSpace(msid)) unlovedMsids.Add(msid);
+                    }
+                }
+
+                foreach (var track in tracks)
+                {
+                    bool? remoteLoved = null;
+                    if ((!string.IsNullOrWhiteSpace(track.RecordingMbid) && lovedMbids.Contains(track.RecordingMbid)) ||
+                        (!string.IsNullOrWhiteSpace(track.RecordingMsid) && lovedMsids.Contains(track.RecordingMsid)))
+                    {
+                        remoteLoved = true;
+                    }
+                    else if ((!string.IsNullOrWhiteSpace(track.RecordingMbid) && unlovedMbids.Contains(track.RecordingMbid)) ||
+                             (!string.IsNullOrWhiteSpace(track.RecordingMsid) && unlovedMsids.Contains(track.RecordingMsid)))
+                    {
+                        remoteLoved = false;
+                    }
+
+                    if (remoteLoved.HasValue)
+                    {
+                        track.IsLoved = remoteLoved.Value;
+                        _remoteLoveCache[CreateLoveCacheKey(track.Name, track.Artist)] = (remoteLoved.Value, DateTime.UtcNow);
+                        if (LocalHistoryService.Instance.GetCachedLove(track.Name, track.Artist) != remoteLoved.Value)
+                        {
+                            await LocalHistoryService.Instance.SetTrackLovedAsync(track.Name, track.Artist, remoteLoved.Value);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (ex is not (HttpRequestException or TaskCanceledException or TimeoutException))
+                {
+                    LogService.LogError("[ListenBrainz] Failed to sync feedback for listens", ex);
+                }
+            }
+        }
+
+        public async Task<bool?> IsTrackLovedRemoteAsync(string track, string artist)
+        {
+            if (string.IsNullOrWhiteSpace(track) || string.IsNullOrWhiteSpace(artist)) return null;
+
+            var (username, token) = GetUserSession();
+            if (string.IsNullOrEmpty(username)) return null;
+
+            string cacheKey = CreateLoveCacheKey(track, artist);
+            if (_remoteLoveCache.TryGetValue(cacheKey, out var cached) &&
+                (DateTime.UtcNow - cached.FetchedAt) < TimeSpan.FromMinutes(2))
+            {
+                return cached.IsLoved;
+            }
+
+            string? mbid = null;
+            string? msid = null;
+
+            var recentMatch = _cachedRecentListens?.FirstOrDefault(t =>
+                string.Equals(t.Name, track, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(t.Artist, artist, StringComparison.OrdinalIgnoreCase));
+
+            if (recentMatch != null)
+            {
+                mbid = recentMatch.RecordingMbid;
+                msid = recentMatch.RecordingMsid;
+            }
+
+            if (string.IsNullOrWhiteSpace(mbid))
+            {
+                mbid = await LookupRecordingMbidAsync(artist, track);
+            }
+
+            if (string.IsNullOrWhiteSpace(mbid) && string.IsNullOrWhiteSpace(msid))
+            {
+                return null;
+            }
+
+            try
+            {
+                var lookupPayload = new LbFeedbackLookupRequest
+                {
+                    RecordingMsids = !string.IsNullOrWhiteSpace(msid) ? new List<string> { msid } : null,
+                    RecordingMbids = !string.IsNullOrWhiteSpace(mbid) ? new List<string> { mbid } : null
+                };
+
+                string jsonPayload = JsonSerializer.Serialize(lookupPayload, AppJsonContext.Default.LbFeedbackLookupRequest);
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}feedback/user/{Uri.EscapeDataString(username)}/get-feedback-for-recordings");
+                if (!string.IsNullOrEmpty(token))
+                {
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Token", token);
+                }
+                request.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                using var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode) return null;
+
+                string json = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("feedback", out var feedbackArr) || feedbackArr.ValueKind != JsonValueKind.Array)
+                    return null;
+
+                bool? remoteLoved = null;
+                foreach (var entry in feedbackArr.EnumerateArray())
+                {
+                    int score = entry.TryGetProperty("score", out var sProp) && sProp.TryGetInt32(out int s) ? s : 0;
+                    if (score == 1)
+                    {
+                        remoteLoved = true;
+                        break;
+                    }
+                    remoteLoved = false;
+                }
+
+                if (remoteLoved.HasValue)
+                {
+                    _remoteLoveCache[cacheKey] = (remoteLoved.Value, DateTime.UtcNow);
+                    if (LocalHistoryService.Instance.GetCachedLove(track, artist) != remoteLoved.Value)
+                    {
+                        await LocalHistoryService.Instance.SetTrackLovedAsync(track, artist, remoteLoved.Value);
+                    }
+                }
+
+                return remoteLoved;
+            }
+            catch (Exception ex)
+            {
+                if (ex is not (HttpRequestException or TaskCanceledException or TimeoutException))
+                {
+                    LogService.LogError("[ListenBrainz] Failed to check remote track love", ex);
+                }
+                return null;
+            }
         }
 
         public async Task<string?> LookupRecordingMbidAsync(string artist, string track)
@@ -642,7 +846,7 @@ namespace FluentScrobbler.Services
 
         public async Task<bool> SubmitFeedbackAsync(string track, string artist, bool isLoved, string? recordingMsid = null, string? recordingMbid = null)
         {
-            var (_, token) = GetUserSession();
+            var (username, token) = GetUserSession();
             if (string.IsNullOrEmpty(token)) return false;
 
             string? targetMbid = recordingMbid;
@@ -651,10 +855,32 @@ namespace FluentScrobbler.Services
             if (string.IsNullOrWhiteSpace(targetMbid) && string.IsNullOrWhiteSpace(targetMsid))
             {
                 targetMbid = await LookupRecordingMbidAsync(artist, track);
+
+                if (string.IsNullOrWhiteSpace(targetMbid))
+                {
+                    var recentMatch = _cachedRecentListens?.FirstOrDefault(t =>
+                        string.Equals(t.Name, track, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(t.Artist, artist, StringComparison.OrdinalIgnoreCase));
+
+                    if (recentMatch == null && !string.IsNullOrEmpty(username))
+                    {
+                        var recent = await GetRecentListensAsync(username, count: 25, forceRefresh: true);
+                        recentMatch = recent.FirstOrDefault(t =>
+                            string.Equals(t.Name, track, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(t.Artist, artist, StringComparison.OrdinalIgnoreCase));
+                    }
+
+                    if (recentMatch != null)
+                    {
+                        targetMbid = recentMatch.RecordingMbid;
+                        targetMsid = recentMatch.RecordingMsid;
+                    }
+                }
             }
 
             if (string.IsNullOrWhiteSpace(targetMbid) && string.IsNullOrWhiteSpace(targetMsid))
             {
+                LogService.LogError($"[ListenBrainz] Feedback skipped: no MBID or MSID found for '{artist} - {track}'");
                 return false;
             }
 
@@ -679,7 +905,26 @@ namespace FluentScrobbler.Services
                     InvalidateSession();
                     return false;
                 }
-                return response.IsSuccessStatusCode;
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errBody = await response.Content.ReadAsStringAsync();
+                    LogService.LogError($"[ListenBrainz] Feedback submission failed ({(int)response.StatusCode}): {errBody}");
+                    return false;
+                }
+
+                _remoteLoveCache[CreateLoveCacheKey(track, artist)] = (isLoved, DateTime.UtcNow);
+                if (_cachedRecentListens != null)
+                {
+                    foreach (var cachedTrack in _cachedRecentListens)
+                    {
+                        if (string.Equals(cachedTrack.Name, track, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(cachedTrack.Artist, artist, StringComparison.OrdinalIgnoreCase))
+                        {
+                            cachedTrack.IsLoved = isLoved;
+                        }
+                    }
+                }
+                return true;
             }
             catch (Exception ex)
             {

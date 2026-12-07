@@ -12,6 +12,7 @@ namespace FluentScrobbler.Services
     [JsonSerializable(typeof(List<LovedTrackRecord>))]
     [JsonSerializable(typeof(LbSubmitListensRequest))]
     [JsonSerializable(typeof(LbFeedbackRequest))]
+    [JsonSerializable(typeof(LbFeedbackLookupRequest))]
     internal partial class AppJsonContext : JsonSerializerContext
     {
     }
