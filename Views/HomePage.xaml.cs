@@ -103,9 +103,7 @@ namespace FluentScrobbler.Views
 
             if (_cachedNowPlayingVisible)
             {
-                NowPlayingActiveContainer.Visibility = Visibility.Visible;
-                NowPlayingIdleContainer.Visibility = Visibility.Collapsed;
-                NowPlayingIdleIcon.Visibility = Visibility.Collapsed;
+                NowPlayingPanel.Visibility = Visibility.Visible;
                 if (_cachedNowPlayingTrack != null) NowPlayingTrackText.Text = _cachedNowPlayingTrack;
                 if (_cachedNowPlayingArtistAlbum != null) NowPlayingArtistAlbumText.Text = _cachedNowPlayingArtistAlbum;
                 var cur = ScrobblerBackgroundService.Instance.CurrentTrack;
@@ -166,13 +164,10 @@ namespace FluentScrobbler.Views
             _cachedNowPlayingArtistAlbum = null;
             _cachedNowPlayingArtUrl = null;
 
-            NowPlayingActiveContainer.Visibility = Visibility.Collapsed;
-            NowPlayingIdleContainer.Visibility = Visibility.Visible;
+            NowPlayingPanel.Visibility = Visibility.Collapsed;
+            NowPlayingAlbumArtImage.Source = null;
             NowPlayingAlbumArtImage.Visibility = Visibility.Collapsed;
             NowPlayingFallbackIcon.Visibility = Visibility.Collapsed;
-            NowPlayingIdleIcon.Visibility = Visibility.Visible;
-
-
         }
 
         private void CacheCurrentState()
@@ -219,7 +214,7 @@ namespace FluentScrobbler.Views
             var currentTrack = ScrobblerBackgroundService.Instance.CurrentTrack;
             if (currentTrack != null)
             {
-                if (_lastNowPlayingTrack != currentTrack.Track || _lastNowPlayingArtist != currentTrack.Artist || NowPlayingActiveContainer.Visibility != Visibility.Visible)
+                if (_lastNowPlayingTrack != currentTrack.Track || _lastNowPlayingArtist != currentTrack.Artist || NowPlayingPanel.Visibility != Visibility.Visible)
                 {
                     _lastNowPlayingTrack = currentTrack.Track;
                     _lastNowPlayingArtist = currentTrack.Artist;
@@ -466,7 +461,7 @@ namespace FluentScrobbler.Views
                     return;
                 }
 
-                if (info.Track == _lastNowPlayingTrack && info.Artist == _lastNowPlayingArtist && NowPlayingActiveContainer.Visibility == Visibility.Visible) return;
+                if (info.Track == _lastNowPlayingTrack && info.Artist == _lastNowPlayingArtist && NowPlayingPanel.Visibility == Visibility.Visible) return;
 
                 _lastNowPlayingTrack = info.Track;
                 _lastNowPlayingArtist = info.Artist;
@@ -503,9 +498,7 @@ namespace FluentScrobbler.Views
 
         private async Task ApplyNowPlayingAsync(string artist, string album, string track, string? lastFmArtUrl)
         {
-            NowPlayingIdleContainer.Visibility = Visibility.Collapsed;
-            NowPlayingActiveContainer.Visibility = Visibility.Visible;
-            NowPlayingIdleIcon.Visibility = Visibility.Collapsed;
+            NowPlayingPanel.Visibility = Visibility.Visible;
             NowPlayingSourceText.Text = GetActiveSourcesLabel();
             NowPlayingTrackText.Text = track;
             bool isBlocked = BlockedRulesService.Instance.IsBlocked(track, artist);

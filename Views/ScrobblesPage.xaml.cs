@@ -83,14 +83,11 @@ namespace FluentScrobbler.Views
             _lastNowPlayingTrack = string.Empty;
             _lastNowPlayingArtist = string.Empty;
 
-            NowPlayingActiveContainer.Visibility = Visibility.Collapsed;
-            NowPlayingIdleContainer.Visibility = Visibility.Visible;
+            NowPlayingPanel.Visibility = Visibility.Collapsed;
+            NowPlayingAlbumArtImage.Source = null;
             NowPlayingAlbumArtImage.Visibility = Visibility.Collapsed;
             NowPlayingFallbackIcon.Visibility = Visibility.Collapsed;
-            NowPlayingIdleIcon.Visibility = Visibility.Visible;
             NowPlayingLikeButton.Visibility = Visibility.Collapsed;
-            NowPlayingIgnoreButton.Visibility = Visibility.Collapsed;
-            NowPlayingBlockButton.Visibility = Visibility.Collapsed;
         }
 
         private void ScrobblesPage_Unloaded(object sender, RoutedEventArgs e)
@@ -281,7 +278,7 @@ namespace FluentScrobbler.Views
                     return;
                 }
 
-                if (info.Track == _lastNowPlayingTrack && info.Artist == _lastNowPlayingArtist && NowPlayingActiveContainer.Visibility == Visibility.Visible) return;
+                if (info.Track == _lastNowPlayingTrack && info.Artist == _lastNowPlayingArtist && NowPlayingPanel.Visibility == Visibility.Visible) return;
 
                 _lastNowPlayingTrack = info.Track;
                 _lastNowPlayingArtist = info.Artist;
@@ -746,12 +743,8 @@ namespace FluentScrobbler.Views
 
             if (ct.IsCancellationRequested) return;
 
-            NowPlayingIdleContainer.Visibility = Visibility.Collapsed;
-            NowPlayingActiveContainer.Visibility = Visibility.Visible;
-            NowPlayingIdleIcon.Visibility = Visibility.Collapsed;
+            NowPlayingPanel.Visibility = Visibility.Visible;
             NowPlayingLikeButton.Visibility = _listenBrainzProvider.IsLoggedIn() ? Visibility.Visible : Visibility.Collapsed;
-            NowPlayingIgnoreButton.Visibility = Visibility.Visible;
-            NowPlayingBlockButton.Visibility = Visibility.Visible;
             UpdateNowPlayingBlockVisual();
             IgnoreUiHelper.SetIgnoreVisual(
                 NowPlayingIgnoreButton,
