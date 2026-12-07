@@ -110,56 +110,59 @@
             <StackPanel Spacing="12">
                 <TextBlock Text="Recent History" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
 
-                <StackPanel x:Name="LoadingContainer" Visibility="Collapsed" HorizontalAlignment="Center" Spacing="12" Margin="0,16,0,16">
-                    <ProgressRing x:Name="LoadingRing" IsActive="False" Width="32" Height="32" HorizontalAlignment="Center" />
-                    <TextBlock Text="Loading scrobbles..." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
-                </StackPanel>
-
-                <Border x:Name="EmptyScrobblesContainer"
-                        MinHeight="240"
-                        Background="Transparent"
-                        Padding="24,32">
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
-                        <Viewbox Width="88" Height="88" Stretch="Uniform">
-                            <Canvas Width="96" Height="96">
-                                <Path Data="M 38.9,18.7 A 34,34 0 1 0 79.0,43.8"
-                                      Stroke="{ThemeResource TextFillColorSecondaryBrush}"
-                                      StrokeThickness="4.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"
-                                      StrokeDashArray="2.2,2.2"
-                                      Opacity="0.38" />
-                                <Path Data="M 42.3,30.8 A 21.5,21.5 0 1 0 67.3,49.0"
-                                      Stroke="{ThemeResource TextFillColorSecondaryBrush}"
-                                      StrokeThickness="4.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"
-                                      StrokeDashArray="2,2"
-                                      Opacity="0.58" />
-                                <Path Data="M 37,52 A 9,9 0 1 0 55,52 A 9,9 0 1 0 37,52 Z"
-                                      Stroke="{ThemeResource TextFillColorSecondaryBrush}"
-                                      StrokeThickness="4.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"
-                                      Opacity="0.9" />
-                                <Path Data="M 55,52 L 55,20.5 C 55,18.2 56.6,16.2 58.9,15.7 L 74.2,12.4 C 76.4,11.9 78.5,13.6 78.5,15.9 L 78.5,22.2 C 78.5,24.1 77.2,25.7 75.3,26.1 L 55,30.5"
-                                      Stroke="{ThemeResource TextFillColorSecondaryBrush}"
-                                      StrokeThickness="4.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"
-                                      Opacity="0.9" />
-                            </Canvas>
-                        </Viewbox>
-                        <TextBlock Text="Nothing listened yet" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock Text="Your recent scrobbles will appear here as soon as you start listening." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+                <Grid MinHeight="240">
+                    <StackPanel x:Name="LoadingContainer" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                        <ProgressRing x:Name="LoadingRing" IsActive="False" Width="32" Height="32" HorizontalAlignment="Center" />
+                        <TextBlock Text="Loading scrobbles..." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
                     </StackPanel>
-                </Border>
 
-                <StackPanel x:Name="ScrobblesItemsContainer" Spacing="8" Visibility="Collapsed" />
+                    <Border x:Name="EmptyScrobblesContainer"
+                            Visibility="Collapsed"
+                            MinHeight="240"
+                            Background="Transparent"
+                            Padding="24,32">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
+                            <Viewbox Width="88" Height="88" Stretch="Uniform">
+                                <Canvas Width="96" Height="96">
+                                    <Path Data="M 38.9,18.7 A 34,34 0 1 0 79.0,43.8"
+                                          Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                                          StrokeThickness="4.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          StrokeDashArray="2.2,2.2"
+                                          Opacity="0.38" />
+                                    <Path Data="M 42.3,30.8 A 21.5,21.5 0 1 0 67.3,49.0"
+                                          Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                                          StrokeThickness="4.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          StrokeDashArray="2,2"
+                                          Opacity="0.58" />
+                                    <Path Data="M 37,52 A 9,9 0 1 0 55,52 A 9,9 0 1 0 37,52 Z"
+                                          Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                                          StrokeThickness="4.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Opacity="0.9" />
+                                    <Path Data="M 55,52 L 55,20.5 C 55,18.2 56.6,16.2 58.9,15.7 L 74.2,12.4 C 76.4,11.9 78.5,13.6 78.5,15.9 L 78.5,22.2 C 78.5,24.1 77.2,25.7 75.3,26.1 L 55,30.5"
+                                          Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                                          StrokeThickness="4.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Opacity="0.9" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="Nothing listened yet" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock Text="Your recent scrobbles will appear here as soon as you start listening." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="ScrobblesItemsContainer" Spacing="8" Visibility="Collapsed" />
+                </Grid>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

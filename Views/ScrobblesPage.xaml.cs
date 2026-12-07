@@ -290,6 +290,8 @@ namespace FluentScrobbler.Views
         {
             if (showLoading)
             {
+                EmptyScrobblesContainer.Visibility = Visibility.Collapsed;
+                ScrobblesItemsContainer.Visibility = Visibility.Collapsed;
                 LoadingContainer.Visibility = Visibility.Visible;
                 LoadingRing.IsActive = true;
             }
