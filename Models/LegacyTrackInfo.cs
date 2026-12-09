@@ -14,6 +14,7 @@ namespace FluentScrobbler.Models
     {
         public string Artist { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
+        public string Album { get; set; } = string.Empty;
         public LegacyPlaybackState State { get; set; } = LegacyPlaybackState.NotRunning;
         public int ProcessId { get; set; }
         public string ProcessName { get; set; } = string.Empty;
@@ -45,6 +46,7 @@ namespace FluentScrobbler.Models
 
             return string.Equals(Artist?.Trim(), other.Artist?.Trim(), StringComparison.OrdinalIgnoreCase) &&
                    string.Equals(Title?.Trim(), other.Title?.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                   string.Equals(Album?.Trim(), other.Album?.Trim(), StringComparison.OrdinalIgnoreCase) &&
                    State == other.State &&
                    string.Equals(ProcessName, other.ProcessName, StringComparison.OrdinalIgnoreCase);
         }
@@ -56,6 +58,7 @@ namespace FluentScrobbler.Models
             return HashCode.Combine(
                 Artist?.Trim().ToLowerInvariant() ?? string.Empty,
                 Title?.Trim().ToLowerInvariant() ?? string.Empty,
+                Album?.Trim().ToLowerInvariant() ?? string.Empty,
                 State,
                 ProcessName?.ToLowerInvariant() ?? string.Empty);
         }

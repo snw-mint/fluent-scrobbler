@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -21,6 +22,10 @@ namespace FluentScrobbler.Services
 
         private const string WinampClassName = "Winamp v1.x";
         private const string QobuzProcessName = "Qobuz";
+        private const string ITunesProcessName = "iTunes";
+        private const string ITunesProgId = "iTunes.Application";
+        private static Type? _iTunesComType;
+        private static bool _iTunesComTypeChecked;
         private const uint WM_USER = 0x0400;
         private const uint SMTO_ABORTIFHUNG = 0x0002;
         private const uint IpcTimeoutMs = 500;
@@ -200,12 +205,19 @@ namespace FluentScrobbler.Services
                 return;
             }
 
-            if (winampTimedOut && qobuzTrack == null)
+            LegacyTrackInfo? iTunesTrack = TryDetectITunesPlayer();
+            if (iTunesTrack is { State: LegacyPlaybackState.Playing })
+            {
+                PublishTrackState(iTunesTrack);
+                return;
+            }
+
+            if (winampTimedOut && qobuzTrack == null && iTunesTrack == null)
             {
                 return;
             }
 
-            LegacyTrackInfo currentInfo = winampTrack ?? qobuzTrack ?? new LegacyTrackInfo
+            LegacyTrackInfo currentInfo = winampTrack ?? qobuzTrack ?? iTunesTrack ?? new LegacyTrackInfo
             {
                 State = LegacyPlaybackState.NotRunning
             };
@@ -395,6 +407,160 @@ namespace FluentScrobbler.Services
             }
 
             return (artist, title);
+        }
+
+        private static LegacyTrackInfo? TryDetectITunesPlayer()
+        {
+            Process[] iTunesProcesses = Process.GetProcessesByName(ITunesProcessName);
+            if (iTunesProcesses.Length == 0)
+            {
+                return null;
+            }
+
+            int processId = 0;
+            try
+            {
+                foreach (Process iTunesProcess in iTunesProcesses)
+                {
+                    try
+                    {
+                        if (!iTunesProcess.HasExited && iTunesProcess.MainWindowHandle != IntPtr.Zero)
+                        {
+                            processId = iTunesProcess.Id;
+                            break;
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            finally
+            {
+                foreach (Process iTunesProcess in iTunesProcesses)
+                {
+                    iTunesProcess.Dispose();
+                }
+            }
+
+            if (processId <= 0)
+            {
+                return null;
+            }
+
+            if (!_iTunesComTypeChecked)
+            {
+                _iTunesComType = Type.GetTypeFromProgID(ITunesProgId, throwOnError: false);
+                _iTunesComTypeChecked = true;
+            }
+
+            if (_iTunesComType == null)
+            {
+                return null;
+            }
+
+            object? iTunesApp = null;
+            object? currentTrack = null;
+            try
+            {
+                iTunesApp = Activator.CreateInstance(_iTunesComType);
+                if (iTunesApp == null) return null;
+
+                var (technicalId, displayName, binaryPath) = ResolveProcessMetadata(processId);
+
+                int playerState = Convert.ToInt32(
+                    _iTunesComType.InvokeMember("PlayerState", BindingFlags.GetProperty, null, iTunesApp, null)
+                );
+
+                if (playerState != 1)
+                {
+                    return new LegacyTrackInfo
+                    {
+                        State = LegacyPlaybackState.Paused,
+                        ProcessId = processId,
+                        ProcessName = technicalId,
+                        DisplayName = displayName,
+                        BinaryPath = binaryPath,
+                        SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId)
+                    };
+                }
+
+                currentTrack = _iTunesComType.InvokeMember("CurrentTrack", BindingFlags.GetProperty, null, iTunesApp, null);
+                if (currentTrack == null)
+                {
+                    return new LegacyTrackInfo
+                    {
+                        State = LegacyPlaybackState.Stopped,
+                        ProcessId = processId,
+                        ProcessName = technicalId,
+                        DisplayName = displayName,
+                        BinaryPath = binaryPath,
+                        SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId)
+                    };
+                }
+
+                Type trackType = currentTrack.GetType();
+                string title = (trackType.InvokeMember("Name", BindingFlags.GetProperty, null, currentTrack, null) as string)?.Trim() ?? string.Empty;
+                string artist = (trackType.InvokeMember("Artist", BindingFlags.GetProperty, null, currentTrack, null) as string)?.Trim() ?? string.Empty;
+                string album = (trackType.InvokeMember("Album", BindingFlags.GetProperty, null, currentTrack, null) as string)?.Trim() ?? string.Empty;
+
+                TimeSpan? duration = null;
+                object? durationObj = trackType.InvokeMember("Duration", BindingFlags.GetProperty, null, currentTrack, null);
+                if (durationObj != null)
+                {
+                    int durationSeconds = Convert.ToInt32(durationObj);
+                    if (durationSeconds > 0)
+                    {
+                        duration = TimeSpan.FromSeconds(durationSeconds);
+                    }
+                }
+
+                TimeSpan? position = null;
+                object? positionObj = _iTunesComType.InvokeMember("PlayerPosition", BindingFlags.GetProperty, null, iTunesApp, null);
+                if (positionObj != null)
+                {
+                    int positionSeconds = Convert.ToInt32(positionObj);
+                    if (positionSeconds >= 0)
+                    {
+                        position = TimeSpan.FromSeconds(positionSeconds);
+                    }
+                }
+
+                return new LegacyTrackInfo
+                {
+                    Artist = artist,
+                    Title = title,
+                    Album = album,
+                    State = LegacyPlaybackState.Playing,
+                    ProcessId = processId,
+                    ProcessName = technicalId,
+                    DisplayName = displayName,
+                    BinaryPath = binaryPath,
+                    SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId),
+                    Position = position,
+                    Duration = duration
+                };
+            }
+            catch (COMException)
+            {
+                return null;
+            }
+            catch (Exception ex)
+            {
+                LogService.LogWarning($"[LegacyPlayerWatcher] Error reading iTunes COM state: {ex.Message}");
+                return null;
+            }
+            finally
+            {
+                if (currentTrack != null && Marshal.IsComObject(currentTrack))
+                {
+                    Marshal.ReleaseComObject(currentTrack);
+                }
+                if (iTunesApp != null && Marshal.IsComObject(iTunesApp))
+                {
+                    Marshal.ReleaseComObject(iTunesApp);
+                }
+            }
         }
 
         private static bool TrySendIpc(IntPtr hWnd, IntPtr wParam, int ipcCommand, out IntPtr result)

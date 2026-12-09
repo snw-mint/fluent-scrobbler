@@ -513,6 +513,7 @@ namespace FluentScrobbler.Services
             if (lower.Contains("vivaldi")) return "Vivaldi";
             if (lower.Contains("opera")) return "Opera";
             if (lower.Contains("applemusic") || lower.Contains("apple.music")) return "Apple Music";
+            if (lower.Contains("itunes")) return "iTunes";
             if (lower.Contains("vlc")) return "VLC Media Player";
             if (lower.Contains("foobar")) return "foobar2000";
             if (lower.Contains("wmplayer") || lower.Contains("mediaplayer")) return "Windows Media Player";

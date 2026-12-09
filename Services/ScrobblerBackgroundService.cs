@@ -447,7 +447,7 @@ namespace FluentScrobbler.Services
                             return;
                         }
 
-                        await ProcessTrackAsync(legacyTrack.Title, legacyTrack.Artist, string.Empty, legacyAppId, null, legacyTrack.Position, legacyTrack.Duration);
+                        await ProcessTrackAsync(legacyTrack.Title, legacyTrack.Artist, legacyTrack.Album, legacyAppId, null, legacyTrack.Position, legacyTrack.Duration);
                         return;
                     }
 
@@ -469,7 +469,7 @@ namespace FluentScrobbler.Services
                             return;
                         }
 
-                        await ProcessTrackAsync(legacyTrack.Title, legacyTrack.Artist, string.Empty, legacyAppId, null, legacyTrack.Position, legacyTrack.Duration);
+                        await ProcessTrackAsync(legacyTrack.Title, legacyTrack.Artist, legacyTrack.Album, legacyAppId, null, legacyTrack.Position, legacyTrack.Duration);
                         return;
                     }
 

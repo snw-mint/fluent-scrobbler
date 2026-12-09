@@ -275,7 +275,7 @@
                                 <TextBlock Text="Direct Player Detection" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
                                 <InfoBadge x:Name="LegacyPlayersInfoBadge" Visibility="Collapsed" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="Enable scrobbling for Qobuz, Winamp, AIMP, and other non-SMTC media players." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="Enable scrobbling for Qobuz, iTunes, Winamp, AIMP, and other non-SMTC media players." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
