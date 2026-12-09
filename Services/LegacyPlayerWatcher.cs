@@ -24,6 +24,7 @@ namespace FluentScrobbler.Services
         private const string QobuzProcessName = "Qobuz";
         private const string ITunesProcessName = "iTunes";
         private const string ITunesProgId = "iTunes.Application";
+        private const string VlcProcessName = "vlc";
         private static Type? _iTunesComType;
         private static bool _iTunesComTypeChecked;
         private const uint WM_USER = 0x0400;
@@ -78,6 +79,26 @@ namespace FluentScrobbler.Services
         private static readonly Regex ArtistTrackSeparatorRegex = new(
             @"\s+[-–—]\s+",
             RegexOptions.Compiled
+        );
+
+        private static readonly Regex VlcSuffixRegex = new(
+            @"\s*[-–—]\s*[^-–—]*\bVLC\b[^-–—]*$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled
+        );
+
+        private static readonly Regex VlcOnlyTitleRegex = new(
+            @"^[^-–—]*\bVLC\b[^-–—]*$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled
+        );
+
+        private static readonly Regex VideoExtensionRegex = new(
+            @"\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v|mpg|mpeg|ts|vob|3gp|ogv)$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled
+        );
+
+        private static readonly Regex AudioExtensionRegex = new(
+            @"\.(?:mp3|flac|wav|ogg|m4a|aac|wma|opus|alac|aiff|ape|wv)$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled
         );
 
         private readonly object _stateLock = new();
@@ -212,12 +233,19 @@ namespace FluentScrobbler.Services
                 return;
             }
 
-            if (winampTimedOut && qobuzTrack == null && iTunesTrack == null)
+            LegacyTrackInfo? vlcTrack = TryDetectVlcPlayer();
+            if (vlcTrack is { State: LegacyPlaybackState.Playing })
+            {
+                PublishTrackState(vlcTrack);
+                return;
+            }
+
+            if (winampTimedOut && qobuzTrack == null && iTunesTrack == null && vlcTrack == null)
             {
                 return;
             }
 
-            LegacyTrackInfo currentInfo = winampTrack ?? qobuzTrack ?? iTunesTrack ?? new LegacyTrackInfo
+            LegacyTrackInfo currentInfo = winampTrack ?? qobuzTrack ?? iTunesTrack ?? vlcTrack ?? new LegacyTrackInfo
             {
                 State = LegacyPlaybackState.NotRunning
             };
@@ -561,6 +589,126 @@ namespace FluentScrobbler.Services
                     Marshal.ReleaseComObject(iTunesApp);
                 }
             }
+        }
+
+        private static LegacyTrackInfo? TryDetectVlcPlayer()
+        {
+            Process[] vlcProcesses = Process.GetProcessesByName(VlcProcessName);
+            if (vlcProcesses.Length == 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                LegacyTrackInfo? pausedFallback = null;
+
+                foreach (Process vlcProcess in vlcProcesses)
+                {
+                    IntPtr hWnd;
+                    int processId;
+                    try
+                    {
+                        if (vlcProcess.HasExited) continue;
+                        hWnd = vlcProcess.MainWindowHandle;
+                        processId = vlcProcess.Id;
+                    }
+                    catch
+                    {
+                        continue;
+                    }
+
+                    if (hWnd == IntPtr.Zero) continue;
+
+                    string windowTitle = GetWindowTitle(hWnd);
+                    if (string.IsNullOrWhiteSpace(windowTitle)) continue;
+
+                    var (technicalId, displayName, binaryPath) = ResolveProcessMetadata(processId);
+                    var (artist, title) = ParseVlcTitle(windowTitle);
+
+                    if (!string.IsNullOrWhiteSpace(artist) && !string.IsNullOrWhiteSpace(title))
+                    {
+                        bool isPlayingAudio = AudioSessionProbe.IsProcessPlayingAudio(processId);
+                        var trackInfo = new LegacyTrackInfo
+                        {
+                            Artist = artist,
+                            Title = title,
+                            State = isPlayingAudio ? LegacyPlaybackState.Playing : LegacyPlaybackState.Paused,
+                            ProcessId = processId,
+                            ProcessName = technicalId,
+                            DisplayName = displayName,
+                            BinaryPath = binaryPath,
+                            SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId)
+                        };
+
+                        if (isPlayingAudio)
+                        {
+                            return trackInfo;
+                        }
+
+                        pausedFallback ??= trackInfo;
+                        continue;
+                    }
+
+                    pausedFallback ??= new LegacyTrackInfo
+                    {
+                        State = LegacyPlaybackState.Stopped,
+                        ProcessId = processId,
+                        ProcessName = technicalId,
+                        DisplayName = displayName,
+                        BinaryPath = binaryPath,
+                        SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId)
+                    };
+                }
+
+                return pausedFallback;
+            }
+            finally
+            {
+                foreach (Process vlcProcess in vlcProcesses)
+                {
+                    vlcProcess.Dispose();
+                }
+            }
+        }
+
+        public static (string Artist, string Title) ParseVlcTitle(string? rawTitle)
+        {
+            if (string.IsNullOrWhiteSpace(rawTitle))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            string cleaned = rawTitle.Trim();
+            if (VlcOnlyTitleRegex.IsMatch(cleaned))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            cleaned = VlcSuffixRegex.Replace(cleaned, string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(cleaned) || VideoExtensionRegex.IsMatch(cleaned))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            cleaned = AudioExtensionRegex.Replace(cleaned, string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(cleaned))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            var parts = ArtistTrackSeparatorRegex.Split(cleaned);
+            if (parts.Length >= 2)
+            {
+                string artist = parts[0].Trim();
+                string title = string.Join(" - ", parts.Skip(1)).Trim();
+                if (!string.IsNullOrWhiteSpace(artist) && !string.IsNullOrWhiteSpace(title))
+                {
+                    return (artist, title);
+                }
+            }
+
+            return (string.Empty, string.Empty);
         }
 
         private static bool TrySendIpc(IntPtr hWnd, IntPtr wParam, int ipcCommand, out IntPtr result)
