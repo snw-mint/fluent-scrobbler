@@ -20,6 +20,7 @@ namespace FluentScrobbler.Services
         private static readonly ConcurrentDictionary<int, (string TechnicalId, string DisplayName, string BinaryPath)> _processMetadataCache = new();
 
         private const string WinampClassName = "Winamp v1.x";
+        private const string QobuzProcessName = "Qobuz";
         private const uint WM_USER = 0x0400;
         private const uint SMTO_ABORTIFHUNG = 0x0002;
         private const uint IpcTimeoutMs = 500;
@@ -185,69 +186,35 @@ namespace FluentScrobbler.Services
 
         public void CheckPlayerState()
         {
-            IntPtr hWnd = FindWindow(WinampClassName, null);
-
-            LegacyTrackInfo currentInfo;
-
-            if (hWnd == IntPtr.Zero)
+            LegacyTrackInfo? winampTrack = TryDetectWinampPlayer(out bool winampTimedOut);
+            if (winampTrack is { State: LegacyPlaybackState.Playing })
             {
-                currentInfo = new LegacyTrackInfo
-                {
-                    State = LegacyPlaybackState.NotRunning
-                };
-            }
-            else
-            {
-                if (!TrySendIpc(hWnd, IntPtr.Zero, IPC_ISPLAYING, out IntPtr playResult))
-                {
-                    LogService.LogWarning("[LegacyPlayerWatcher] Winamp IPC timed out or is hung. Skipping poll.");
-                    return;
-                }
-
-                GetWindowThreadProcessId(hWnd, out uint pid);
-                int processId = (int)pid;
-                var (technicalId, displayName, binaryPath) = ResolveProcessMetadata(processId);
-
-                LegacyPlaybackState state = playResult.ToInt32() switch
-                {
-                    1 => LegacyPlaybackState.Playing,
-                    3 => LegacyPlaybackState.Paused,
-                    _ => LegacyPlaybackState.Stopped
-                };
-
-                string? ipcTitle = TryGetWinampPlaylistTitle(hWnd, processId);
-                string rawTitle = ipcTitle ?? NormalizeScrollingTitle(GetWindowTitle(hWnd));
-                var (artist, title) = ParseAndCleanTitle(rawTitle, stripTrackNumber: ipcTitle == null);
-
-                TimeSpan? position = null;
-                TimeSpan? duration = null;
-                if (state != LegacyPlaybackState.Stopped)
-                {
-                    if (TrySendIpc(hWnd, IntPtr.Zero, IPC_GETOUTPUTTIME, out IntPtr positionResult) && positionResult.ToInt32() >= 0)
-                    {
-                        position = TimeSpan.FromMilliseconds(positionResult.ToInt32());
-                    }
-                    if (TrySendIpc(hWnd, (IntPtr)1, IPC_GETOUTPUTTIME, out IntPtr lengthResult) && lengthResult.ToInt32() > 0)
-                    {
-                        duration = TimeSpan.FromSeconds(lengthResult.ToInt32());
-                    }
-                }
-
-                currentInfo = new LegacyTrackInfo
-                {
-                    Artist = artist,
-                    Title = title,
-                    State = state,
-                    ProcessId = processId,
-                    ProcessName = technicalId,
-                    DisplayName = displayName,
-                    BinaryPath = binaryPath,
-                    SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId),
-                    Position = position,
-                    Duration = duration
-                };
+                PublishTrackState(winampTrack);
+                return;
             }
 
+            LegacyTrackInfo? qobuzTrack = TryDetectQobuzPlayer();
+            if (qobuzTrack is { State: LegacyPlaybackState.Playing })
+            {
+                PublishTrackState(qobuzTrack);
+                return;
+            }
+
+            if (winampTimedOut && qobuzTrack == null)
+            {
+                return;
+            }
+
+            LegacyTrackInfo currentInfo = winampTrack ?? qobuzTrack ?? new LegacyTrackInfo
+            {
+                State = LegacyPlaybackState.NotRunning
+            };
+
+            PublishTrackState(currentInfo);
+        }
+
+        private void PublishTrackState(LegacyTrackInfo currentInfo)
+        {
             bool changed;
             lock (_stateLock)
             {
@@ -260,6 +227,174 @@ namespace FluentScrobbler.Services
             {
                 TrackChanged?.Invoke(this, currentInfo);
             }
+        }
+
+        private static LegacyTrackInfo? TryDetectWinampPlayer(out bool timedOut)
+        {
+            timedOut = false;
+            IntPtr hWnd = FindWindow(WinampClassName, null);
+            if (hWnd == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            if (!TrySendIpc(hWnd, IntPtr.Zero, IPC_ISPLAYING, out IntPtr playResult))
+            {
+                LogService.LogWarning("[LegacyPlayerWatcher] Winamp IPC timed out or is hung. Skipping poll.");
+                timedOut = true;
+                return null;
+            }
+
+            GetWindowThreadProcessId(hWnd, out uint pid);
+            int processId = (int)pid;
+            var (technicalId, displayName, binaryPath) = ResolveProcessMetadata(processId);
+
+            LegacyPlaybackState state = playResult.ToInt32() switch
+            {
+                1 => LegacyPlaybackState.Playing,
+                3 => LegacyPlaybackState.Paused,
+                _ => LegacyPlaybackState.Stopped
+            };
+
+            string? ipcTitle = TryGetWinampPlaylistTitle(hWnd, processId);
+            string rawTitle = ipcTitle ?? NormalizeScrollingTitle(GetWindowTitle(hWnd));
+            var (artist, title) = ParseAndCleanTitle(rawTitle, stripTrackNumber: ipcTitle == null);
+
+            TimeSpan? position = null;
+            TimeSpan? duration = null;
+            if (state != LegacyPlaybackState.Stopped)
+            {
+                if (TrySendIpc(hWnd, IntPtr.Zero, IPC_GETOUTPUTTIME, out IntPtr positionResult) && positionResult.ToInt32() >= 0)
+                {
+                    position = TimeSpan.FromMilliseconds(positionResult.ToInt32());
+                }
+                if (TrySendIpc(hWnd, (IntPtr)1, IPC_GETOUTPUTTIME, out IntPtr lengthResult) && lengthResult.ToInt32() > 0)
+                {
+                    duration = TimeSpan.FromSeconds(lengthResult.ToInt32());
+                }
+            }
+
+            return new LegacyTrackInfo
+            {
+                Artist = artist,
+                Title = title,
+                State = state,
+                ProcessId = processId,
+                ProcessName = technicalId,
+                DisplayName = displayName,
+                BinaryPath = binaryPath,
+                SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId),
+                Position = position,
+                Duration = duration
+            };
+        }
+
+        private static LegacyTrackInfo? TryDetectQobuzPlayer()
+        {
+            Process[] qobuzProcesses = Process.GetProcessesByName(QobuzProcessName);
+            if (qobuzProcesses.Length == 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                LegacyTrackInfo? pausedFallback = null;
+
+                foreach (Process qobuzProcess in qobuzProcesses)
+                {
+                    IntPtr hWnd;
+                    int processId;
+                    try
+                    {
+                        hWnd = qobuzProcess.MainWindowHandle;
+                        processId = qobuzProcess.Id;
+                    }
+                    catch
+                    {
+                        continue;
+                    }
+
+                    if (hWnd == IntPtr.Zero) continue;
+
+                    string windowTitle = GetWindowTitle(hWnd);
+                    if (string.IsNullOrWhiteSpace(windowTitle) ||
+                        string.Equals(windowTitle, "OleMainThreadWndName", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    var (technicalId, displayName, binaryPath) = ResolveProcessMetadata(processId);
+                    var (artist, title) = ParseQobuzTitle(windowTitle);
+
+                    if (!string.IsNullOrWhiteSpace(artist) && !string.IsNullOrWhiteSpace(title))
+                    {
+                        return new LegacyTrackInfo
+                        {
+                            Artist = artist,
+                            Title = title,
+                            State = LegacyPlaybackState.Playing,
+                            ProcessId = processId,
+                            ProcessName = technicalId,
+                            DisplayName = displayName,
+                            BinaryPath = binaryPath,
+                            SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId)
+                        };
+                    }
+
+                    pausedFallback ??= new LegacyTrackInfo
+                    {
+                        State = LegacyPlaybackState.Paused,
+                        ProcessId = processId,
+                        ProcessName = technicalId,
+                        DisplayName = displayName,
+                        BinaryPath = binaryPath,
+                        SourceApp = LegacyTrackInfo.NormalizeSourceApp(technicalId)
+                    };
+                }
+
+                return pausedFallback;
+            }
+            finally
+            {
+                foreach (Process qobuzProcess in qobuzProcesses)
+                {
+                    qobuzProcess.Dispose();
+                }
+            }
+        }
+
+        public static (string Artist, string Title) ParseQobuzTitle(string? rawTitle)
+        {
+            if (string.IsNullOrWhiteSpace(rawTitle))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            string cleaned = rawTitle.Trim();
+            if (string.Equals(cleaned, "Qobuz", StringComparison.OrdinalIgnoreCase))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            MatchCollection matches = ArtistTrackSeparatorRegex.Matches(cleaned);
+            if (matches.Count == 0)
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            Match lastMatch = matches[matches.Count - 1];
+            string title = cleaned[..lastMatch.Index].Trim();
+            string artist = cleaned[(lastMatch.Index + lastMatch.Length)..].Trim();
+
+            if (string.IsNullOrWhiteSpace(title) ||
+                string.IsNullOrWhiteSpace(artist) ||
+                string.Equals(artist, "Qobuz", StringComparison.OrdinalIgnoreCase))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            return (artist, title);
         }
 
         private static bool TrySendIpc(IntPtr hWnd, IntPtr wParam, int ipcCommand, out IntPtr result)
