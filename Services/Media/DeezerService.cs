@@ -67,6 +67,110 @@ namespace FluentScrobbler.Services.Media
             return null;
         }
 
+        public async Task<(TimeSpan? Duration, string? Album)?> GetTrackMetadataAsync(string artist, string track, string? album = null)
+        {
+            if (string.IsNullOrWhiteSpace(artist) || string.IsNullOrWhiteSpace(track)) return null;
+
+            var metadata = await SearchTrackMetadataCoreAsync(artist, track, album);
+            if (metadata.HasValue) return metadata;
+
+            var cleanTrack = StripExtra(track);
+            if (!string.Equals(cleanTrack, track, StringComparison.OrdinalIgnoreCase))
+            {
+                metadata = await SearchTrackMetadataCoreAsync(artist, cleanTrack, album);
+                if (metadata.HasValue) return metadata;
+            }
+
+            return null;
+        }
+
+        private async Task<(TimeSpan? Duration, string? Album)?> SearchTrackMetadataCoreAsync(string artist, string track, string? album)
+        {
+            try
+            {
+                var query = $"{Clean(track)} {Clean(artist)}".Trim();
+                if (string.IsNullOrEmpty(query)) return null;
+
+                var url = $"{BaseUrl}/search/track?q={Uri.EscapeDataString(query)}";
+                using var response = await _http.GetAsync(url);
+                if (!response.IsSuccessStatusCode) return null;
+
+                var json = await response.Content.ReadAsStringAsync();
+                using var document = JsonDocument.Parse(json);
+                if (!document.RootElement.TryGetProperty("data", out var trackArray) || trackArray.ValueKind != JsonValueKind.Array)
+                    return null;
+
+                var candidates = new List<(int Score, TimeSpan? Duration, string? Album)>();
+                var targetArtist = artist.Trim();
+                var targetTrack = track.Trim();
+                var targetAlbum = album?.Trim() ?? string.Empty;
+
+                foreach (var entry in trackArray.EnumerateArray())
+                {
+                    TimeSpan? duration = null;
+                    if (entry.TryGetProperty("duration", out var durationProp) && durationProp.TryGetInt32(out int durationSeconds) && durationSeconds > 0)
+                    {
+                        duration = TimeSpan.FromSeconds(durationSeconds);
+                    }
+
+                    string? albumTitle = null;
+                    if (entry.TryGetProperty("album", out var albumProp) && albumProp.TryGetProperty("title", out var albumTitleProp))
+                    {
+                        albumTitle = albumTitleProp.GetString()?.Trim();
+                    }
+
+                    if (!duration.HasValue && string.IsNullOrWhiteSpace(albumTitle)) continue;
+
+                    var entryTitle = entry.TryGetProperty("title", out var titleProp) ? titleProp.GetString() ?? string.Empty : string.Empty;
+                    var entryArtist = entry.TryGetProperty("artist", out var artistProp) && artistProp.TryGetProperty("name", out var nameProp)
+                        ? nameProp.GetString() ?? string.Empty
+                        : string.Empty;
+
+                    bool exactArtist = string.Equals(entryArtist.Trim(), targetArtist, StringComparison.OrdinalIgnoreCase);
+                    bool partialArtist = !string.IsNullOrWhiteSpace(entryArtist) &&
+                        (entryArtist.Contains(targetArtist, StringComparison.OrdinalIgnoreCase) || targetArtist.Contains(entryArtist, StringComparison.OrdinalIgnoreCase));
+
+                    if (!exactArtist && !partialArtist) continue;
+
+                    bool exactTrack = string.Equals(entryTitle.Trim(), targetTrack, StringComparison.OrdinalIgnoreCase);
+                    bool partialTrack = !string.IsNullOrWhiteSpace(entryTitle) &&
+                        (entryTitle.Contains(targetTrack, StringComparison.OrdinalIgnoreCase) || targetTrack.Contains(entryTitle, StringComparison.OrdinalIgnoreCase));
+
+                    if (!exactTrack && !partialTrack) continue;
+
+                    if (exactArtist && exactTrack &&
+                        (string.IsNullOrEmpty(targetAlbum) || string.Equals(albumTitle, targetAlbum, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return (duration, albumTitle);
+                    }
+
+                    int score = 0;
+                    score += exactArtist ? 4 : 1;
+                    score += exactTrack ? 4 : 1;
+
+                    if (!string.IsNullOrEmpty(targetAlbum) && string.Equals(albumTitle, targetAlbum, StringComparison.OrdinalIgnoreCase))
+                    {
+                        score += 3;
+                    }
+
+                    if (duration.HasValue) score += 1;
+
+                    candidates.Add((score, duration, albumTitle));
+                }
+
+                if (candidates.Count > 0)
+                {
+                    candidates.Sort((a, b) => b.Score.CompareTo(a.Score));
+                    return (candidates[0].Duration, candidates[0].Album);
+                }
+            }
+            catch
+            {
+            }
+
+            return null;
+        }
+
         private async Task<string?> SearchAlbumCoreAsync(string artist, string album)
         {
             try

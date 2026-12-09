@@ -605,6 +605,10 @@ namespace FluentScrobbler.Services
                 _lastNowPlayingAttempt = DateTimeOffset.MinValue;
                 await TrySendNowPlayingAsync();
                 _ = UpdateDiscordPresenceAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
+                if (!_currentTrackDuration.HasValue && !string.IsNullOrWhiteSpace(_currentArtist) && !string.IsNullOrWhiteSpace(_currentTrack))
+                {
+                    _ = EnrichMissingTrackMetadataAsync(_currentArtist, _currentTrack, _currentAlbum);
+                }
             }
             else
             {
@@ -721,7 +725,7 @@ namespace FluentScrobbler.Services
                         }
                         else if (!_currentTrackDuration.HasValue)
                         {
-                            int unknownDurationThreshold = Math.Max(Math.Min(30, maxWaitSeconds), Math.Min(minLength, maxWaitSeconds));
+                            double unknownDurationThreshold = CalculateUnknownDurationThresholdSeconds(percentage, minLength, maxWaitSeconds);
                             if (_listenedSeconds >= unknownDurationThreshold)
                             {
                                 await ExecuteScrobbleAsync();
@@ -786,11 +790,59 @@ namespace FluentScrobbler.Services
             }
             else if (!_currentTrackDuration.HasValue)
             {
-                int unknownDurationThreshold = Math.Max(Math.Min(30, maxWaitSeconds), Math.Min(minLength, maxWaitSeconds));
+                double unknownDurationThreshold = CalculateUnknownDurationThresholdSeconds(percentage, minLength, maxWaitSeconds);
                 if (_listenedSeconds >= unknownDurationThreshold)
                 {
                     await ExecuteScrobbleAsync();
                 }
+            }
+        }
+
+        private static double CalculateUnknownDurationThresholdSeconds(int percentage, int minLength, int maxWaitSeconds)
+        {
+            double referenceSeconds = 180.0 * (percentage / 100.0);
+            double clampedMax = Math.Min(referenceSeconds, maxWaitSeconds);
+            return Math.Max(clampedMax, Math.Min(minLength, maxWaitSeconds));
+        }
+
+        private async Task EnrichMissingTrackMetadataAsync(string expectedArtist, string expectedTrack, string expectedAlbum)
+        {
+            try
+            {
+                var metadata = await _mediaArtResolver.ResolveTrackMetadataAsync(expectedArtist, expectedTrack, expectedAlbum);
+                if (!metadata.HasValue) return;
+
+                await _sessionLock.WaitAsync();
+                try
+                {
+                    if (!_isPlaying ||
+                        !string.Equals(_currentArtist, expectedArtist, StringComparison.Ordinal) ||
+                        !string.Equals(_currentTrack, expectedTrack, StringComparison.Ordinal))
+                    {
+                        return;
+                    }
+
+                    if (!_currentTrackDuration.HasValue && metadata.Value.Duration is { } resolvedDuration && resolvedDuration > TimeSpan.Zero)
+                    {
+                        _currentTrackDuration = resolvedDuration;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(_currentAlbum) && !string.IsNullOrWhiteSpace(metadata.Value.Album))
+                    {
+                        _currentAlbum = metadata.Value.Album.Trim();
+                        CurrentTrack = new NowPlayingInfo(_currentTrack, _currentArtist, _currentAlbum);
+                        NowPlayingChanged?.Invoke(this, CurrentTrack);
+                        bool isBlocked = IsCurrentTrackBlocked;
+                        SetStatus(isBlocked ? ScrobbleStatus.Blocked : ScrobbleStatus.Listening, _currentTrack, _currentArtist, _currentAlbum);
+                    }
+                }
+                finally
+                {
+                    _sessionLock.Release();
+                }
+            }
+            catch
+            {
             }
         }
 

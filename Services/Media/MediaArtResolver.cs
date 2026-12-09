@@ -23,6 +23,11 @@ namespace FluentScrobbler.Services.Media
             return res.RemoteUrl;
         }
 
+        public Task<(TimeSpan? Duration, string? Album)?> ResolveTrackMetadataAsync(string artist, string track, string? album = null)
+        {
+            return _deezer.GetTrackMetadataAsync(artist, track, album);
+        }
+
         private async Task<(string? LocalUri, string? RemoteUrl)> ResolveArtCoreAsync(string artist, string album, string? trackTitle)
         {
             if (string.IsNullOrWhiteSpace(artist)) return (null, null);
