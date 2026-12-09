@@ -272,10 +272,10 @@
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Text="Legacy Players Support" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                <TextBlock Text="Direct Player Detection" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
                                 <InfoBadge x:Name="LegacyPlayersInfoBadge" Visibility="Collapsed" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="Enable scrobbling for Winamp, AIMP, and compatible classic media players." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="Enable scrobbling for Qobuz, Winamp, AIMP, and other non-SMTC media players." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
