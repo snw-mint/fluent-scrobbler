@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Repo\repo-icon.svg" width="100" alt="Fluent Scrobbler Logo" />
+  <img src="Repo/repo-icon.svg" width="100" alt="Fluent Scrobbler Logo" />
 </p>
 
 <h1 align="center">Fluent Scrobbler</h1>
@@ -14,7 +14,7 @@
 ![Fluent Scrobbler](Repo/banner.png)
 
 <p align="center">
-  <strong>A Lightweight, and Modern Scrobbler for Windows 11</strong>
+  <strong>A lightweight, native Last.fm and ListenBrainz scrobbler for Windows 10 and Windows 11</strong>
 </p>
 
 <p align="center">
@@ -26,43 +26,67 @@
 
 ---
 
+Fluent Scrobbler is an open-source desktop scrobbler built for Windows with WinUI 3. It tracks your music playback across desktop media players and web browsers, submitting your listening history to **Last.fm** and **ListenBrainz** simultaneously with minimal memory usage.
+
 ## Features
 
-- **Automatic System Media Scrobbling**: Captures currently playing tracks across desktop apps and browsers using Windows System Media Transport Controls (SMTC) and legacy player detection.
-- **Multi-Service Integration**: Scrobble simultaneously to **Last.fm** and **ListenBrainz**, with real-time "Now Playing" updates.
-- **Scrobble History & Offline Queue**: View recent scrobbles and stats from ListenBrainz or local SQLite history, with automatic offline retry.
-- **Discord Rich Presence**: Optional Discord integration showing your current track and album art.
-- **Native Fluent Design**: Built with WinUI 3 for a modern Windows 11 design aesthetic with dark and light mode support.
-- **Background Execution & Startup**: Runs quietly in the system tray with optional auto-start on Windows startup.
+- **Dual-Service Cross-Scrobbling**: Submit tracks to **Last.fm** and **ListenBrainz** at the same time, including real-time "Now Playing" status updates.
+- **Hybrid Media Detection**: Combines native **Windows System Media Transport Controls (SMTC)** with **Direct Player Detection** to capture playback from both modern apps and classic Win32 desktop players.
+- **Offline Scrobble Queue & History**: Keeps your listening history safe in a local SQLite database and automatically retries pending scrobbles when your internet connection returns.
+- **Discord Rich Presence**: Optional Discord integration that displays your current track, artist, and album cover art on your profile.
+- **Native Windows 11 Design**: Built with WinUI 3 and Windows App SDK, supporting system light and dark themes.
+- **Lightweight Background Execution**: Runs quietly in the system tray using around 5MB to 60MB of RAM, with optional auto-start on Windows boot.
+
+## Supported Media Players
+
+Fluent Scrobbler detects music automatically through Windows SMTC or via **Direct Player Detection**, a dedicated process watcher that parses track metadata from desktop apps that do not expose standard Windows media sessions.
+
+### Tested & Verified Players
+
+| Player | Detection Method | Setup & Behavior |
+| :--- | :--- | :--- |
+| **Apple Music** | SMTC (Built-in Parser) | Works automatically. Includes custom formatting cleanup for combined artist and album strings without extra toggles. |
+| **Web Browsers** | SMTC | Works out of the box with YouTube Music, Spotify Web, SoundCloud, and other web players across Chrome, Firefox, Edge, Zen, and Brave. |
+| **Qobuz** | Direct Player Detection | Enable **Direct Player Detection** in settings for track recognition on the desktop app. |
+| **Winamp** | Direct Player Detection | Enable **Direct Player Detection** in settings for classic Win32 playback tracking. |
+| **VLC Media Player** | Direct Player Detection | Enable **Direct Player Detection** in settings to scrobble local audio files. |
+| **iTunes** | Direct Player Detection | Enable **Direct Player Detection** in settings for desktop library scrobbling. |
+
+### Other Players
+
+- **SMTC-Compatible Players**: Apps that integrate with Windows media controls (such as the Spotify desktop app, Tidal, Deezer, or Amazon Music) generally work out of the box without any extra setup.
+- **Other Desktop & Win32 Players**: Players that expose track titles at the window level (such as **foobar2000**, **AIMP**, or **MusicBee**) typically work when **Direct Player Detection** is enabled in the app settings.
 
 ## Installation & Setup
 
-1. **Download**: Visit the [Releases](https://github.com/snw-mint/fluent-scrobbler/releases) page and download the setup installer (`FluentScrobbler-Setup.exe`).
-2. **Install**: Run the installer and follow the on-screen instructions.
-3. **Connect Account(s)**: Open Fluent Scrobbler, navigate to the **Account** section, and connect **Last.fm**, **ListenBrainz**, or both.
-4. **Start Scrobbling**: Play music in any Windows media player or web browser, and your listening history will scrobble automatically.
+1. **Download**: Go to the [Releases](https://github.com/snw-mint/fluent-scrobbler/releases) page or the [Download Page](https://snw-mint.github.io/fluent-scrobbler/download.html) and grab the latest installer (`FluentScrobbler-Setup.exe`).
+2. **Install**: Run the setup wizard and follow the on-screen steps.
+3. **Connect Your Accounts**: Open Fluent Scrobbler, go to the **Account** tab, and link your **Last.fm** account, your **ListenBrainz** user token, or both.
+4. **Enable Direct Player Detection (Optional)**: If you use Qobuz, Winamp, VLC, iTunes, or another legacy desktop player, turn on **Direct Player Detection** in the settings.
+5. **Start Listening**: Play music in your preferred app or browser and your scrobbles will be tracked in the background.
 
 ## System Specifications & Tech Stack
 
 ### System Requirements
 
-- **Operating System**: Windows 10 (version 1809 / build 17763 or higher) or Windows 11
+- **Operating System**: Windows 10 (version 1809 / build 17763 or later) or Windows 11
 - **Architecture**: x64
 
-### Technical Specifications
+### Technical Stack
 
 - **Language**: C# (.NET 8.0)
 - **UI Framework**: WinUI 3 / Windows App SDK 1.5+
-- **Media API**: Windows.Media.Control (GlobalSystemMediaTransportControlsSessionManager)
-- **Memory usage:** 5MB-60MB
+- **Media APIs**: `Windows.Media.Control` (SMTC) and Win32 Process/Window Watcher
+- **Local Storage**: SQLite (offline queue and local history)
+- **Memory Footprint**: ~5MB to 60MB
 
 ## License & Legal Notice
 
-This project is licensed under the **GNU General Public License v3.0** - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file for full details.
 
 ### Legal Disclaimer
 
-Fluent Scrobbler is an independent open-source application developed by me. It is not affiliated with, endorsed by, or sponsored by Last.fm, CBS Interactive, ListenBrainz, or the MetaBrainz Foundation. All trademarks and brand names belong to their respective owners.
+Fluent Scrobbler is an independent open-source project developed by Snow Mint. It is not affiliated with, endorsed by, or sponsored by Last.fm, CBS Interactive, ListenBrainz, or the MetaBrainz Foundation. All product names, logos, and brands are property of their respective owners.
 
 ---
 
