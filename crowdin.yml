@@ -1,0 +1,4 @@
+preserve_hierarchy: true
+files:
+  - source: /Strings/en-US/Resources.resw
+    translation: /Strings/%locale%/Resources.resw

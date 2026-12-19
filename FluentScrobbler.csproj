@@ -22,7 +22,8 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <SatelliteResourceLanguages>en-US;pt-BR</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
