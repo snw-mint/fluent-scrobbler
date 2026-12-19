@@ -8,6 +8,7 @@
   <a href="https://snw-mint.github.io/fluent-scrobbler/download.html"><img src="https://img.shields.io/github/v/release/snw-mint/fluent-scrobbler?include_prereleases&display_name=release&style=plastic&color=%232485EC" alt="GitHub Release" /></a>
   <a href="https://github.com/snw-mint/fluent-scrobbler/activity"><img src="https://img.shields.io/github/last-commit/snw-mint/fluent-scrobbler?style=plastic&color=%234767E4" alt="last commit" /></a>
   <a href="https://github.com/snw-mint/fluent-scrobbler?tab=GPL-3.0-1-ov-file"><img src="https://img.shields.io/badge/GPLv3-message?style=plastic&label=license&color=%237642E6" alt="license" /></a>
+  <a href="https://crowdin.com/project/fluent-scrobbler"><img src="https://badges.crowdin.net/fluent-scrobbler/localized.svg" alt="Crowdin" /></a>
   <img src="https://img.shields.io/badge/maintained-message?style=plastic&label=status&color=%232EA44F" alt="status" />
 </p>
 
@@ -21,6 +22,7 @@
   <a href="https://snw-mint.github.io/fluent-scrobbler/download.html">Download</a> •
   <a href="https://snw-mint.github.io/fluent-scrobbler/privacy.html">Privacy Policy</a> •
   <a href="CONTRIBUTING.md">Contributing</a> •
+  <a href="TRANSLATING.md">Translating</a> •
   <a href="LICENSE">License</a>
 </p>
 
@@ -79,6 +81,12 @@ Fluent Scrobbler detects music automatically through Windows SMTC or via **Direc
 - **Media APIs**: `Windows.Media.Control` (SMTC) and Win32 Process/Window Watcher
 - **Local Storage**: SQLite (offline queue and local history)
 - **Memory Footprint**: ~5MB to 60MB
+
+## Translations
+
+Fluent Scrobbler is translated by the community on [Crowdin](https://crowdin.com/project/fluent-scrobbler). Currently available in **English (US)** and **Portuguese (BR)**.
+
+Want to add or improve a language? Read [TRANSLATING.md](TRANSLATING.md) for the workflow and guidelines. Accepted languages are synced via GitHub Actions and included in the next release.
 
 ## License & Legal Notice
 
