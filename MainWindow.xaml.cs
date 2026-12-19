@@ -192,16 +192,16 @@ namespace FluentScrobbler
         {
             AppTrayIcon = new TaskbarIcon
             {
-                ToolTipText = "Fluent Scrobbler - Idle",
+                ToolTipText = LocalizationService.Format("Tray_TooltipFormat", LocalizationService.GetString("Status_Idle")),
                 NoLeftClickDelay = true,
                 LeftClickCommand = new TrayRelayCommand(OnTrayIconLeftClick),
                 DoubleClickCommand = new TrayRelayCommand(OnTrayIconLeftClick)
             };
 
-            var openItem = new MenuFlyoutItem { Text = "Open Fluent Scrobbler" };
+            var openItem = new MenuFlyoutItem { Text = LocalizationService.GetString("Tray_Open") };
             openItem.Click += OnOpenWindowClick;
 
-            var exitItem = new MenuFlyoutItem { Text = "Exit" };
+            var exitItem = new MenuFlyoutItem { Text = LocalizationService.GetString("Tray_Exit") };
             exitItem.Click += OnExitAppClick;
 
             AppTrayIcon.ContextFlyout = new MenuFlyout
@@ -312,26 +312,26 @@ namespace FluentScrobbler
 
             string statusText = _currentScrobbleStatus.Status switch
             {
-                ScrobbleStatus.Listening => "Listening",
-                ScrobbleStatus.Sent => "Sent",
-                ScrobbleStatus.Error => "Error",
-                ScrobbleStatus.Blocked => "Blocked",
-                _ => "Idle"
+                ScrobbleStatus.Listening => LocalizationService.GetString("Status_Listening"),
+                ScrobbleStatus.Sent => LocalizationService.GetString("Status_Sent"),
+                ScrobbleStatus.Error => LocalizationService.GetString("Status_Error"),
+                ScrobbleStatus.Blocked => LocalizationService.GetString("Status_Blocked"),
+                _ => LocalizationService.GetString("Status_Idle")
             };
 
             if (_currentScrobbleStatus.Status == ScrobbleStatus.Blocked || ScrobblerBackgroundService.Instance.IsCurrentTrackBlocked)
             {
-                statusText = "Blocked";
+                statusText = LocalizationService.GetString("Status_Blocked");
             }
             else if (ScrobblerBackgroundService.Instance.IsCurrentTrackIgnored)
             {
-                statusText = "Ignored";
+                statusText = LocalizationService.GetString("Status_Ignored");
             }
 
             if (OfflineCacheWorker.Instance.OfflineMode)
             {
                 int pendingCount = await OfflineCacheService.Instance.GetPendingCountAsync();
-                statusText = $"{pendingCount} pending scrobbles (Offline)";
+                statusText = LocalizationService.Format("Tray_PendingOffline", pendingCount);
             }
 
             if (_currentScrobbleStatus.Status == ScrobbleStatus.Idle ||
@@ -852,21 +852,21 @@ namespace FluentScrobbler
                 {
                     InstallChannel.MicrosoftStore => "Microsoft Store",
                     InstallChannel.WinGet => "WinGet",
-                    _ => "Standalone Installer"
+                    _ => LocalizationService.GetString("Update_ChannelStandalone")
                 };
 
                 panel.Children.Add(new TextBlock
                 {
-                    Text = $"Fluent Scrobbler {latest} is available ({channelLabel}).",
+                    Text = LocalizationService.Format("Update_AvailableMessage", latest, channelLabel),
                     Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
                     TextWrapping = TextWrapping.Wrap
                 });
 
                 string description = channel switch
                 {
-                    InstallChannel.MicrosoftStore => "Updates for Microsoft Store installations are managed automatically through the Store. You can open the Store page to update now.",
-                    InstallChannel.WinGet => "Pause your music if needed. Fluent Scrobbler will close briefly while WinGet installs the update. Your local scrobble history and settings will be preserved.",
-                    _ => "Pause your music if needed. Fluent Scrobbler will download the installer and close briefly to apply the update. Your local scrobble history and settings will be preserved."
+                    InstallChannel.MicrosoftStore => LocalizationService.GetString("Update_DescriptionStore"),
+                    InstallChannel.WinGet => LocalizationService.GetString("Update_DescriptionWinGet"),
+                    _ => LocalizationService.GetString("Update_DescriptionStandalone")
                 };
 
                 panel.Children.Add(new TextBlock
@@ -898,19 +898,21 @@ namespace FluentScrobbler
 
                 string primaryText = channel switch
                 {
-                    InstallChannel.MicrosoftStore => "Open Microsoft Store",
-                    InstallChannel.WinGet => "Update via WinGet",
-                    _ => !string.IsNullOrEmpty(UpdateService.Instance.InstallerDownloadUrl) ? "Download & Install" : "Open Releases"
+                    InstallChannel.MicrosoftStore => LocalizationService.GetString("Update_OpenStore"),
+                    InstallChannel.WinGet => LocalizationService.GetString("Update_ViaWinGet"),
+                    _ => !string.IsNullOrEmpty(UpdateService.Instance.InstallerDownloadUrl)
+                        ? LocalizationService.GetString("Update_DownloadInstall")
+                        : LocalizationService.GetString("Update_OpenReleases")
                 };
 
                 using var cts = new System.Threading.CancellationTokenSource();
 
                 var dialog = new ContentDialog
                 {
-                    Title = "Update Available",
+                    Title = LocalizationService.GetString("Update_Title"),
                     Content = panel,
                     PrimaryButtonText = primaryText,
-                    CloseButtonText = "Later",
+                    CloseButtonText = LocalizationService.GetString("Update_Later"),
                     DefaultButton = ContentDialogButton.Primary,
                     XamlRoot = root.XamlRoot
                 };
@@ -940,7 +942,7 @@ namespace FluentScrobbler
                             }
 
                             args.Cancel = true;
-                            statusText.Text = "Failed to start WinGet. Opening GitHub Releases instead.";
+                            statusText.Text = LocalizationService.GetString("Update_WinGetFailed");
                             statusText.Visibility = Visibility.Visible;
                             await Windows.System.Launcher.LaunchUriAsync(new Uri(UpdateService.DefaultReleasesUrl));
                             return;
@@ -955,7 +957,7 @@ namespace FluentScrobbler
                         dialog.IsPrimaryButtonEnabled = false;
                         progressBar.Visibility = Visibility.Visible;
                         progressBar.IsIndeterminate = false;
-                        statusText.Text = "Downloading update...";
+                        statusText.Text = LocalizationService.GetString("Update_Downloading");
                         statusText.Visibility = Visibility.Visible;
 
                         var progress = new Progress<double>(pct =>
@@ -963,14 +965,14 @@ namespace FluentScrobbler
                             this.DispatcherQueue.TryEnqueue(() =>
                             {
                                 progressBar.Value = pct;
-                                statusText.Text = $"Downloading update... {pct:F0}%";
+                                statusText.Text = LocalizationService.Format("Update_DownloadingPercent", pct.ToString("F0"));
                             });
                         });
 
                         string? installerPath = await UpdateService.Instance.DownloadStandaloneInstallerAsync(progress, cts.Token);
                         if (!string.IsNullOrEmpty(installerPath) && File.Exists(installerPath))
                         {
-                            statusText.Text = "Launching installer...";
+                            statusText.Text = LocalizationService.GetString("Update_LaunchingInstaller");
                             if (UpdateService.Instance.LaunchStandaloneInstaller(installerPath))
                             {
                                 ForceExitForUpdate();
@@ -981,7 +983,7 @@ namespace FluentScrobbler
                         args.Cancel = true;
                         dialog.IsPrimaryButtonEnabled = true;
                         progressBar.Visibility = Visibility.Collapsed;
-                        statusText.Text = "Download failed. Please try again or download manually from GitHub Releases.";
+                        statusText.Text = LocalizationService.GetString("Update_DownloadFailed");
                     }
                     catch (OperationCanceledException)
                     {
@@ -992,7 +994,7 @@ namespace FluentScrobbler
                         args.Cancel = true;
                         dialog.IsPrimaryButtonEnabled = true;
                         progressBar.Visibility = Visibility.Collapsed;
-                        statusText.Text = $"Update failed: {ex.Message}";
+                        statusText.Text = LocalizationService.Format("Update_Failed", ex.Message);
                         statusText.Visibility = Visibility.Visible;
                     }
                     finally
@@ -1026,7 +1028,7 @@ namespace FluentScrobbler
             {
                 StatusIcon.Symbol = FluentIcons.Common.Symbol.ArrowSync;
                 StatusIcon.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"];
-                ToolTipService.SetToolTip(StatusButton, $"Update available: {UpdateService.Instance.LatestVersion}");
+                ToolTipService.SetToolTip(StatusButton, LocalizationService.Format("Update_StatusTooltip", UpdateService.Instance.LatestVersion));
                 StatusButton.Visibility = Visibility.Visible;
             }
             else

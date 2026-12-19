@@ -11,8 +11,8 @@ namespace FluentScrobbler.Services
             try
             {
                 var notification = new AppNotificationBuilder()
-                    .AddText("Authentication Successful")
-                    .AddText($"You are connected as {username}.")
+                    .AddText(LocalizationService.GetString("Notification_AuthSuccessTitle"))
+                    .AddText(LocalizationService.Format("Notification_AuthSuccessBody", username))
                     .AddArgument("action", "open_home")
                     .BuildNotification();
 
@@ -29,9 +29,9 @@ namespace FluentScrobbler.Services
             try
             {
                 var notification = new AppNotificationBuilder()
-                    .AddText("New instance detected")
-                    .AddText($"Scrobble from {instanceName}?")
-                    .AddText("Settings > Source & Track Filtering > Source Filtering")
+                    .AddText(LocalizationService.GetString("Notification_NewInstanceTitle"))
+                    .AddText(LocalizationService.Format("Notification_NewInstanceBody", instanceName))
+                    .AddText(LocalizationService.GetString("Notification_NewInstancePath"))
                     .AddArgument("action", "open_source_settings")
                     .BuildNotification();
 
@@ -48,8 +48,8 @@ namespace FluentScrobbler.Services
             try
             {
                 var notification = new AppNotificationBuilder()
-                    .AddText("Update Available")
-                    .AddText($"Fluent Scrobbler {version} is ready to install.")
+                    .AddText(LocalizationService.GetString("Notification_UpdateTitle"))
+                    .AddText(LocalizationService.Format("Notification_UpdateBody", version))
                     .AddArgument("action", "open_update_dialog")
                     .BuildNotification();
 

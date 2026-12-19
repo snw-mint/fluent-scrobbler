@@ -113,6 +113,7 @@ namespace FluentScrobbler
             }
 
             AppInstance.GetCurrent().Activated += OnAppInstanceActivated;
+            LocalizationService.ApplySavedLanguage();
             _window = new MainWindow();
 
             var currentArgs = AppInstance.GetCurrent().GetActivatedEventArgs();

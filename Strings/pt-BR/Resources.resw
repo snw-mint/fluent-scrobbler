@@ -76,4 +76,133 @@
   <data name="Nav_About.Content" xml:space="preserve">
     <value>Sobre</value>
   </data>
+  <data name="Status_Idle" xml:space="preserve">
+    <value>Inativo</value>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>Ouvindo</value>
+  </data>
+  <data name="Status_Sent" xml:space="preserve">
+    <value>Enviado</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>Erro</value>
+  </data>
+  <data name="Status_Blocked" xml:space="preserve">
+    <value>Bloqueado</value>
+  </data>
+  <data name="Status_Ignored" xml:space="preserve">
+    <value>Ignorado</value>
+  </data>
+  <data name="Tray_TooltipFormat" xml:space="preserve">
+    <value>Fluent Scrobbler - {0}</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Abrir Fluent Scrobbler</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="Tray_PendingOffline" xml:space="preserve">
+    <value>{0} scrobbles pendentes (Offline)</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Atualização disponível</value>
+  </data>
+  <data name="Update_ChannelStandalone" xml:space="preserve">
+    <value>Instalador independente</value>
+  </data>
+  <data name="Update_AvailableMessage" xml:space="preserve">
+    <value>Fluent Scrobbler {0} está disponível ({1}).</value>
+  </data>
+  <data name="Update_DescriptionStore" xml:space="preserve">
+    <value>Atualizações pela Microsoft Store são gerenciadas automaticamente pela loja. Você pode abrir a página da Store para atualizar agora.</value>
+  </data>
+  <data name="Update_DescriptionWinGet" xml:space="preserve">
+    <value>Pause sua música se necessário. O Fluent Scrobbler será fechado brevemente enquanto o WinGet instala a atualização. Seu histórico local e configurações serão preservados.</value>
+  </data>
+  <data name="Update_DescriptionStandalone" xml:space="preserve">
+    <value>Pause sua música se necessário. O Fluent Scrobbler vai baixar o instalador e fechar brevemente para aplicar a atualização. Seu histórico local e configurações serão preservados.</value>
+  </data>
+  <data name="Update_OpenStore" xml:space="preserve">
+    <value>Abrir Microsoft Store</value>
+  </data>
+  <data name="Update_ViaWinGet" xml:space="preserve">
+    <value>Atualizar via WinGet</value>
+  </data>
+  <data name="Update_DownloadInstall" xml:space="preserve">
+    <value>Baixar e instalar</value>
+  </data>
+  <data name="Update_OpenReleases" xml:space="preserve">
+    <value>Abrir Releases</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Depois</value>
+  </data>
+  <data name="Update_WinGetFailed" xml:space="preserve">
+    <value>Falha ao iniciar o WinGet. Abrindo GitHub Releases.</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Baixando atualização...</value>
+  </data>
+  <data name="Update_DownloadingPercent" xml:space="preserve">
+    <value>Baixando atualização... {0}%</value>
+  </data>
+  <data name="Update_LaunchingInstaller" xml:space="preserve">
+    <value>Iniciando instalador...</value>
+  </data>
+  <data name="Update_DownloadFailed" xml:space="preserve">
+    <value>Falha no download. Tente novamente ou baixe manualmente pelo GitHub Releases.</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Falha na atualização: {0}</value>
+  </data>
+  <data name="Update_StatusTooltip" xml:space="preserve">
+    <value>Atualização disponível: {0}</value>
+  </data>
+  <data name="Notification_AuthSuccessTitle" xml:space="preserve">
+    <value>Autenticação concluída</value>
+  </data>
+  <data name="Notification_AuthSuccessBody" xml:space="preserve">
+    <value>Você está conectado como {0}.</value>
+  </data>
+  <data name="Notification_NewInstanceTitle" xml:space="preserve">
+    <value>Nova instância detectada</value>
+  </data>
+  <data name="Notification_NewInstanceBody" xml:space="preserve">
+    <value>Fazer scrobble de {0}?</value>
+  </data>
+  <data name="Notification_NewInstancePath" xml:space="preserve">
+    <value>Configurações &gt; Filtragem de fontes e faixas &gt; Filtragem de fontes</value>
+  </data>
+  <data name="Notification_UpdateTitle" xml:space="preserve">
+    <value>Atualização disponível</value>
+  </data>
+  <data name="Notification_UpdateBody" xml:space="preserve">
+    <value>Fluent Scrobbler {0} está pronto para instalar.</value>
+  </data>
+  <data name="Ignore_TooltipBlocked" xml:space="preserve">
+    <value>Faixa bloqueada não pode ser ignorada</value>
+  </data>
+  <data name="Ignore_TooltipAlreadyScrobbled" xml:space="preserve">
+    <value>Já enviada</value>
+  </data>
+  <data name="Ignore_TooltipUndo" xml:space="preserve">
+    <value>Desfazer ignorar</value>
+  </data>
+  <data name="Ignore_TooltipIgnore" xml:space="preserve">
+    <value>Ignorar este scrobble</value>
+  </data>
+  <data name="Badge_Blocked" xml:space="preserve">
+    <value>BLOQUEADO</value>
+  </data>
+  <data name="Badge_Ignored" xml:space="preserve">
+    <value>IGNORADO</value>
+  </data>
+  <data name="Badge_Sent" xml:space="preserve">
+    <value>ENVIADO</value>
+  </data>
+  <data name="Badge_Listening" xml:space="preserve">
+    <value>OUVINDO</value>
+  </data>
 </root>

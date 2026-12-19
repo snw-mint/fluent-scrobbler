@@ -54,19 +54,19 @@
                             Loaded="NavView_Loaded">
 
                 <NavigationView.MenuItems>
-                    <NavigationViewItem Content="Dashboard" Tag="HomePage">
+                    <NavigationViewItem x:Uid="Nav_Dashboard" Tag="HomePage">
                         <NavigationViewItem.Icon>
                             <ic:SymbolIcon Symbol="Home" />
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
 
-                    <NavigationViewItem Content="Scrobbles" Tag="ScrobblesPage">
+                    <NavigationViewItem x:Uid="Nav_Scrobbles" Tag="ScrobblesPage">
                         <NavigationViewItem.Icon>
                             <ic:SymbolIcon Symbol="History" />
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
 
-                    <NavigationViewItem Content="Settings" Tag="SettingsPage">
+                    <NavigationViewItem x:Uid="Nav_Settings" Tag="SettingsPage">
                         <NavigationViewItem.Icon>
                             <ic:SymbolIcon Symbol="Settings" />
                         </NavigationViewItem.Icon>
@@ -75,7 +75,7 @@
                         </NavigationViewItem.InfoBadge>
                     </NavigationViewItem>
 
-                    <NavigationViewItem Content="Account" Tag="AccountPage">
+                    <NavigationViewItem x:Uid="Nav_Account" Tag="AccountPage">
                         <NavigationViewItem.Icon>
                             <ic:SymbolIcon Symbol="Person" />
                         </NavigationViewItem.Icon>
@@ -83,13 +83,13 @@
                 </NavigationView.MenuItems>
 
                 <NavigationView.FooterMenuItems>
-                    <NavigationViewItem Content="Contribute" Tag="ContributePage">
+                    <NavigationViewItem x:Uid="Nav_Contribute" Tag="ContributePage">
                         <NavigationViewItem.Icon>
                             <ic:SymbolIcon Symbol="Heart" />
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
 
-                    <NavigationViewItem Content="About" Tag="AboutPage">
+                    <NavigationViewItem x:Uid="Nav_About" Tag="AboutPage">
                         <NavigationViewItem.Icon>
                             <ic:SymbolIcon Symbol="Info" />
                         </NavigationViewItem.Icon>

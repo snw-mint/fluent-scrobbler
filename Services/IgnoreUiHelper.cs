@@ -27,25 +27,25 @@ namespace FluentScrobbler.Services
                 {
                     button.IsEnabled = false;
                     icon.ClearValue(FluentSymbolIcon.ForegroundProperty);
-                    ToolTipService.SetToolTip(button, "Blocked track cannot be ignored");
+                    ToolTipService.SetToolTip(button, LocalizationService.GetString("Ignore_TooltipBlocked"));
                 }
                 else if (hasScrobbled)
                 {
                     button.IsEnabled = false;
                     icon.ClearValue(FluentSymbolIcon.ForegroundProperty);
-                    ToolTipService.SetToolTip(button, "Already scrobbled");
+                    ToolTipService.SetToolTip(button, LocalizationService.GetString("Ignore_TooltipAlreadyScrobbled"));
                 }
                 else if (isIgnored)
                 {
                     button.IsEnabled = true;
                     icon.Foreground = IgnoreRedBrush;
-                    ToolTipService.SetToolTip(button, "Undo ignore");
+                    ToolTipService.SetToolTip(button, LocalizationService.GetString("Ignore_TooltipUndo"));
                 }
                 else
                 {
                     button.IsEnabled = true;
                     icon.ClearValue(FluentSymbolIcon.ForegroundProperty);
-                    ToolTipService.SetToolTip(button, "Ignore this scrobble");
+                    ToolTipService.SetToolTip(button, LocalizationService.GetString("Ignore_TooltipIgnore"));
                 }
             }
 
@@ -53,17 +53,17 @@ namespace FluentScrobbler.Services
             {
                 if (isBlocked)
                 {
-                    badgeText.Text = "BLOCKED";
+                    badgeText.Text = LocalizationService.GetString("Badge_Blocked");
                     badgeBorder.Background = IgnoreRedBrush;
                 }
                 else if (isIgnored)
                 {
-                    badgeText.Text = "IGNORED";
+                    badgeText.Text = LocalizationService.GetString("Badge_Ignored");
                     badgeBorder.Background = IgnoreRedBrush;
                 }
                 else if (hasScrobbled)
                 {
-                    badgeText.Text = "SENT";
+                    badgeText.Text = LocalizationService.GetString("Badge_Sent");
                     if (Application.Current.Resources.TryGetValue("AccentFillColorDefaultBrush", out var accentBrush) && accentBrush is Brush b)
                     {
                         badgeBorder.Background = b;
@@ -71,7 +71,7 @@ namespace FluentScrobbler.Services
                 }
                 else
                 {
-                    badgeText.Text = "LISTENING";
+                    badgeText.Text = LocalizationService.GetString("Badge_Listening");
                     if (Application.Current.Resources.TryGetValue("AccentFillColorDefaultBrush", out var accentBrush) && accentBrush is Brush b)
                     {
                         badgeBorder.Background = b;
