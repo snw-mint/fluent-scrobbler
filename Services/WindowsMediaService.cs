@@ -450,6 +450,52 @@ namespace FluentScrobbler.Services
             }
         }
 
+        public static bool IsBrowserApp(string appId)
+        {
+            if (string.IsNullOrWhiteSpace(appId)) return false;
+
+            string lower = appId.ToLowerInvariant();
+            if (lower.Contains("chrome")
+                || lower.Contains("msedge")
+                || lower.Contains("microsoftedge")
+                || lower.Contains("microsoft.edge")
+                || lower.Contains("firefox")
+                || lower.Contains("zen")
+                || lower.Contains("librewolf")
+                || lower.Contains("floorp")
+                || lower.Contains("waterfox")
+                || lower.Contains("brave")
+                || lower.Contains("vivaldi")
+                || lower.Contains("opera")
+                || lower.Contains("chromium")
+                || lower.Contains("thebrowsercompany")
+                || lower.EndsWith("arc.exe"))
+            {
+                return true;
+            }
+
+            string displayName = FormatAppDisplayName(appId).Trim().ToLowerInvariant();
+            return displayName is "zen"
+                or "zen browser"
+                or "firefox"
+                or "mozilla firefox"
+                or "chrome"
+                or "google chrome"
+                or "edge"
+                or "microsoft edge"
+                or "brave"
+                or "brave browser"
+                or "vivaldi"
+                or "opera"
+                or "opera gx"
+                or "librewolf"
+                or "floorp"
+                or "waterfox"
+                or "chromium"
+                or "arc"
+                or "arc browser";
+        }
+
         public static string FormatAppDisplayName(string appId)
         {
             if (string.IsNullOrWhiteSpace(appId)) return "Unknown Application";

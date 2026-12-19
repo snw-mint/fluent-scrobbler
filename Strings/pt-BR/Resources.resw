@@ -661,6 +661,57 @@
   <data name="Settings_DiscordDesc.Text" xml:space="preserve">
     <value>Exibe a faixa atual no seu perfil do Discord.</value>
   </data>
+  <data name="Settings_DiscordDisplayTypeTitle.Text" xml:space="preserve">
+    <value>Ouvindo</value>
+  </data>
+  <data name="Settings_DiscordDisplayTypeDesc.Text" xml:space="preserve">
+    <value>Escolha o que aparece ao lado de "Ouvindo" no Discord.</value>
+  </data>
+  <data name="Settings_DiscordDisplayApp.Content" xml:space="preserve">
+    <value>Nome do app</value>
+  </data>
+  <data name="Settings_DiscordDisplayLine1.Content" xml:space="preserve">
+    <value>Linha 1</value>
+  </data>
+  <data name="Settings_DiscordDisplayLine2.Content" xml:space="preserve">
+    <value>Linha 2</value>
+  </data>
+  <data name="Settings_DiscordLine1Title.Text" xml:space="preserve">
+    <value>Linha 1</value>
+  </data>
+  <data name="Settings_DiscordLine2Title.Text" xml:space="preserve">
+    <value>Linha 2</value>
+  </data>
+  <data name="Settings_DiscordLine3Title.Text" xml:space="preserve">
+    <value>Linha 3</value>
+  </data>
+  <data name="Settings_DiscordPlaceholdersHint.Text" xml:space="preserve">
+    <value>Placeholders: $title, $artist, $albumArtist, $album, $mediaPlayer</value>
+  </data>
+  <data name="Settings_DiscordButtonUrlTitle.Text" xml:space="preserve">
+    <value>Botão do perfil</value>
+  </data>
+  <data name="Settings_DiscordButtonUrlDesc.Text" xml:space="preserve">
+    <value>Escolha qual botão de link de perfil exibir no Discord.</value>
+  </data>
+  <data name="Settings_DiscordButtonHide.Content" xml:space="preserve">
+    <value>Ocultar</value>
+  </data>
+  <data name="Settings_DiscordButtonLastFm.Content" xml:space="preserve">
+    <value>Perfil Last.fm</value>
+  </data>
+  <data name="Settings_DiscordButtonListenBrainz.Content" xml:space="preserve">
+    <value>Perfil ListenBrainz</value>
+  </data>
+  <data name="Settings_DiscordResetButton.Content" xml:space="preserve">
+    <value>Restaurar padrão</value>
+  </data>
+  <data name="Discord_ButtonLastFm" xml:space="preserve">
+    <value>Perfil Last.fm</value>
+  </data>
+  <data name="Discord_ButtonListenBrainz" xml:space="preserve">
+    <value>Perfil ListenBrainz</value>
+  </data>
   <data name="Settings_LegacyPlayersTitle.Text" xml:space="preserve">
     <value>Detecção direta de players</value>
   </data>

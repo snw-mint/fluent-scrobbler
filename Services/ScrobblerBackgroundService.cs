@@ -44,6 +44,7 @@ namespace FluentScrobbler.Services
         private string _currentTrack = string.Empty;
         private string _currentArtist = string.Empty;
         private string _currentAlbum = string.Empty;
+        private string _currentAlbumArtist = string.Empty;
         private string _currentAppId = string.Empty;
         private GlobalSystemMediaTransportControlsSession? _currentSession;
         private long _trackStartTime;
@@ -478,11 +479,12 @@ namespace FluentScrobbler.Services
                 }
 
                 string smtcAppId = allowedSession.SourceAppUserModelId;
-                string smtcArtist = !string.IsNullOrWhiteSpace(props.Artist) ? props.Artist.Trim() : (props.AlbumArtist?.Trim() ?? string.Empty);
+                string smtcAlbumArtist = props.AlbumArtist?.Trim() ?? string.Empty;
+                string smtcArtist = !string.IsNullOrWhiteSpace(props.Artist) ? props.Artist.Trim() : smtcAlbumArtist;
                 string smtcAlbum = props.AlbumTitle?.Trim() ?? string.Empty;
                 (smtcArtist, smtcAlbum) = WindowsMediaService.SplitAppleMusicArtistAlbum(smtcAppId, smtcArtist, smtcAlbum);
 
-                await ProcessTrackAsync(props.Title, smtcArtist, smtcAlbum, smtcAppId, allowedSession);
+                await ProcessTrackAsync(props.Title, smtcArtist, smtcAlbum, smtcAppId, allowedSession, rawAlbumArtist: smtcAlbumArtist);
             }
             catch (Exception ex)
             {
@@ -521,7 +523,7 @@ namespace FluentScrobbler.Services
             }
         }
 
-        private async Task ProcessTrackAsync(string rawTitle, string rawArtist, string rawAlbum, string appId, GlobalSystemMediaTransportControlsSession? session, TimeSpan? legacyPosition = null, TimeSpan? legacyDuration = null)
+        private async Task ProcessTrackAsync(string rawTitle, string rawArtist, string rawAlbum, string appId, GlobalSystemMediaTransportControlsSession? session, TimeSpan? legacyPosition = null, TimeSpan? legacyDuration = null, string rawAlbumArtist = "")
         {
             if (!_windowsMediaService.IsSourceAllowed(appId))
             {
@@ -575,6 +577,7 @@ namespace FluentScrobbler.Services
                 _currentTrack = title;
                 _currentArtist = artist;
                 _currentAlbum = album;
+                _currentAlbumArtist = rawAlbumArtist.Trim();
                 _currentAppId = appId;
                 _trackStartTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 _listenedSeconds = 0;
@@ -1056,13 +1059,52 @@ namespace FluentScrobbler.Services
                     return;
                 }
 
-                LogService.LogInfo($"[Discord RPC] Track art URL: '{art ?? "none"}', start={start}, end={end}");
-                await DiscordRpcService.Instance.UpdateActivityAsync(track, artist, album, art, start, end);
+                string mediaPlayer = string.IsNullOrWhiteSpace(_currentAppId) || WindowsMediaService.IsBrowserApp(_currentAppId)
+                    ? string.Empty
+                    : WindowsMediaService.FormatAppDisplayName(_currentAppId);
+
+                var (buttonLabel, buttonUrl) = ResolveDiscordProfileButton();
+
+                LogService.LogInfo($"[Discord RPC] Track art URL: '{art ?? "none"}', player='{mediaPlayer}', start={start}, end={end}");
+                await DiscordRpcService.Instance.UpdateActivityAsync(
+                    track,
+                    artist,
+                    album,
+                    _currentAlbumArtist,
+                    mediaPlayer,
+                    art,
+                    start,
+                    end,
+                    buttonLabel,
+                    buttonUrl);
             }
             catch (Exception ex)
             {
                 LogService.LogError("[Discord RPC Error] Failed to update presence", ex);
             }
+        }
+
+        private static (string? Label, string? Url) ResolveDiscordProfileButton()
+        {
+            string mode = DiscordRpcService.GetButtonMode();
+            if (mode == DiscordRpcService.ButtonModeLastFm)
+            {
+                var (username, _) = new LastFmService().GetUserSession();
+                if (!string.IsNullOrWhiteSpace(username))
+                {
+                    return (LocalizationService.GetString("Discord_ButtonLastFm"), $"https://www.last.fm/user/{Uri.EscapeDataString(username)}");
+                }
+            }
+            else if (mode == DiscordRpcService.ButtonModeListenBrainz)
+            {
+                var (username, _) = new ListenBrainzProvider().GetUserSession();
+                if (!string.IsNullOrWhiteSpace(username))
+                {
+                    return (LocalizationService.GetString("Discord_ButtonListenBrainz"), $"https://listenbrainz.org/user/{Uri.EscapeDataString(username)}/");
+                }
+            }
+
+            return (null, null);
         }
 
         private async Task ClearDiscordPresenceAsync()

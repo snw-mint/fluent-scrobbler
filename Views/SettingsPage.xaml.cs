@@ -15,6 +15,8 @@ namespace FluentScrobbler.Views
     {
         private bool isSourceFilteringExpanded = false;
         private bool isBlockedItemsExpanded = false;
+        private bool isDiscordPresenceExpanded = false;
+        private DispatcherTimer? _discordSyncTimer;
 
         public SettingsPage()
         {
@@ -136,6 +138,8 @@ namespace FluentScrobbler.Views
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
+            LoadDiscordAdvancedSettings();
+
             bool isLegacyPlayersEnabled = SettingsService.IsLegacyPlayersEnabled();
             LegacyPlayersToggle.Toggled -= LegacyPlayersToggle_Toggled;
             LegacyPlayersToggle.IsOn = isLegacyPlayersEnabled;
@@ -175,6 +179,8 @@ namespace FluentScrobbler.Views
             StartMinimizedToTrayToggle.Toggled -= StartMinimizedToTrayToggle_Toggled;
             TrayFlyoutToggle.Toggled -= TrayFlyoutToggle_Toggled;
             DiscordPresenceToggle.Toggled -= DiscordPresenceToggle_Toggled;
+            DetachDiscordAdvancedHandlers();
+            StopDiscordSyncTimer();
             LegacyPlayersToggle.Toggled -= LegacyPlayersToggle_Toggled;
         }
 
@@ -191,6 +197,13 @@ namespace FluentScrobbler.Views
             isBlockedItemsExpanded = !isBlockedItemsExpanded;
             BlockedItemsAccordion.Visibility = isBlockedItemsExpanded ? Visibility.Visible : Visibility.Collapsed;
             BlockedItemsChevron.Symbol = isBlockedItemsExpanded ? FluentIcons.Common.Symbol.ChevronDown : FluentIcons.Common.Symbol.ChevronRight;
+        }
+
+        private void DiscordPresenceHeader_PointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+        {
+            isDiscordPresenceExpanded = !isDiscordPresenceExpanded;
+            DiscordPresenceAccordion.Visibility = isDiscordPresenceExpanded ? Visibility.Visible : Visibility.Collapsed;
+            DiscordPresenceChevron.Symbol = isDiscordPresenceExpanded ? FluentIcons.Common.Symbol.ChevronDown : FluentIcons.Common.Symbol.ChevronRight;
         }
 
         private void OnBlockedRulesChanged(object? sender, EventArgs e)
@@ -564,6 +577,146 @@ namespace FluentScrobbler.Views
                 SettingsService.SetSetting("DiscordRichPresence", on ? "true" : "false");
                 LogService.LogInfo($"[Settings] DiscordPresenceToggle set to {on}");
                 await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
+            }
+        }
+
+        private void LoadDiscordAdvancedSettings()
+        {
+            DetachDiscordAdvancedHandlers();
+
+            DiscordDisplayTypeComboBox.SelectedIndex = DiscordRpcService.GetDisplayType() switch
+            {
+                DiscordRpcService.DisplayTypeDetails => 1,
+                DiscordRpcService.DisplayTypeState => 2,
+                _ => 0
+            };
+
+            DiscordLine1TextBox.Text = DiscordRpcService.GetLineTemplate(DiscordRpcService.Line1Key, DiscordRpcService.DefaultLine1);
+            DiscordLine2TextBox.Text = DiscordRpcService.GetLineTemplate(DiscordRpcService.Line2Key, DiscordRpcService.DefaultLine2);
+            DiscordLine3TextBox.Text = DiscordRpcService.GetLineTemplate(DiscordRpcService.Line3Key, DiscordRpcService.DefaultLine3);
+
+            DiscordButtonUrlComboBox.SelectedIndex = DiscordRpcService.GetButtonMode() switch
+            {
+                DiscordRpcService.ButtonModeLastFm => 1,
+                DiscordRpcService.ButtonModeListenBrainz => 2,
+                _ => 0
+            };
+
+            AttachDiscordAdvancedHandlers();
+        }
+
+        private void AttachDiscordAdvancedHandlers()
+        {
+            DiscordDisplayTypeComboBox.SelectionChanged += DiscordDisplayTypeComboBox_SelectionChanged;
+            DiscordLine1TextBox.TextChanged += DiscordTemplateTextBox_TextChanged;
+            DiscordLine2TextBox.TextChanged += DiscordTemplateTextBox_TextChanged;
+            DiscordLine3TextBox.TextChanged += DiscordTemplateTextBox_TextChanged;
+            DiscordLine1TextBox.KeyDown += DiscordTemplateTextBox_KeyDown;
+            DiscordLine2TextBox.KeyDown += DiscordTemplateTextBox_KeyDown;
+            DiscordLine3TextBox.KeyDown += DiscordTemplateTextBox_KeyDown;
+            DiscordButtonUrlComboBox.SelectionChanged += DiscordButtonUrlComboBox_SelectionChanged;
+            DiscordResetDefaultsButton.Click += DiscordResetDefaultsButton_Click;
+        }
+
+        private void DetachDiscordAdvancedHandlers()
+        {
+            DiscordDisplayTypeComboBox.SelectionChanged -= DiscordDisplayTypeComboBox_SelectionChanged;
+            DiscordLine1TextBox.TextChanged -= DiscordTemplateTextBox_TextChanged;
+            DiscordLine2TextBox.TextChanged -= DiscordTemplateTextBox_TextChanged;
+            DiscordLine3TextBox.TextChanged -= DiscordTemplateTextBox_TextChanged;
+            DiscordLine1TextBox.KeyDown -= DiscordTemplateTextBox_KeyDown;
+            DiscordLine2TextBox.KeyDown -= DiscordTemplateTextBox_KeyDown;
+            DiscordLine3TextBox.KeyDown -= DiscordTemplateTextBox_KeyDown;
+            DiscordButtonUrlComboBox.SelectionChanged -= DiscordButtonUrlComboBox_SelectionChanged;
+            DiscordResetDefaultsButton.Click -= DiscordResetDefaultsButton_Click;
+        }
+
+        private async void DiscordDisplayTypeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            int displayType = DiscordDisplayTypeComboBox.SelectedIndex switch
+            {
+                1 => DiscordRpcService.DisplayTypeDetails,
+                2 => DiscordRpcService.DisplayTypeState,
+                _ => DiscordRpcService.DisplayTypeAppName
+            };
+            SettingsService.SetSetting(DiscordRpcService.DisplayTypeKey, displayType.ToString());
+            await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
+        }
+
+        private async void DiscordButtonUrlComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            string mode = DiscordButtonUrlComboBox.SelectedIndex switch
+            {
+                1 => DiscordRpcService.ButtonModeLastFm,
+                2 => DiscordRpcService.ButtonModeListenBrainz,
+                _ => DiscordRpcService.ButtonModeHide
+            };
+            SettingsService.SetSetting(DiscordRpcService.ButtonModeKey, mode);
+            await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
+        }
+
+        private async void DiscordTemplateTextBox_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+        {
+            if (e.Key != Windows.System.VirtualKey.Enter) return;
+
+            e.Handled = true;
+            StopDiscordSyncTimer();
+            SettingsService.SetSetting(DiscordRpcService.Line1Key, DiscordLine1TextBox.Text);
+            SettingsService.SetSetting(DiscordRpcService.Line2Key, DiscordLine2TextBox.Text);
+            SettingsService.SetSetting(DiscordRpcService.Line3Key, DiscordLine3TextBox.Text);
+            await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
+        }
+
+        private void DiscordTemplateTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (ReferenceEquals(sender, DiscordLine1TextBox))
+            {
+                SettingsService.SetSetting(DiscordRpcService.Line1Key, DiscordLine1TextBox.Text);
+            }
+            else if (ReferenceEquals(sender, DiscordLine2TextBox))
+            {
+                SettingsService.SetSetting(DiscordRpcService.Line2Key, DiscordLine2TextBox.Text);
+            }
+            else if (ReferenceEquals(sender, DiscordLine3TextBox))
+            {
+                SettingsService.SetSetting(DiscordRpcService.Line3Key, DiscordLine3TextBox.Text);
+            }
+
+            ScheduleDiscordSync();
+        }
+
+        private async void DiscordResetDefaultsButton_Click(object sender, RoutedEventArgs e)
+        {
+            StopDiscordSyncTimer();
+            DiscordRpcService.ResetCustomSettings();
+            LoadDiscordAdvancedSettings();
+            await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
+        }
+
+        private void ScheduleDiscordSync()
+        {
+            if (_discordSyncTimer == null)
+            {
+                _discordSyncTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
+                _discordSyncTimer.Tick += DiscordSyncTimer_Tick;
+            }
+            _discordSyncTimer.Stop();
+            _discordSyncTimer.Start();
+        }
+
+        private async void DiscordSyncTimer_Tick(object? sender, object e)
+        {
+            StopDiscordSyncTimer();
+            await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
+        }
+
+        private void StopDiscordSyncTimer()
+        {
+            if (_discordSyncTimer != null)
+            {
+                _discordSyncTimer.Stop();
+                _discordSyncTimer.Tick -= DiscordSyncTimer_Tick;
+                _discordSyncTimer = null;
             }
         }
 
