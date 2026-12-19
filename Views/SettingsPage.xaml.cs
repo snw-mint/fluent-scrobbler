@@ -15,6 +15,7 @@ namespace FluentScrobbler.Views
     {
         private bool isSourceFilteringExpanded = false;
         private bool isBlockedItemsExpanded = false;
+        private bool isEditRulesExpanded = false;
         private bool isDiscordPresenceExpanded = false;
         private DispatcherTimer? _discordSyncTimer;
 
@@ -152,9 +153,11 @@ namespace FluentScrobbler.Views
 
             ScrobblerBackgroundService.Instance.NewSourceDetected += OnNewSourceDetected;
             BlockedRulesService.Instance.BlockedRulesChanged += OnBlockedRulesChanged;
+            TrackEditRulesService.Instance.TrackEditRulesChanged += OnTrackEditRulesChanged;
 
             LoadSourceApplications();
             LoadBlockedItems();
+            LoadEditRules();
         }
 
         private void SettingsPage_Unloaded(object sender, RoutedEventArgs e)
@@ -167,6 +170,7 @@ namespace FluentScrobbler.Views
 
             ScrobblerBackgroundService.Instance.NewSourceDetected -= OnNewSourceDetected;
             BlockedRulesService.Instance.BlockedRulesChanged -= OnBlockedRulesChanged;
+            TrackEditRulesService.Instance.TrackEditRulesChanged -= OnTrackEditRulesChanged;
 
             ThemeModeComboBox.SelectionChanged -= ThemeMode_SelectionChanged;
             LanguageComboBox.SelectionChanged -= LanguageComboBox_SelectionChanged;
@@ -197,6 +201,121 @@ namespace FluentScrobbler.Views
             isBlockedItemsExpanded = !isBlockedItemsExpanded;
             BlockedItemsAccordion.Visibility = isBlockedItemsExpanded ? Visibility.Visible : Visibility.Collapsed;
             BlockedItemsChevron.Symbol = isBlockedItemsExpanded ? FluentIcons.Common.Symbol.ChevronDown : FluentIcons.Common.Symbol.ChevronRight;
+        }
+
+        private void EditRulesHeader_PointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+        {
+            isEditRulesExpanded = !isEditRulesExpanded;
+            EditRulesAccordion.Visibility = isEditRulesExpanded ? Visibility.Visible : Visibility.Collapsed;
+            EditRulesChevron.Symbol = isEditRulesExpanded ? FluentIcons.Common.Symbol.ChevronDown : FluentIcons.Common.Symbol.ChevronRight;
+        }
+
+        private void OnTrackEditRulesChanged(object? sender, EventArgs e)
+        {
+            this.DispatcherQueue?.TryEnqueue(LoadEditRules);
+        }
+
+        private void LoadEditRules()
+        {
+            try
+            {
+                if (EditRulesStackPanel == null) return;
+                EditRulesStackPanel.Children.Clear();
+
+                var rules = TrackEditRulesService.Instance.GetRules();
+                if (rules.Count == 0)
+                {
+                    EditRulesStackPanel.Children.Add(new TextBlock
+                    {
+                        Text = LocalizationService.GetString("Settings_EditRulesEmpty"),
+                        Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+                        Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    });
+                    return;
+                }
+
+                foreach (var rule in rules)
+                {
+                    var rowGrid = new Grid
+                    {
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    var icon = new FluentIcons.WinUI.SymbolIcon
+                    {
+                        Symbol = FluentIcons.Common.Symbol.Edit,
+                        FontSize = 16,
+                        Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Margin = new Thickness(0, 0, 12, 0)
+                    };
+                    Grid.SetColumn(icon, 0);
+                    rowGrid.Children.Add(icon);
+
+                    var textStack = new StackPanel
+                    {
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Spacing = 2
+                    };
+
+                    string originalLabel = string.IsNullOrWhiteSpace(rule.OriginalArtist)
+                        ? rule.OriginalTrack
+                        : $"{rule.OriginalArtist} - {rule.OriginalTrack}";
+                    string editedLabel = string.IsNullOrWhiteSpace(rule.Artist)
+                        ? rule.Track
+                        : $"{rule.Artist} - {rule.Track}";
+
+                    textStack.Children.Add(new TextBlock
+                    {
+                        Text = originalLabel,
+                        Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
+                        TextTrimming = TextTrimming.CharacterEllipsis
+                    });
+
+                    textStack.Children.Add(new TextBlock
+                    {
+                        Text = string.IsNullOrWhiteSpace(rule.Album)
+                            ? $"→ {editedLabel}"
+                            : $"→ {editedLabel} ({rule.Album})",
+                        Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+                        Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                        TextTrimming = TextTrimming.CharacterEllipsis
+                    });
+
+                    Grid.SetColumn(textStack, 1);
+                    rowGrid.Children.Add(textStack);
+
+                    var removeButton = new Button
+                    {
+                        Style = Application.Current.Resources.TryGetValue("SubtleButtonStyle", out var subtleStyle) ? (Style)subtleStyle : null,
+                        Padding = new Thickness(8),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        Content = new FluentIcons.WinUI.SymbolIcon { Symbol = FluentIcons.Common.Symbol.Dismiss, FontSize = 14 },
+                        Tag = rule.Id
+                    };
+                    ToolTipService.SetToolTip(removeButton, LocalizationService.GetString("Common_Remove"));
+                    removeButton.Click += (s, ev) =>
+                    {
+                        if (s is Button b && b.Tag is string ruleId)
+                        {
+                            TrackEditRulesService.Instance.RemoveRule(ruleId);
+                        }
+                    };
+
+                    Grid.SetColumn(removeButton, 2);
+                    rowGrid.Children.Add(removeButton);
+
+                    EditRulesStackPanel.Children.Add(rowGrid);
+                }
+            }
+            catch
+            {
+            }
         }
 
         private void DiscordPresenceHeader_PointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)

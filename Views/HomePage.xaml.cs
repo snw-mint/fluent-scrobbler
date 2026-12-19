@@ -41,6 +41,7 @@ namespace FluentScrobbler.Views
 
         private string _lastNowPlayingTrack = string.Empty;
         private string _lastNowPlayingArtist = string.Empty;
+        private string _lastNowPlayingAlbum = string.Empty;
         private static bool _dashboardLoaded;
         private static bool _isLoadingDashboard;
         private static bool _pendingReload;
@@ -462,10 +463,14 @@ namespace FluentScrobbler.Views
                     return;
                 }
 
-                if (info.Track == _lastNowPlayingTrack && info.Artist == _lastNowPlayingArtist && NowPlayingPanel.Visibility == Visibility.Visible) return;
+                if (info.Track == _lastNowPlayingTrack &&
+                    info.Artist == _lastNowPlayingArtist &&
+                    info.Album == _lastNowPlayingAlbum &&
+                    NowPlayingPanel.Visibility == Visibility.Visible) return;
 
                 _lastNowPlayingTrack = info.Track;
                 _lastNowPlayingArtist = info.Artist;
+                _lastNowPlayingAlbum = info.Album;
                 await ApplyNowPlayingAsync(info.Artist, info.Album, info.Track, null);
             });
         }

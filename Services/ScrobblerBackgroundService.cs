@@ -8,7 +8,7 @@ using FluentScrobbler.Services.Media;
 
 namespace FluentScrobbler.Services
 {
-    public record NowPlayingInfo(string Track, string Artist, string Album);
+    public record NowPlayingInfo(string Track, string Artist, string Album, string AlbumArtist = "");
 
     public enum ScrobbleStatus
     {
@@ -45,6 +45,8 @@ namespace FluentScrobbler.Services
         private string _currentArtist = string.Empty;
         private string _currentAlbum = string.Empty;
         private string _currentAlbumArtist = string.Empty;
+        private string _currentSourceTrack = string.Empty;
+        private string _currentSourceArtist = string.Empty;
         private string _currentAppId = string.Empty;
         private GlobalSystemMediaTransportControlsSession? _currentSession;
         private long _trackStartTime;
@@ -99,6 +101,68 @@ namespace FluentScrobbler.Services
             }
         }
 
+        public void EditCurrentTrack(string newTrack, string newArtist, string newAlbum, string newAlbumArtist, bool saveFutureRule)
+        {
+            if (string.IsNullOrEmpty(_currentSourceTrack)) return;
+
+            string cleanTrack = string.IsNullOrWhiteSpace(newTrack) ? _currentTrack : newTrack.Trim();
+            string cleanArtist = string.IsNullOrWhiteSpace(newArtist) ? _currentArtist : newArtist.Trim();
+            string cleanAlbum = newAlbum.Trim();
+            string cleanAlbumArtist = newAlbumArtist.Trim();
+
+            if (saveFutureRule)
+            {
+                TrackEditRulesService.Instance.SaveRule(
+                    _currentSourceTrack,
+                    _currentSourceArtist,
+                    cleanTrack,
+                    cleanArtist,
+                    cleanAlbum,
+                    cleanAlbumArtist);
+            }
+
+            ApplyActiveTrackMetadata(cleanTrack, cleanArtist, cleanAlbum, cleanAlbumArtist);
+        }
+
+        private void ApplyActiveTrackMetadata(string track, string artist, string album, string albumArtist)
+        {
+            _currentTrack = track;
+            _currentArtist = artist;
+            _currentAlbum = album;
+            _currentAlbumArtist = albumArtist;
+
+            CurrentTrack = new NowPlayingInfo(_currentTrack, _currentArtist, _currentAlbum, _currentAlbumArtist);
+            NowPlayingChanged?.Invoke(this, CurrentTrack);
+
+            bool isBlocked = BlockedRulesService.Instance.IsBlocked(_currentTrack, _currentArtist);
+            SetStatus(isBlocked ? ScrobbleStatus.Blocked : ScrobbleStatus.Listening, _currentTrack, _currentArtist, _currentAlbum);
+
+            _nowPlayingSent = false;
+            _lastNowPlayingAttempt = DateTimeOffset.MinValue;
+            _ = TrySendNowPlayingAsync();
+            _ = UpdateDiscordPresenceAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
+        }
+
+        private void OnTrackEditRulesChanged(object? sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(_currentSourceTrack)) return;
+
+            var rule = TrackEditRulesService.Instance.FindRule(_currentSourceArtist, _currentSourceTrack);
+            if (rule == null) return;
+
+            string targetTrack = !string.IsNullOrWhiteSpace(rule.Track) ? rule.Track : _currentSourceTrack;
+            string targetArtist = !string.IsNullOrWhiteSpace(rule.Artist) ? rule.Artist : _currentSourceArtist;
+            if (targetTrack == _currentTrack &&
+                targetArtist == _currentArtist &&
+                rule.Album == _currentAlbum &&
+                rule.AlbumArtist == _currentAlbumArtist)
+            {
+                return;
+            }
+
+            ApplyActiveTrackMetadata(targetTrack, targetArtist, rule.Album, rule.AlbumArtist);
+        }
+
         public void ForgetSource(string appId)
         {
             if (string.IsNullOrWhiteSpace(appId)) return;
@@ -115,6 +179,8 @@ namespace FluentScrobbler.Services
             if (string.Equals(_currentAppId, appId, StringComparison.OrdinalIgnoreCase))
             {
                 _currentAppId = string.Empty;
+                _currentSourceTrack = string.Empty;
+                _currentSourceArtist = string.Empty;
                 _currentTrackDuration = null;
                 _lastPlayTickTime = null;
                 _listenedSeconds = 0;
@@ -156,6 +222,7 @@ namespace FluentScrobbler.Services
 
             _legacyPlayerWatcher.TrackChanged += OnLegacyTrackChanged;
             BlockedRulesService.Instance.BlockedRulesChanged += OnBlockedRulesChanged;
+            TrackEditRulesService.Instance.TrackEditRulesChanged += OnTrackEditRulesChanged;
             Windows.Networking.Connectivity.NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged;
             System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
             if (SettingsService.IsLegacyPlayersEnabled())
@@ -546,6 +613,15 @@ namespace FluentScrobbler.Services
                 artist = WindowsMediaService.FormatPrimaryArtist(artist);
             }
 
+            string sourceTitle = title;
+            string sourceArtist = artist;
+            string sourceAlbumArtist = rawAlbumArtist.Trim();
+            (title, artist, album, string effectiveAlbumArtist) = TrackEditRulesService.Instance.Apply(
+                sourceTitle,
+                sourceArtist,
+                album,
+                sourceAlbumArtist);
+
             TimeSpan? currentPosition = null;
             TimeSpan? trackDuration = null;
             if (session != null)
@@ -572,12 +648,14 @@ namespace FluentScrobbler.Services
                 trackDuration = legacyDuration;
             }
 
-            if (title != _currentTrack || artist != _currentArtist)
+            if (sourceTitle != _currentSourceTrack || sourceArtist != _currentSourceArtist)
             {
+                _currentSourceTrack = sourceTitle;
+                _currentSourceArtist = sourceArtist;
                 _currentTrack = title;
                 _currentArtist = artist;
                 _currentAlbum = album;
-                _currentAlbumArtist = rawAlbumArtist.Trim();
+                _currentAlbumArtist = effectiveAlbumArtist;
                 _currentAppId = appId;
                 _trackStartTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 _listenedSeconds = 0;
@@ -599,9 +677,9 @@ namespace FluentScrobbler.Services
                 _lastTimelinePosition = currentPosition;
                 _currentTrackDuration = trackDuration;
 
-                CurrentTrack = new NowPlayingInfo(title, artist, album);
+                CurrentTrack = new NowPlayingInfo(_currentTrack, _currentArtist, _currentAlbum, _currentAlbumArtist);
                 NowPlayingChanged?.Invoke(this, CurrentTrack);
-                bool isBlocked = BlockedRulesService.Instance.IsBlocked(title, artist);
+                bool isBlocked = BlockedRulesService.Instance.IsBlocked(_currentTrack, _currentArtist);
                 SetStatus(isBlocked ? ScrobbleStatus.Blocked : ScrobbleStatus.Listening, _currentTrack, _currentArtist, _currentAlbum);
 
                 _nowPlayingSent = false;
@@ -649,7 +727,7 @@ namespace FluentScrobbler.Services
                     _listenedSeconds = 0;
                     _lastPlayTickTime = DateTimeOffset.UtcNow;
                     _hasScrobbledCurrentTrack = false;
-                string newSig = CreateTrackSignature(artist, title);
+                string newSig = CreateTrackSignature(_currentArtist, _currentTrack);
                 if (newSig != _ignoredTrackSignature)
                 {
                     _isCurrentTrackIgnored = false;
@@ -665,7 +743,7 @@ namespace FluentScrobbler.Services
 
                     _nowPlayingSent = false;
                     _lastNowPlayingAttempt = DateTimeOffset.MinValue;
-                    bool isBlocked = BlockedRulesService.Instance.IsBlocked(title, artist);
+                    bool isBlocked = BlockedRulesService.Instance.IsBlocked(_currentTrack, _currentArtist);
                     SetStatus(isBlocked ? ScrobbleStatus.Blocked : ScrobbleStatus.Listening, _currentTrack, _currentArtist, _currentAlbum);
                     await TrySendNowPlayingAsync();
                     _ = UpdateDiscordPresenceAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);

@@ -136,6 +136,9 @@
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
   <data name="Common_Clear" xml:space="preserve">
     <value>Limpar</value>
   </data>
@@ -544,6 +547,42 @@
   <data name="Scrobbles_BlockTooltip" xml:space="preserve">
     <value>Bloquear</value>
   </data>
+  <data name="Scrobbles_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mais opções</value>
+  </data>
+  <data name="Scrobbles_MoreTooltip" xml:space="preserve">
+    <value>Mais opções</value>
+  </data>
+  <data name="Scrobbles_Edit.Text" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Scrobbles_EditText" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Scrobbles_IgnoreMenu.Text" xml:space="preserve">
+    <value>Ignorar este scrobble</value>
+  </data>
+  <data name="Scrobbles_EditDialogTitle" xml:space="preserve">
+    <value>Editar scrobble</value>
+  </data>
+  <data name="Scrobbles_EditFutureOnlyHint" xml:space="preserve">
+    <value>Aplica apenas a scrobbles futuros. Scrobbles já enviados ao Last.fm e ListenBrainz não podem ser editados.</value>
+  </data>
+  <data name="Scrobbles_EditFieldTrack" xml:space="preserve">
+    <value>Faixa</value>
+  </data>
+  <data name="Scrobbles_EditFieldArtist" xml:space="preserve">
+    <value>Artista</value>
+  </data>
+  <data name="Scrobbles_EditFieldAlbum" xml:space="preserve">
+    <value>Álbum</value>
+  </data>
+  <data name="Scrobbles_EditFieldAlbumArtist" xml:space="preserve">
+    <value>Artista do álbum</value>
+  </data>
+  <data name="Scrobbles_EditSaveFutureRule" xml:space="preserve">
+    <value>Salvar regra para scrobbles futuros</value>
+  </data>
   <data name="Settings_Title.Text" xml:space="preserve">
     <value>Configurações</value>
   </data>
@@ -639,6 +678,18 @@
   </data>
   <data name="Settings_UnblockTooltip" xml:space="preserve">
     <value>Desbloquear</value>
+  </data>
+  <data name="Settings_EditRulesTitle.Text" xml:space="preserve">
+    <value>Faixas editadas</value>
+  </data>
+  <data name="Settings_EditRulesDesc.Text" xml:space="preserve">
+    <value>Gerencie regras de metadados salvas para scrobbles futuros</value>
+  </data>
+  <data name="Settings_EditRulesHeader.Text" xml:space="preserve">
+    <value>Regras de edição salvas</value>
+  </data>
+  <data name="Settings_EditRulesEmpty" xml:space="preserve">
+    <value>Nenhuma regra de edição salva ainda.</value>
   </data>
   <data name="Settings_PrimaryArtistTitle.Text" xml:space="preserve">
     <value>Usar apenas artista principal</value>

@@ -25,6 +25,7 @@ namespace FluentScrobbler.Views
 
         private string _lastNowPlayingTrack = string.Empty;
         private string _lastNowPlayingArtist = string.Empty;
+        private string _lastNowPlayingAlbum = string.Empty;
         private CancellationTokenSource? _cts;
         private bool _isRefreshing;
 
@@ -36,6 +37,8 @@ namespace FluentScrobbler.Views
         public ScrobblesPage()
         {
             this.InitializeComponent();
+            NowPlayingEditMenuItem.Icon = new FluentIcons.WinUI.SymbolIcon { Symbol = FluentIcons.Common.Symbol.Edit, FontSize = 16 };
+            NowPlayingIgnoreMenuItem.Icon = new FluentIcons.WinUI.SymbolIcon { Symbol = FluentIcons.Common.Symbol.SubtractCircle, FontSize = 16 };
             NowPlayingBlockTrackMenuItem.Icon = new FluentIcons.WinUI.SymbolIcon { Symbol = FluentIcons.Common.Symbol.MusicNote1, FontSize = 16 };
             NowPlayingBlockArtistMenuItem.Icon = new FluentIcons.WinUI.SymbolIcon { Symbol = FluentIcons.Common.Symbol.Person, FontSize = 16 };
             this.Loaded += ScrobblesPage_Loaded;
@@ -148,14 +151,7 @@ namespace FluentScrobbler.Views
             DispatcherQueue?.TryEnqueue(() =>
             {
                 UpdateNowPlayingBlockVisual();
-                IgnoreUiHelper.SetIgnoreVisual(
-                    NowPlayingIgnoreButton,
-                    NowPlayingIgnoreIcon,
-                    NowPlayingStatusBadge,
-                    NowPlayingStatusText,
-                    ScrobblerBackgroundService.Instance.IsCurrentTrackIgnored,
-                    ScrobblerBackgroundService.Instance.HasScrobbledCurrentTrack,
-                    BlockedRulesService.Instance.IsBlocked(_lastNowPlayingTrack, _lastNowPlayingArtist));
+                UpdateNowPlayingIgnoreVisual();
                 RenderScrobblesList();
             });
         }
@@ -220,14 +216,7 @@ namespace FluentScrobbler.Views
         {
             this.DispatcherQueue?.TryEnqueue(async () =>
             {
-                IgnoreUiHelper.SetIgnoreVisual(
-                    NowPlayingIgnoreButton,
-                    NowPlayingIgnoreIcon,
-                    NowPlayingStatusBadge,
-                    NowPlayingStatusText,
-                    ScrobblerBackgroundService.Instance.IsCurrentTrackIgnored,
-                    ScrobblerBackgroundService.Instance.HasScrobbledCurrentTrack,
-                    BlockedRulesService.Instance.IsBlocked(_lastNowPlayingTrack, _lastNowPlayingArtist));
+                UpdateNowPlayingIgnoreVisual();
 
                 if (_cts != null && !_cts.IsCancellationRequested)
                 {
@@ -240,14 +229,7 @@ namespace FluentScrobbler.Views
         {
             this.DispatcherQueue?.TryEnqueue(() =>
             {
-                IgnoreUiHelper.SetIgnoreVisual(
-                    NowPlayingIgnoreButton,
-                    NowPlayingIgnoreIcon,
-                    NowPlayingStatusBadge,
-                    NowPlayingStatusText,
-                    isIgnored,
-                    ScrobblerBackgroundService.Instance.HasScrobbledCurrentTrack,
-                    BlockedRulesService.Instance.IsBlocked(_lastNowPlayingTrack, _lastNowPlayingArtist));
+                UpdateNowPlayingIgnoreVisual();
             });
         }
 
@@ -255,14 +237,7 @@ namespace FluentScrobbler.Views
         {
             this.DispatcherQueue?.TryEnqueue(() =>
             {
-                IgnoreUiHelper.SetIgnoreVisual(
-                    NowPlayingIgnoreButton,
-                    NowPlayingIgnoreIcon,
-                    NowPlayingStatusBadge,
-                    NowPlayingStatusText,
-                    ScrobblerBackgroundService.Instance.IsCurrentTrackIgnored,
-                    ScrobblerBackgroundService.Instance.HasScrobbledCurrentTrack,
-                    BlockedRulesService.Instance.IsBlocked(_lastNowPlayingTrack, _lastNowPlayingArtist));
+                UpdateNowPlayingIgnoreVisual();
             });
         }
 
@@ -278,10 +253,14 @@ namespace FluentScrobbler.Views
                     return;
                 }
 
-                if (info.Track == _lastNowPlayingTrack && info.Artist == _lastNowPlayingArtist && NowPlayingPanel.Visibility == Visibility.Visible) return;
+                if (info.Track == _lastNowPlayingTrack &&
+                    info.Artist == _lastNowPlayingArtist &&
+                    info.Album == _lastNowPlayingAlbum &&
+                    NowPlayingPanel.Visibility == Visibility.Visible) return;
 
                 _lastNowPlayingTrack = info.Track;
                 _lastNowPlayingArtist = info.Artist;
+                _lastNowPlayingAlbum = info.Album;
                 await ApplyNowPlayingAsync(info.Artist, info.Album, info.Track, null, _cts.Token);
             });
         }
@@ -553,22 +532,51 @@ namespace FluentScrobbler.Views
                     isLiking = false;
                 }
             };
-            var blockIcon = new FluentIcons.WinUI.SymbolIcon
+            var moreIcon = new FluentIcons.WinUI.SymbolIcon
             {
-                Symbol = FluentIcons.Common.Symbol.Prohibited,
+                Symbol = FluentIcons.Common.Symbol.MoreHorizontal,
                 IconVariant = FluentIcons.Common.IconVariant.Regular,
                 FontSize = 18
             };
 
-            var blockButton = new Button
+            var moreButton = new Button
             {
                 Style = Application.Current.Resources.TryGetValue("SubtleButtonStyle", out var blockStyle) ? (Style)blockStyle : null,
                 Padding = new Thickness(6),
                 VerticalAlignment = VerticalAlignment.Center,
-                Content = blockIcon
+                Content = moreIcon
             };
 
-            var blockFlyout = new MenuFlyout();
+            var moreFlyout = new MenuFlyout();
+
+            var editMenuItem = new MenuFlyoutItem
+            {
+                Text = LocalizationService.GetString("Scrobbles_EditText"),
+                Icon = new FluentIcons.WinUI.SymbolIcon { Symbol = FluentIcons.Common.Symbol.Edit, FontSize = 16 }
+            };
+            editMenuItem.Click += async (s, ev) =>
+            {
+                var existingRule = TrackEditRulesService.Instance.FindRule(item.ArtistName, item.TrackName);
+                string prefillTrack = existingRule != null && !string.IsNullOrWhiteSpace(existingRule.Track)
+                    ? existingRule.Track
+                    : item.TrackName;
+                string prefillArtist = existingRule != null && !string.IsNullOrWhiteSpace(existingRule.Artist)
+                    ? existingRule.Artist
+                    : item.ArtistName;
+                string prefillAlbum = existingRule != null ? existingRule.Album : item.AlbumName;
+                string prefillAlbumArtist = existingRule != null && !string.IsNullOrWhiteSpace(existingRule.AlbumArtist)
+                    ? existingRule.AlbumArtist
+                    : prefillArtist;
+
+                await ShowEditScrobbleDialogAsync(
+                    originalTrack: item.TrackName,
+                    originalArtist: item.ArtistName,
+                    track: prefillTrack,
+                    artist: prefillArtist,
+                    album: prefillAlbum,
+                    albumArtist: prefillAlbumArtist,
+                    isNowPlaying: false);
+            };
 
             var trackMenuItem = new MenuFlyoutItem
             {
@@ -590,13 +598,13 @@ namespace FluentScrobbler.Views
 
                 if (isTrkBlocked || isArtBlocked)
                 {
-                    blockIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
-                    ToolTipService.SetToolTip(blockButton, LocalizationService.GetString("Status_Blocked"));
+                    moreIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
+                    ToolTipService.SetToolTip(moreButton, LocalizationService.GetString("Status_Blocked"));
                 }
                 else
                 {
-                    blockIcon.ClearValue(FluentIcons.WinUI.SymbolIcon.ForegroundProperty);
-                    ToolTipService.SetToolTip(blockButton, LocalizationService.GetString("Scrobbles_BlockTooltip"));
+                    moreIcon.ClearValue(FluentIcons.WinUI.SymbolIcon.ForegroundProperty);
+                    ToolTipService.SetToolTip(moreButton, LocalizationService.GetString("Scrobbles_MoreTooltip"));
                 }
             }
 
@@ -630,12 +638,14 @@ namespace FluentScrobbler.Views
                 UpdateNowPlayingBlockVisual();
             };
 
-            blockFlyout.Items.Add(trackMenuItem);
-            blockFlyout.Items.Add(artistMenuItem);
-            blockButton.Flyout = blockFlyout;
+            moreFlyout.Items.Add(editMenuItem);
+            moreFlyout.Items.Add(new MenuFlyoutSeparator());
+            moreFlyout.Items.Add(trackMenuItem);
+            moreFlyout.Items.Add(artistMenuItem);
+            moreButton.Flyout = moreFlyout;
 
-            rightStack.Children.Add(blockButton);
             rightStack.Children.Add(likeButton);
+            rightStack.Children.Add(moreButton);
 
             Grid.SetColumn(rightStack, 2);
             grid.Children.Add(rightStack);
@@ -750,14 +760,7 @@ namespace FluentScrobbler.Views
             NowPlayingPanel.Visibility = Visibility.Visible;
             NowPlayingLikeButton.Visibility = _listenBrainzProvider.IsLoggedIn() ? Visibility.Visible : Visibility.Collapsed;
             UpdateNowPlayingBlockVisual();
-            IgnoreUiHelper.SetIgnoreVisual(
-                NowPlayingIgnoreButton,
-                NowPlayingIgnoreIcon,
-                NowPlayingStatusBadge,
-                NowPlayingStatusText,
-                ScrobblerBackgroundService.Instance.IsCurrentTrackIgnored,
-                ScrobblerBackgroundService.Instance.HasScrobbledCurrentTrack,
-                BlockedRulesService.Instance.IsBlocked(track, artist));
+            UpdateNowPlayingIgnoreVisual();
 
             var activeSources = new List<string>(2);
             if (_listenBrainzProvider.IsLoggedIn()) activeSources.Add("ListenBrainz");
@@ -848,9 +851,61 @@ namespace FluentScrobbler.Views
             }
         }
 
-        private void NowPlayingIgnoreButton_Click(object sender, RoutedEventArgs e)
+        private async void NowPlayingEditMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            var current = ScrobblerBackgroundService.Instance.CurrentTrack;
+            if (current == null) return;
+            string albumArtist = !string.IsNullOrWhiteSpace(current.AlbumArtist) ? current.AlbumArtist : current.Artist;
+            await ShowEditScrobbleDialogAsync(
+                originalTrack: current.Track,
+                originalArtist: current.Artist,
+                track: current.Track,
+                artist: current.Artist,
+                album: current.Album,
+                albumArtist: albumArtist,
+                isNowPlaying: true);
+        }
+
+        private void NowPlayingIgnoreMenuItem_Click(object sender, RoutedEventArgs e)
         {
             ScrobblerBackgroundService.Instance.ToggleIgnoreCurrentTrack();
+        }
+
+        private void UpdateNowPlayingIgnoreVisual()
+        {
+            bool isIgnored = ScrobblerBackgroundService.Instance.IsCurrentTrackIgnored;
+            bool hasScrobbled = ScrobblerBackgroundService.Instance.HasScrobbledCurrentTrack;
+            bool isBlocked = BlockedRulesService.Instance.IsBlocked(_lastNowPlayingTrack, _lastNowPlayingArtist);
+
+            IgnoreUiHelper.SetIgnoreVisual(
+                null,
+                null,
+                NowPlayingStatusBadge,
+                NowPlayingStatusText,
+                isIgnored,
+                hasScrobbled,
+                isBlocked);
+
+            if (isBlocked)
+            {
+                NowPlayingIgnoreMenuItem.IsEnabled = false;
+                NowPlayingIgnoreMenuItem.Text = LocalizationService.GetString("Ignore_TooltipBlocked");
+            }
+            else if (hasScrobbled)
+            {
+                NowPlayingIgnoreMenuItem.IsEnabled = false;
+                NowPlayingIgnoreMenuItem.Text = LocalizationService.GetString("Ignore_TooltipAlreadyScrobbled");
+            }
+            else if (isIgnored)
+            {
+                NowPlayingIgnoreMenuItem.IsEnabled = true;
+                NowPlayingIgnoreMenuItem.Text = LocalizationService.GetString("Ignore_TooltipUndo");
+            }
+            else
+            {
+                NowPlayingIgnoreMenuItem.IsEnabled = true;
+                NowPlayingIgnoreMenuItem.Text = LocalizationService.GetString("Ignore_TooltipIgnore");
+            }
         }
 
         private void UpdateNowPlayingBlockVisual()
@@ -863,13 +918,111 @@ namespace FluentScrobbler.Views
 
             if (isTrkBlocked || isArtBlocked)
             {
-                NowPlayingBlockIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
-                ToolTipService.SetToolTip(NowPlayingBlockButton, LocalizationService.GetString("Status_Blocked"));
+                NowPlayingMoreIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
+                ToolTipService.SetToolTip(NowPlayingMoreButton, LocalizationService.GetString("Status_Blocked"));
             }
             else
             {
-                NowPlayingBlockIcon.ClearValue(FluentIcons.WinUI.SymbolIcon.ForegroundProperty);
-                ToolTipService.SetToolTip(NowPlayingBlockButton, LocalizationService.GetString("Scrobbles_BlockTooltip"));
+                NowPlayingMoreIcon.ClearValue(FluentIcons.WinUI.SymbolIcon.ForegroundProperty);
+                ToolTipService.SetToolTip(NowPlayingMoreButton, LocalizationService.GetString("Scrobbles_MoreTooltip"));
+            }
+        }
+
+        private async Task ShowEditScrobbleDialogAsync(
+            string originalTrack,
+            string originalArtist,
+            string track,
+            string artist,
+            string album,
+            string albumArtist,
+            bool isNowPlaying)
+        {
+            var panel = new StackPanel { Spacing = 12, MinWidth = 360 };
+
+            if (!isNowPlaying)
+            {
+                panel.Children.Add(new TextBlock
+                {
+                    Text = LocalizationService.GetString("Scrobbles_EditFutureOnlyHint"),
+                    Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                    TextWrapping = TextWrapping.Wrap
+                });
+            }
+
+            var trackBox = new TextBox
+            {
+                Header = LocalizationService.GetString("Scrobbles_EditFieldTrack"),
+                Text = track
+            };
+            var artistBox = new TextBox
+            {
+                Header = LocalizationService.GetString("Scrobbles_EditFieldArtist"),
+                Text = artist
+            };
+            var albumBox = new TextBox
+            {
+                Header = LocalizationService.GetString("Scrobbles_EditFieldAlbum"),
+                Text = album
+            };
+            var albumArtistBox = new TextBox
+            {
+                Header = LocalizationService.GetString("Scrobbles_EditFieldAlbumArtist"),
+                Text = albumArtist
+            };
+
+            panel.Children.Add(trackBox);
+            panel.Children.Add(artistBox);
+            panel.Children.Add(albumBox);
+            panel.Children.Add(albumArtistBox);
+
+            CheckBox? saveFutureCheckBox = null;
+            if (isNowPlaying)
+            {
+                saveFutureCheckBox = new CheckBox
+                {
+                    Content = LocalizationService.GetString("Scrobbles_EditSaveFutureRule"),
+                    IsChecked = true
+                };
+                panel.Children.Add(saveFutureCheckBox);
+            }
+
+            var dialog = new ContentDialog
+            {
+                Title = LocalizationService.GetString("Scrobbles_EditDialogTitle"),
+                Content = panel,
+                PrimaryButtonText = LocalizationService.GetString("Common_Save"),
+                CloseButtonText = LocalizationService.GetString("Common_Cancel"),
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = this.XamlRoot
+            };
+
+            var result = await dialog.ShowAsync();
+            if (result != ContentDialogResult.Primary) return;
+
+            string newTrack = trackBox.Text.Trim();
+            string newArtist = artistBox.Text.Trim();
+            string newAlbum = albumBox.Text.Trim();
+            string newAlbumArtist = albumArtistBox.Text.Trim();
+
+            if (isNowPlaying)
+            {
+                ScrobblerBackgroundService.Instance.EditCurrentTrack(
+                    newTrack,
+                    newArtist,
+                    newAlbum,
+                    newAlbumArtist,
+                    saveFutureCheckBox?.IsChecked == true);
+            }
+            else
+            {
+                TrackEditRulesService.Instance.SaveRule(
+                    originalTrack,
+                    originalArtist,
+                    newTrack,
+                    newArtist,
+                    newAlbum,
+                    newAlbumArtist);
             }
         }
 

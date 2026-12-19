@@ -71,14 +71,33 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <Button x:Name="NowPlayingBlockButton"
-                                    x:Uid="Scrobbles_BlockButton"
+                            <Button x:Name="NowPlayingLikeButton"
+                                    x:Uid="Scrobbles_LikeButton"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed"
                                     Style="{ThemeResource SubtleButtonStyle}"
-                                    ToolTipService.ToolTip="Block"
+                                    ToolTipService.ToolTip="Love track"
+                                    Padding="8"
+                                    Click="NowPlayingLikeButton_Click">
+                                <ic:SymbolIcon x:Name="NowPlayingLikeIcon" Symbol="Heart" IconVariant="Regular" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </Button>
+                            <Button x:Name="NowPlayingMoreButton"
+                                    x:Uid="Scrobbles_MoreButton"
+                                    Style="{ThemeResource SubtleButtonStyle}"
+                                    ToolTipService.ToolTip="More options"
                                     Padding="8">
-                                <ic:SymbolIcon x:Name="NowPlayingBlockIcon" Symbol="Prohibited" IconVariant="Regular" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <ic:SymbolIcon x:Name="NowPlayingMoreIcon" Symbol="MoreHorizontal" IconVariant="Regular" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <Button.Flyout>
                                     <MenuFlyout>
+                                        <MenuFlyoutItem x:Name="NowPlayingEditMenuItem"
+                                                        x:Uid="Scrobbles_Edit"
+                                                        Text="Edit"
+                                                        Click="NowPlayingEditMenuItem_Click" />
+                                        <MenuFlyoutItem x:Name="NowPlayingIgnoreMenuItem"
+                                                        x:Uid="Scrobbles_IgnoreMenu"
+                                                        Text="Ignore this scrobble"
+                                                        Click="NowPlayingIgnoreMenuItem_Click" />
+                                        <MenuFlyoutSeparator />
                                         <MenuFlyoutItem x:Name="NowPlayingBlockTrackMenuItem"
                                                         x:Uid="Scrobbles_BlockTrack"
                                                         Text="Block track"
@@ -89,24 +108,6 @@
                                                         Click="NowPlayingBlockArtistMenuItem_Click" />
                                     </MenuFlyout>
                                 </Button.Flyout>
-                            </Button>
-                            <Button x:Name="NowPlayingIgnoreButton"
-                                    x:Uid="Scrobbles_IgnoreButton"
-                                    Style="{ThemeResource SubtleButtonStyle}"
-                                    ToolTipService.ToolTip="Ignore this scrobble"
-                                    Padding="8"
-                                    Click="NowPlayingIgnoreButton_Click">
-                                <ic:SymbolIcon x:Name="NowPlayingIgnoreIcon" Symbol="SubtractCircle" IconVariant="Regular" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </Button>
-                            <Button x:Name="NowPlayingLikeButton"
-                                    x:Uid="Scrobbles_LikeButton"
-                                    VerticalAlignment="Center"
-                                    Visibility="Collapsed"
-                                    Style="{ThemeResource SubtleButtonStyle}"
-                                    ToolTipService.ToolTip="Love track"
-                                    Padding="8"
-                                    Click="NowPlayingLikeButton_Click">
-                                <ic:SymbolIcon x:Name="NowPlayingLikeIcon" Symbol="Heart" IconVariant="Regular" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Button>
                         </StackPanel>
                     </Grid>
