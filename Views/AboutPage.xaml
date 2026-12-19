@@ -32,16 +32,20 @@
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <StackPanel Spacing="12">
-                        <Grid>
-                            <TextBlock x:Uid="About_AppVersion" Text="App Version" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_AppVersion" Text="App Version" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <ic:SymbolIcon x:Name="StatusIcon" Symbol="Checkmark" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                 <TextBlock x:Name="AppVersionText" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                 <Button x:Name="CheckNowButton"
                                         x:Uid="About_CheckNowButton"
                                         Content="Check now"
                                         Click="CheckNowButton_Click"
-                                        Padding="8,4"
+                                        Padding="10,4"
                                         FontSize="12"
                                         VerticalAlignment="Center" />
                                 <Button x:Name="UpdateNowButton"
@@ -56,24 +60,40 @@
                             </StackPanel>
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_Framework" Text="Framework" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock Text="Windows App SDK 1.5 / WinUI 3" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_Framework" Text="Framework" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="Windows App SDK 1.5 / WinUI 3" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_RuntimeTarget" Text="Runtime Target" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock Text=".NET 8.0 (win-x64)" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_RuntimeTarget" Text="Runtime Target" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text=".NET 8.0 (win-x64)" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_MediaDetection" Text="Media Detection" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock Text="Windows GSMTC" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_MediaDetection" Text="Media Detection" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="Windows GSMTC" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_Logs" Text="Logs" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <Button x:Name="OpenLogsButton" Click="OpenLogsButton_Click" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_Logs" Text="Logs" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <Button Grid.Column="1" x:Name="OpenLogsButton" Click="OpenLogsButton_Click" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <ic:SymbolIcon Symbol="Folder" FontSize="16" />
                                     <TextBlock x:Uid="About_OpenLogs" Text="Open Logs" />
@@ -89,29 +109,49 @@
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <StackPanel Spacing="12">
-                        <Grid>
-                            <TextBlock x:Uid="About_Developer" Text="Developer" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <HyperlinkButton Content="Snow mint" NavigateUri="https://github.com/snw-mint" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_Developer" Text="Developer" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <HyperlinkButton Grid.Column="1" Content="Snow mint" NavigateUri="https://github.com/snw-mint" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_Contact" Text="Contact &amp; Continuity" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <HyperlinkButton Content="snowmint.dev@gmail.com" NavigateUri="mailto:snowmint.dev@gmail.com" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_Contact" Text="Contact &amp; Continuity" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <HyperlinkButton Grid.Column="1" Content="snowmint.dev@gmail.com" NavigateUri="mailto:snowmint.dev@gmail.com" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_ProjectStatus" Text="Project Status" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock x:Uid="About_ProjectStatusValue" Text="Active (Maintained)" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_ProjectStatus" Text="Project Status" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" x:Uid="About_ProjectStatusValue" Text="Active (Maintained)" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_Repository" Text="Repository" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <HyperlinkButton Content="snw-mint/fluent-scrobbler" NavigateUri="https://github.com/snw-mint/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_Repository" Text="Repository" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <HyperlinkButton Grid.Column="1" Content="snw-mint/fluent-scrobbler" NavigateUri="https://github.com/snw-mint/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_License" Text="License" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock x:Uid="About_LicenseValue" Text="GPL-3.0 License" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_License" Text="License" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" x:Uid="About_LicenseValue" Text="GPL-3.0 License" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <MenuFlyoutSeparator />
                         <Button x:Name="OpenLicensesButton" Click="OpenLicensesButton_Click" HorizontalAlignment="Stretch" Margin="0,4,0,0">
@@ -129,19 +169,31 @@
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <StackPanel Spacing="12">
-                        <Grid>
-                            <TextBlock x:Uid="About_OsVersion" Text="OS Version" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="OsVersionText" x:Uid="Common_Loading" Text="Loading..." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_OsVersion" Text="OS Version" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" x:Name="OsVersionText" x:Uid="Common_Loading" Text="Loading..." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_Architecture" Text="Architecture" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="ArchitectureText" x:Uid="Common_Loading" Text="Loading..." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_Architecture" Text="Architecture" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" x:Name="ArchitectureText" x:Uid="Common_Loading" Text="Loading..." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" />
                         </Grid>
                         <MenuFlyoutSeparator />
-                        <Grid>
-                            <TextBlock x:Uid="About_DotNetFramework" Text=".NET Framework" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="RuntimeVersionText" x:Uid="Common_Loading" Text="Loading..." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" x:Uid="About_DotNetFramework" Text=".NET Framework" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" x:Name="RuntimeVersionText" x:Uid="Common_Loading" Text="Loading..." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" />
                         </Grid>
                         <MenuFlyoutSeparator />
                         <Button x:Name="CopySystemInfoButton" Click="CopySystemInfoButton_Click" HorizontalAlignment="Stretch" Margin="0,4,0,0">

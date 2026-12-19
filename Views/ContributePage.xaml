@@ -20,7 +20,7 @@
                     <Image Grid.Column="0" Source="ms-appx:///Assets/contribute.png" Width="72" Height="72" Stretch="Uniform" VerticalAlignment="Center" />
 
                     <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock x:Uid="Contribute_Title" Text="Contribute to Fluent Scrobbler" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
+                        <TextBlock x:Uid="Contribute_Title" Text="Contribute to Fluent Scrobbler" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" TextWrapping="Wrap" />
                         <TextBlock x:Uid="Contribute_Subtitle" Text="Fluent Scrobbler is free and open-source. Whether you translate the app, report bugs, share ideas, contribute code, or buy me a coffee, every bit helps fuel continuous development." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
@@ -31,11 +31,15 @@
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <Grid ColumnSpacing="16">
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock x:Uid="Contribute_CoffeeTitle" Text="Buy Me a Coffee" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="Contribute_CoffeeTitle" Text="Buy Me a Coffee" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
                             <TextBlock x:Uid="Contribute_CoffeeDesc" Text="Support ongoing development with a small donation." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
-                        <HyperlinkButton x:Uid="Contribute_CoffeeLink" Content="buymeacoffee.com/snw.mint" NavigateUri="https://buymeacoffee.com/snw.mint" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        <HyperlinkButton Grid.Column="1" x:Uid="Contribute_CoffeeLink" Content="buymeacoffee.com/snw.mint" NavigateUri="https://buymeacoffee.com/snw.mint" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                     </Grid>
                 </Border>
             </StackPanel>
@@ -46,41 +50,57 @@
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <StackPanel Spacing="12">
                         <Grid ColumnSpacing="16">
-                            <StackPanel VerticalAlignment="Center" Spacing="2">
-                                <TextBlock x:Uid="Contribute_TranslateTitle" Text="Translate on Crowdin" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="Contribute_TranslateTitle" Text="Translate on Crowdin" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
                                 <TextBlock x:Uid="Contribute_TranslateDesc" Text="Help bring Fluent Scrobbler to more languages." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <HyperlinkButton x:Uid="Contribute_TranslateLink" Content="Open Crowdin" NavigateUri="https://crowdin.com/project/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <HyperlinkButton Grid.Column="1" x:Uid="Contribute_TranslateLink" Content="Open Crowdin" NavigateUri="https://crowdin.com/project/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         </Grid>
 
                         <MenuFlyoutSeparator />
 
                         <Grid ColumnSpacing="16">
-                            <StackPanel VerticalAlignment="Center" Spacing="2">
-                                <TextBlock x:Uid="Contribute_BugTitle" Text="Report a Bug" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="Contribute_BugTitle" Text="Report a Bug" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
                                 <TextBlock x:Uid="Contribute_BugDesc" Text="Found a glitch or crash? Open an issue on GitHub." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <HyperlinkButton x:Uid="Contribute_BugLink" Content="Report Issue" NavigateUri="https://github.com/snw-mint/fluent-scrobbler/issues/new?template=bug_report.yml" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <HyperlinkButton Grid.Column="1" x:Uid="Contribute_BugLink" Content="Report Issue" NavigateUri="https://github.com/snw-mint/fluent-scrobbler/issues/new?template=bug_report.yml" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         </Grid>
 
                         <MenuFlyoutSeparator />
 
                         <Grid ColumnSpacing="16">
-                            <StackPanel VerticalAlignment="Center" Spacing="2">
-                                <TextBlock x:Uid="Contribute_FeatureTitle" Text="Suggest a Feature" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="Contribute_FeatureTitle" Text="Suggest a Feature" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
                                 <TextBlock x:Uid="Contribute_FeatureDesc" Text="Share ideas for future releases with the community." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <HyperlinkButton x:Uid="Contribute_FeatureLink" Content="Submit Request" NavigateUri="https://github.com/snw-mint/fluent-scrobbler/issues/new?template=feature_request.yml" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <HyperlinkButton Grid.Column="1" x:Uid="Contribute_FeatureLink" Content="Submit Request" NavigateUri="https://github.com/snw-mint/fluent-scrobbler/issues/new?template=feature_request.yml" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         </Grid>
 
                         <MenuFlyoutSeparator />
 
                         <Grid ColumnSpacing="16">
-                            <StackPanel VerticalAlignment="Center" Spacing="2">
-                                <TextBlock x:Uid="Contribute_RepoTitle" Text="GitHub Repository" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="Contribute_RepoTitle" Text="GitHub Repository" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
                                 <TextBlock x:Uid="Contribute_RepoDesc" Text="Star the project, inspect the code, or submit a Pull Request." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <HyperlinkButton Content="snw-mint/fluent-scrobbler" NavigateUri="https://github.com/snw-mint/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <HyperlinkButton Grid.Column="1" Content="snw-mint/fluent-scrobbler" NavigateUri="https://github.com/snw-mint/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         </Grid>
                     </StackPanel>
                 </Border>

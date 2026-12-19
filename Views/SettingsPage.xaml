@@ -37,7 +37,7 @@
                             <TextBlock x:Uid="Settings_AppThemeDesc" Text="Select Light, Dark, or System Default theme mode" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ComboBox x:Name="ThemeModeComboBox" Grid.Column="2" Width="160" VerticalAlignment="Center">
+                        <ComboBox x:Name="ThemeModeComboBox" Grid.Column="2" MinWidth="160" VerticalAlignment="Center">
                             <ComboBoxItem x:Uid="Settings_ThemeLight" Content="Light" />
                             <ComboBoxItem x:Uid="Settings_ThemeDark" Content="Dark" />
                             <ComboBoxItem x:Uid="Settings_ThemeSystem" Content="System Default" />
@@ -61,7 +61,7 @@
                                 <TextBlock x:Uid="Settings_LanguageDesc" Text="Choose the display language for Fluent Scrobbler" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <ComboBox x:Name="LanguageComboBox" Grid.Column="2" Width="160" VerticalAlignment="Center">
+                            <ComboBox x:Name="LanguageComboBox" Grid.Column="2" MinWidth="160" VerticalAlignment="Center">
                                 <ComboBoxItem x:Uid="Settings_LanguageSystem" Content="System Default" Tag="system" />
                                 <ComboBoxItem Content="English (US)" Tag="en-US" />
                                 <ComboBoxItem Content="Português (BR)" Tag="pt-BR" />
