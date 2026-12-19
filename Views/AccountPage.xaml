@@ -12,8 +12,8 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,24" SizeChanged="ScrollViewer_SizeChanged">
         <StackPanel x:Name="MainContentPanel" Spacing="24" HorizontalAlignment="Stretch">
             <StackPanel Spacing="4">
-                <TextBlock Text="Account" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
-                <TextBlock Text="Manage your profile settings and scrobbler integrations" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock x:Uid="Account_Title" Text="Account" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
+                <TextBlock x:Uid="Account_Subtitle" Text="Manage your profile settings and scrobbler integrations" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
@@ -32,9 +32,9 @@
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" Margin="0,0,16,0">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock x:Name="AccountTitleText" Text="Connect an Account" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="AccountTitleText" x:Uid="Account_ConnectTitle" Text="Connect an Account" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <TextBlock x:Name="AccountSubtitleText" Text="Not connected" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="AccountSubtitleText" x:Uid="Account_NotConnected" Text="Not connected" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="AccountDetailsText" Text="" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
                     </StackPanel>
 
@@ -43,13 +43,13 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ProgressRing x:Name="ActionButtonRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
                                 <ic:SymbolIcon x:Name="ActionButtonIcon" Symbol="Link" FontSize="16" />
-                                <TextBlock x:Name="ActionButtonText" Text="Connect" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock x:Name="ActionButtonText" x:Uid="Account_Connect" Text="Connect" FontSize="14" FontWeight="SemiBold" />
                             </StackPanel>
                         </DropDownButton.Content>
                         <DropDownButton.Flyout>
                             <MenuFlyout x:Name="ConnectMenuFlyout" Placement="Bottom">
-                                <MenuFlyoutItem x:Name="ListenBrainzMenuItem" Text="Connect ListenBrainz" Click="ListenBrainzMenuItem_Click" />
-                                <MenuFlyoutItem x:Name="LastFmMenuItem" Text="Connect Last.fm" Click="LastFmMenuItem_Click" />
+                                <MenuFlyoutItem x:Name="ListenBrainzMenuItem" x:Uid="Account_ConnectListenBrainz" Text="Connect ListenBrainz" Click="ListenBrainzMenuItem_Click" />
+                                <MenuFlyoutItem x:Name="LastFmMenuItem" x:Uid="Account_ConnectLastFm" Text="Connect Last.fm" Click="LastFmMenuItem_Click" />
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
@@ -57,7 +57,7 @@
             </Border>
 
             <StackPanel Spacing="8" Margin="0,8,0,0">
-                <TextBlock Text="Local Data &amp; Configuration" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
+                <TextBlock x:Uid="Account_SectionLocalData" Text="Local Data &amp; Configuration" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <Grid>
@@ -70,11 +70,11 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="CloudSync" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Offline Cache Status" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock x:Name="OfflineCacheStatusDescription" Text="No scrobbles pending in offline cache." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Account_OfflineCacheTitle" Text="Offline Cache Status" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="OfflineCacheStatusDescription" x:Uid="Account_OfflineCacheEmpty" Text="No scrobbles pending in offline cache." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <Button x:Name="SyncNowButton" Grid.Column="2" Content="Sync Now" VerticalAlignment="Center" Click="SyncNowButton_Click" IsEnabled="False" />
+                        <Button x:Name="SyncNowButton" x:Uid="Account_SyncNowButton" Grid.Column="2" Content="Sync Now" VerticalAlignment="Center" Click="SyncNowButton_Click" IsEnabled="False" />
                     </Grid>
                 </Border>
 
@@ -89,11 +89,11 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="Delete" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Clear Offline Cache" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Permanently remove all locally cached scrobbles without submitting them to Last.fm." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Account_ClearCacheTitle" Text="Clear Offline Cache" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Account_ClearCacheDesc" Text="Permanently remove all locally cached scrobbles without submitting them to Last.fm." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <Button x:Name="ClearCacheButton" Grid.Column="2" Content="Clear Cache" VerticalAlignment="Center" IsEnabled="False" Click="ClearCacheButton_Click" />
+                        <Button x:Name="ClearCacheButton" x:Uid="Account_ClearCacheButton" Grid.Column="2" Content="Clear Cache" VerticalAlignment="Center" IsEnabled="False" Click="ClearCacheButton_Click" />
                     </Grid>
                 </Border>
 
@@ -108,20 +108,20 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="Settings" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Application Settings" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock x:Name="ConfigBackupDescription" Text="Log in to your account to export or import your application settings." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Account_AppSettingsTitle" Text="Application Settings" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="ConfigBackupDescription" x:Uid="Account_BackupDescDisconnected" Text="Log in to your account to export or import your application settings." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button x:Name="ExportConfigButton" Content="Export" VerticalAlignment="Center" Click="ExportConfigButton_Click" IsEnabled="False" />
-                            <Button x:Name="ImportConfigButton" Content="Import" VerticalAlignment="Center" Click="ImportConfigButton_Click" IsEnabled="False" />
+                            <Button x:Name="ExportConfigButton" x:Uid="Account_ExportButton" Content="Export" VerticalAlignment="Center" Click="ExportConfigButton_Click" IsEnabled="False" />
+                            <Button x:Name="ImportConfigButton" x:Uid="Account_ImportButton" Content="Import" VerticalAlignment="Center" Click="ImportConfigButton_Click" IsEnabled="False" />
                         </StackPanel>
                     </Grid>
                 </Border>
             </StackPanel>
 
             <StackPanel Spacing="8" Margin="0,8,0,0">
-                <TextBlock Text="Privacy &amp; Terms" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
+                <TextBlock x:Uid="Account_SectionPrivacy" Text="Privacy &amp; Terms" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <Grid>
@@ -134,11 +134,11 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="ShieldCheckmark" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Privacy Policy" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Learn how your credentials and listening history are handled locally." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Account_PrivacyTitle" Text="Privacy Policy" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Account_PrivacyDesc" Text="Learn how your credentials and listening history are handled locally." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <HyperlinkButton Grid.Column="2" NavigateUri="https://snw-mint.github.io/fluent-scrobbler/privacy.html" VerticalAlignment="Center" ToolTipService.ToolTip="Open in browser">
+                        <HyperlinkButton x:Uid="Common_OpenInBrowser" Grid.Column="2" NavigateUri="https://snw-mint.github.io/fluent-scrobbler/privacy.html" VerticalAlignment="Center" ToolTipService.ToolTip="Open in browser">
                             <ic:SymbolIcon Symbol="Open" FontSize="16" />
                         </HyperlinkButton>
                     </Grid>
@@ -155,11 +155,11 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="DocumentBulletList" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Terms of Service" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Read our usage terms and open-source policies." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Account_TermsTitle" Text="Terms of Service" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Account_TermsDesc" Text="Read our usage terms and open-source policies." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <HyperlinkButton Grid.Column="2" NavigateUri="https://snw-mint.github.io/fluent-scrobbler/terms.html" VerticalAlignment="Center" ToolTipService.ToolTip="Open in browser">
+                        <HyperlinkButton x:Uid="Common_OpenInBrowser" Grid.Column="2" NavigateUri="https://snw-mint.github.io/fluent-scrobbler/terms.html" VerticalAlignment="Center" ToolTipService.ToolTip="Open in browser">
                             <ic:SymbolIcon Symbol="Open" FontSize="16" />
                         </HyperlinkButton>
                     </Grid>

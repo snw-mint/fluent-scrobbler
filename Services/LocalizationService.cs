@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Windows.ApplicationModel.Resources;
-using Windows.Globalization;
+using Microsoft.Windows.Globalization;
 
 namespace FluentScrobbler.Services
 {
@@ -42,10 +42,12 @@ namespace FluentScrobbler.Services
 
         private static void ApplyLanguage(string languageCode)
         {
-            ApplicationLanguages.PrimaryLanguageOverride =
-                string.Equals(languageCode, SystemLanguageCode, StringComparison.OrdinalIgnoreCase)
-                    ? string.Empty
-                    : languageCode;
+            if (string.Equals(languageCode, SystemLanguageCode, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            ApplicationLanguages.PrimaryLanguageOverride = languageCode;
         }
 
         public static string GetString(string key)

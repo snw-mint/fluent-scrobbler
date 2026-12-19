@@ -13,13 +13,13 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,24" SizeChanged="ScrollViewer_SizeChanged">
         <StackPanel x:Name="MainContentPanel" Spacing="24" HorizontalAlignment="Stretch">
             <StackPanel Spacing="4">
-                <TextBlock Text="Settings" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
-                <TextBlock Text="Customize application appearance, themes, and preferences" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock x:Uid="Settings_Title" Text="Settings" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
+                <TextBlock x:Uid="Settings_Subtitle" Text="Customize application appearance, themes, and preferences" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
 
             <StackPanel Spacing="8">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,0,4">
-                    <TextBlock Text="Theme &amp; Appearance" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" />
+                    <TextBlock x:Uid="Settings_SectionAppearance" Text="Theme &amp; Appearance" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" />
                 </StackPanel>
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
@@ -33,21 +33,54 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="PaintBrush" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="App Theme" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Select Light, Dark, or System Default theme mode" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_AppThemeTitle" Text="App Theme" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Settings_AppThemeDesc" Text="Select Light, Dark, or System Default theme mode" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <ComboBox x:Name="ThemeModeComboBox" Grid.Column="2" Width="160" VerticalAlignment="Center">
-                            <ComboBoxItem Content="Light" />
-                            <ComboBoxItem Content="Dark" />
-                            <ComboBoxItem Content="System Default" />
+                            <ComboBoxItem x:Uid="Settings_ThemeLight" Content="Light" />
+                            <ComboBoxItem x:Uid="Settings_ThemeDark" Content="Dark" />
+                            <ComboBoxItem x:Uid="Settings_ThemeSystem" Content="System Default" />
                         </ComboBox>
                     </Grid>
+                </Border>
+
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ic:SymbolIcon Grid.Column="0" Symbol="LocalLanguage" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
+                                <TextBlock x:Uid="Settings_LanguageTitle" Text="Language" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Uid="Settings_LanguageDesc" Text="Choose the display language for Fluent Scrobbler" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <ComboBox x:Name="LanguageComboBox" Grid.Column="2" Width="160" VerticalAlignment="Center">
+                                <ComboBoxItem x:Uid="Settings_LanguageSystem" Content="System Default" Tag="system" />
+                                <ComboBoxItem Content="English (US)" Tag="en-US" />
+                                <ComboBoxItem Content="Português (BR)" Tag="pt-BR" />
+                            </ComboBox>
+                        </Grid>
+
+                        <InfoBar x:Name="LanguageRestartInfoBar"
+                                 x:Uid="Settings_LanguageRestartInfo"
+                                 Severity="Informational"
+                                 IsOpen="False"
+                                 Visibility="Collapsed"
+                                 IsClosable="False"
+                                 Message="Restart Fluent Scrobbler to apply the new language." />
+                    </StackPanel>
                 </Border>
             </StackPanel>
 
             <StackPanel Spacing="8" Margin="0,8,0,0">
-                <TextBlock Text="Playback &amp; Scrobbling" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
+                <TextBlock x:Uid="Settings_SectionPlayback" Text="Playback &amp; Scrobbling" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <Grid>
@@ -60,8 +93,8 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="Live" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Send Now Playing" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Submit real-time playback status to connected scrobbling services." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_SendNowPlayingTitle" Text="Send Now Playing" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Settings_SendNowPlayingDesc" Text="Submit real-time playback status to connected scrobbling services." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -82,8 +115,8 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="Timer" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Scrobble delay percentage" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Scrobble a track after playing a specific percentage of its total length." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_ScrobbleDelayTitle" Text="Scrobble delay percentage" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Settings_ScrobbleDelayDesc" Text="Scrobble a track after playing a specific percentage of its total length." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -105,8 +138,8 @@
                             <ic:SymbolIcon Grid.Column="0" Symbol="Clock" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                                <TextBlock Text="Maximum wait time" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                <TextBlock Text="Upper time limit to submit a scrobble, even on longer tracks." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock x:Uid="Settings_MaxWaitTitle" Text="Maximum wait time" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Uid="Settings_MaxWaitDesc" Text="Upper time limit to submit a scrobble, even on longer tracks." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -116,6 +149,7 @@
                         </Grid>
 
                         <InfoBar x:Name="MaxWaitTimeWarningInfoBar"
+                                 x:Uid="Settings_MaxWaitWarning"
                                  Severity="Warning"
                                  IsOpen="False"
                                  Visibility="Collapsed"
@@ -126,7 +160,7 @@
             </StackPanel>
 
             <StackPanel Spacing="8" Margin="0,8,0,0">
-                <TextBlock Text="Source &amp; Track Filtering" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
+                <TextBlock x:Uid="Settings_SectionFiltering" Text="Source &amp; Track Filtering" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <StackPanel Spacing="0">
@@ -140,8 +174,8 @@
                             <ic:SymbolIcon Grid.Column="0" Symbol="AppsList" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                                <TextBlock Text="Source Filtering" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                <TextBlock Text="Only scrobble from explicitly permitted applications" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock x:Uid="Settings_SourceFilteringTitle" Text="Source Filtering" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Uid="Settings_SourceFilteringDesc" Text="Only scrobble from explicitly permitted applications" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <ic:SymbolIcon x:Name="SourceFilteringChevron" Grid.Column="2" Symbol="ChevronRight" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0" />
@@ -149,7 +183,7 @@
 
                         <StackPanel x:Name="SourceFilteringAccordion" Visibility="Collapsed" Margin="0,16,0,0" Spacing="12">
                             <MenuFlyoutSeparator Margin="0,0,0,8" />
-                            <TextBlock Text="Detected Applications" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Uid="Settings_DetectedAppsHeader" Text="Detected Applications" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <StackPanel x:Name="SourceAppsStackPanel" Spacing="8" />
                         </StackPanel>
                     </StackPanel>
@@ -167,8 +201,8 @@
                             <ic:SymbolIcon Grid.Column="0" Symbol="Prohibited" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                                <TextBlock Text="Blocked Items" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                                <TextBlock Text="Prevent specific tracks or artists from ever being scrobbled" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock x:Uid="Settings_BlockedItemsTitle" Text="Blocked Items" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                <TextBlock x:Uid="Settings_BlockedItemsDesc" Text="Prevent specific tracks or artists from ever being scrobbled" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <ic:SymbolIcon x:Name="BlockedItemsChevron" Grid.Column="2" Symbol="ChevronRight" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0" />
@@ -176,7 +210,7 @@
 
                         <StackPanel x:Name="BlockedItemsAccordion" Visibility="Collapsed" Margin="0,16,0,0" Spacing="12">
                             <MenuFlyoutSeparator Margin="0,0,0,8" />
-                            <TextBlock Text="Blocked Tracks &amp; Artists" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Uid="Settings_BlockedItemsHeader" Text="Blocked Tracks &amp; Artists" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <StackPanel x:Name="BlockedItemsStackPanel" Spacing="8" />
                         </StackPanel>
                     </StackPanel>
@@ -193,8 +227,8 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="Person" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Use Primary Artist Only" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Disregard featured artists when scrobbling, submitting only the main artist." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_PrimaryArtistTitle" Text="Use Primary Artist Only" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Settings_PrimaryArtistDesc" Text="Disregard featured artists when scrobbling, submitting only the main artist." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -216,10 +250,10 @@
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Text="Clean Track Titles" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                <TextBlock x:Uid="Settings_CleanTitlesTitle" Text="Clean Track Titles" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
                                 <InfoBadge x:Name="CleanTrackTitlesInfoBadge" Visibility="Collapsed" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="Remove tags like &quot;Radio Edit&quot;, &quot;Single Version&quot;, &quot;Remastered&quot;, and format mixes (e.g., 7&quot; Version)." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_CleanTitlesDesc" Text="Remove tags like &quot;Radio Edit&quot;, &quot;Single Version&quot;, &quot;Remastered&quot;, and format mixes (e.g., 7&quot; Version)." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -231,7 +265,7 @@
             </StackPanel>
 
             <StackPanel Spacing="8" Margin="0,8,0,0">
-                <TextBlock Text="Integrations" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
+                <TextBlock x:Uid="Settings_SectionIntegrations" Text="Integrations" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <Grid>
@@ -247,10 +281,10 @@
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Text="Discord Rich Presence" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                <TextBlock x:Uid="Settings_DiscordTitle" Text="Discord Rich Presence" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
                                 <InfoBadge x:Name="DiscordPresenceInfoBadge" Visibility="Collapsed" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="Display your currently playing track on your Discord profile." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_DiscordDesc" Text="Display your currently playing track on your Discord profile." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -272,10 +306,10 @@
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Text="Direct Player Detection" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                <TextBlock x:Uid="Settings_LegacyPlayersTitle" Text="Direct Player Detection" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
                                 <InfoBadge x:Name="LegacyPlayersInfoBadge" Visibility="Collapsed" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="Enable scrobbling for Qobuz, iTunes, VLC, Winamp, AIMP, and other non-SMTC media players." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_LegacyPlayersDesc" Text="Enable scrobbling for Qobuz, iTunes, VLC, Winamp, AIMP, and other non-SMTC media players." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -287,7 +321,7 @@
             </StackPanel>
 
             <StackPanel Spacing="8" Margin="0,8,0,0">
-                <TextBlock Text="System &amp; Behavior" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
+                <TextBlock x:Uid="Settings_SectionSystem" Text="System &amp; Behavior" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" Margin="0,0,0,4" />
 
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <Grid>
@@ -301,12 +335,12 @@
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Text="Enable tray quick flyout" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                <TextBlock x:Uid="Settings_TrayFlyoutTitle" Text="Enable tray quick flyout" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
                                 <Border x:Name="TrayFlyoutNewBadge" Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Visibility="Collapsed">
-                                    <TextBlock Text="NEW" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                    <TextBlock x:Uid="Common_NewBadge" Text="NEW" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Show a mini popup with quick actions when clicking the tray icon instead of opening the main window." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_TrayFlyoutDesc" Text="Show a mini popup with quick actions when clicking the tray icon instead of opening the main window." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -327,8 +361,8 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="Power" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Start on Windows startup" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Automatically launch Fluent Scrobbler when you sign in to Windows." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_StartupTitle" Text="Start on Windows startup" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Settings_StartupDesc" Text="Automatically launch Fluent Scrobbler when you sign in to Windows." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -349,8 +383,8 @@
                         <ic:SymbolIcon Grid.Column="0" Symbol="PanelBottom" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
-                            <TextBlock Text="Start minimized to tray" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Launch the app hidden in the system tray during Windows startup without opening the main window." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Settings_StartMinimizedTitle" Text="Start minimized to tray" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="Settings_StartMinimizedDesc" Text="Launch the app hidden in the system tray during Windows startup without opening the main window." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">

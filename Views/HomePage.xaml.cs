@@ -51,8 +51,8 @@ namespace FluentScrobbler.Views
 
         private static bool _cachedOfflineBannerOpen;
         private static InfoBarSeverity _cachedOfflineSeverity = InfoBarSeverity.Warning;
-        private static string _cachedOfflineTitle = "Working Offline";
-        private static string _cachedOfflineMessage = "Connection lost. Your scrobbles are being saved locally and will sync automatically once you are back online.";
+        private static string _cachedOfflineTitle = string.Empty;
+        private static string _cachedOfflineMessage = string.Empty;
         private static string? _cachedOfflineButtonContent;
         private static string? _cachedOfflineButtonTag;
         private static readonly HashSet<string> _dismissedSourceNames = new(StringComparer.OrdinalIgnoreCase);
@@ -389,7 +389,8 @@ namespace FluentScrobbler.Views
                 if (unallowed.Count > 0)
                 {
                     string names = string.Join(", ", unallowed);
-                    SetNewSourceBanner(true, $"New media {(unallowed.Count > 1 ? "apps" : "app")} ({names}) detected. Enable in Source Filtering to scrobble.", unallowed);
+                    string key = unallowed.Count > 1 ? "Home_NewSourcesMultiple" : "Home_NewSourcesSingle";
+                    SetNewSourceBanner(true, LocalizationService.Format(key, names), unallowed);
                 }
                 else
                 {
@@ -404,7 +405,7 @@ namespace FluentScrobbler.Views
             this.DispatcherQueue?.TryEnqueue(() =>
             {
                 if (_dismissedSourceNames.Contains(appName)) return;
-                SetNewSourceBanner(true, $"A new media app ({appName}) was detected. Enable it in Source Filtering to start scrobbling.", new[] { appName });
+                SetNewSourceBanner(true, LocalizationService.Format("Home_NewSourceDetectedSingle", appName), new[] { appName });
             });
         }
 
@@ -493,7 +494,7 @@ namespace FluentScrobbler.Views
             var sources = new List<string>(2);
             if (_listenBrainzProvider.IsLoggedIn()) sources.Add("ListenBrainz");
             if (_lastFmService.IsLoggedIn()) sources.Add("Last.fm");
-            return sources.Count > 0 ? string.Join(" • ", sources) : "Offline";
+            return sources.Count > 0 ? string.Join(" • ", sources) : LocalizationService.GetString("Status_Offline");
         }
 
         private async Task ApplyNowPlayingAsync(string artist, string album, string track, string? lastFmArtUrl)
@@ -558,7 +559,7 @@ namespace FluentScrobbler.Views
                     _pendingForceRefresh = false;
                     forceRefresh = false;
 
-                    string displayName = "User";
+                    string displayName = LocalizationService.GetString("Common_User");
                     int scrobblesTodayCount = 0;
                     bool fetchSucceeded = false;
 
@@ -647,36 +648,40 @@ namespace FluentScrobbler.Views
                         }
 
                         ScrobblesTotalText.Text = totalScrobbles > 0 ? $"{totalScrobbles:N0}" : "00";
-                        ScrobblesTotalSubtext.Text = usingListenBrainz ? "Lifetime listens" : "Local scrobbles";
+                        ScrobblesTotalSubtext.Text = LocalizationService.GetString(usingListenBrainz ? "Home_LifetimeListens" : "Home_LocalScrobbles");
 
                         scrobblesTodayCount = tracksToday.Count;
                         ScrobblesTodayText.Text = scrobblesTodayCount > 0 ? $"{scrobblesTodayCount:N0}" : "00";
-                        ScrobblesTodaySubtext.Text = scrobblesTodayCount == 1 ? "1 track scrobbled" : $"{scrobblesTodayCount:N0} tracks scrobbled";
+                        ScrobblesTodaySubtext.Text = scrobblesTodayCount == 1
+                            ? LocalizationService.GetString("Home_TrackScrobbledSingular")
+                            : LocalizationService.Format("Home_TracksScrobbledPlural", $"{scrobblesTodayCount:N0}");
 
                         int minutesToday = (int)Math.Round(scrobblesTodayCount * 3.5);
                         if (minutesToday >= 60)
                         {
                             int hrs = minutesToday / 60;
                             int mins = minutesToday % 60;
-                            MinutesTodayText.Text = mins > 0 ? $"{hrs}h {mins}m" : $"{hrs}h";
+                            MinutesTodayText.Text = mins > 0
+                                ? LocalizationService.Format("Home_HoursMinutes", hrs, mins)
+                                : LocalizationService.Format("Home_HoursOnly", hrs);
                         }
                         else if (minutesToday > 0)
                         {
-                            MinutesTodayText.Text = $"{minutesToday} mins";
+                            MinutesTodayText.Text = LocalizationService.Format("Home_MinutesOnly", minutesToday);
                         }
                         else
                         {
                             MinutesTodayText.Text = "00";
                         }
-                        MinutesTodaySubtext.Text = "Estimated listening time";
+                        MinutesTodaySubtext.Text = LocalizationService.GetString("Home_EstimatedListeningTime");
 
                         if (scrobblesTodayCount == 0)
                         {
-                            VibeCardTitleText.Text = usingListenBrainz ? "Today's Vibe" : "Top Artist";
+                            VibeCardTitleText.Text = LocalizationService.GetString(usingListenBrainz ? "Home_VibeTitleText" : "Home_TopArtistTitle");
                             VibeCardIcon.Symbol = usingListenBrainz ? FluentIcons.Common.Symbol.Sparkle : FluentIcons.Common.Symbol.Person;
                             TodayVibeText.Text = "00";
                             ToolTipService.SetToolTip(TodayVibeText, null);
-                            TodayVibeSubtext.Text = "No scrobbles yet today";
+                            TodayVibeSubtext.Text = LocalizationService.GetString("Home_NoScrobblesToday");
                         }
                         else
                         {
@@ -695,15 +700,15 @@ namespace FluentScrobbler.Views
 
                             if (!string.IsNullOrEmpty(topGenre))
                             {
-                                VibeCardTitleText.Text = "Today's Vibe";
+                                VibeCardTitleText.Text = LocalizationService.GetString("Home_VibeTitleText");
                                 VibeCardIcon.Symbol = FluentIcons.Common.Symbol.Sparkle;
                                 TodayVibeText.Text = topGenre;
                                 ToolTipService.SetToolTip(TodayVibeText, topGenre);
-                                TodayVibeSubtext.Text = "Top genre today";
+                                TodayVibeSubtext.Text = LocalizationService.GetString("Home_TopGenreToday");
                             }
                             else
                             {
-                                VibeCardTitleText.Text = "Top Artist";
+                                VibeCardTitleText.Text = LocalizationService.GetString("Home_TopArtistTitle");
                                 VibeCardIcon.Symbol = FluentIcons.Common.Symbol.Person;
                                 var topArtist = tracksToday
                                     .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
@@ -716,13 +721,13 @@ namespace FluentScrobbler.Views
                                     string artistName = topArtist.First().Artist;
                                     TodayVibeText.Text = artistName;
                                     ToolTipService.SetToolTip(TodayVibeText, artistName);
-                                    TodayVibeSubtext.Text = "Most played today";
+                                    TodayVibeSubtext.Text = LocalizationService.GetString("Home_MostPlayedToday");
                                 }
                                 else
                                 {
                                     TodayVibeText.Text = "00";
                                     ToolTipService.SetToolTip(TodayVibeText, null);
-                                    TodayVibeSubtext.Text = "Based on today's tracks";
+                                    TodayVibeSubtext.Text = LocalizationService.GetString("Home_BasedOnTodayTracks");
                                 }
                             }
                         }
@@ -742,9 +747,9 @@ namespace FluentScrobbler.Views
                     DashboardTitleText.Text = BuildDashboardGreeting(displayName);
                     DashboardSubtitleText.Text = scrobblesTodayCount switch
                     {
-                        0 => "Nothing scrobbled yet today. Hit play to get started.",
-                        1 => "1 track scrobbled so far today.",
-                        _ => $"{scrobblesTodayCount:N0} tracks scrobbled so far today."
+                        0 => LocalizationService.GetString("Home_SubtitleZero"),
+                        1 => LocalizationService.GetString("Home_SubtitleOne"),
+                        _ => LocalizationService.Format("Home_SubtitleMany", $"{scrobblesTodayCount:N0}")
                     };
                     if (fetchSucceeded)
                     {
@@ -764,36 +769,36 @@ namespace FluentScrobbler.Views
         private static string BuildDashboardGreeting(string displayName)
         {
             int hour = DateTime.Now.Hour;
-            string[] templates = hour switch
+            string[] keys = hour switch
             {
                 >= 5 and < 12 => new[]
                 {
-                    "Good morning, {0}",
-                    "Morning, {0}",
-                    "Ready for some morning tunes, {0}?"
+                    "Home_GreetingMorning1",
+                    "Home_GreetingMorning2",
+                    "Home_GreetingMorning3"
                 },
                 >= 12 and < 18 => new[]
                 {
-                    "Good afternoon, {0}",
-                    "Hey {0}",
-                    "Spinning anything good, {0}?"
+                    "Home_GreetingAfternoon1",
+                    "Home_GreetingAfternoon2",
+                    "Home_GreetingAfternoon3"
                 },
                 >= 18 and < 23 => new[]
                 {
-                    "Good evening, {0}",
-                    "Evening, {0}",
-                    "Unwinding with music, {0}?"
+                    "Home_GreetingEvening1",
+                    "Home_GreetingEvening2",
+                    "Home_GreetingEvening3"
                 },
                 _ => new[]
                 {
-                    "Late night listening, {0}",
-                    "Still up, {0}?",
-                    "Night owl session, {0}"
+                    "Home_GreetingNight1",
+                    "Home_GreetingNight2",
+                    "Home_GreetingNight3"
                 }
             };
 
-            string template = templates[Random.Shared.Next(templates.Length)];
-            return string.Format(template, displayName);
+            string key = keys[Random.Shared.Next(keys.Length)];
+            return LocalizationService.Format(key, displayName);
         }
 
         private void QuickAction_Click(object sender, RoutedEventArgs e)
@@ -861,26 +866,28 @@ namespace FluentScrobbler.Views
             if (isAuthError)
             {
                 OfflineStatusInfoBar.Severity = InfoBarSeverity.Error;
-                OfflineStatusInfoBar.Title = "Authentication Error";
-                OfflineStatusInfoBar.Message = customMessage ?? "Unable to submit scrobbles. Your Last.fm session may have expired. Please re-authenticate your account.";
-                ForceSyncButton.Content = "Go to Account";
+                OfflineStatusInfoBar.Title = LocalizationService.GetString("Home_AuthErrorTitle");
+                OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.GetString("Home_AuthErrorMessage");
+                ForceSyncButton.Content = LocalizationService.GetString("Home_GoToAccount");
                 ForceSyncButton.Tag = "AccountPage";
             }
             else if (pendingCount > 0)
             {
                 OfflineStatusInfoBar.Severity = InfoBarSeverity.Warning;
-                OfflineStatusInfoBar.Title = "Unsaved Scrobbles";
-                string countText = pendingCount == 1 ? "1 scrobble" : $"{pendingCount} scrobbles";
-                OfflineStatusInfoBar.Message = customMessage ?? $"You have {countText} stored in offline cache. Click below to try sending them now.";
-                ForceSyncButton.Content = "Sync Now";
+                OfflineStatusInfoBar.Title = LocalizationService.GetString("Home_UnsavedTitle");
+                string countText = pendingCount == 1
+                    ? LocalizationService.GetString("Common_OneScrobble")
+                    : LocalizationService.Format("Common_ManyScrobbles", pendingCount);
+                OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.Format("Home_UnsavedMessage", countText);
+                ForceSyncButton.Content = LocalizationService.GetString("Common_SyncNow");
                 ForceSyncButton.Tag = "Sync";
             }
             else
             {
                 OfflineStatusInfoBar.Severity = InfoBarSeverity.Warning;
-                OfflineStatusInfoBar.Title = "Working Offline";
-                OfflineStatusInfoBar.Message = customMessage ?? "Connection lost. Your scrobbles are being saved locally and will sync automatically once you are back online.";
-                ForceSyncButton.Content = "Force Sync";
+                OfflineStatusInfoBar.Title = LocalizationService.GetString("Home_OfflineTitle");
+                OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.GetString("Home_OfflineMessage");
+                ForceSyncButton.Content = LocalizationService.GetString("Home_ForceSync");
                 ForceSyncButton.Tag = "Sync";
             }
 
@@ -1131,7 +1138,7 @@ namespace FluentScrobbler.Views
         Margin=""0,0,0,8"" />");
 
             outerBorder.PointerPressed += (s, ev) => Frame?.Navigate(typeof(ScrobblesPage));
-            ToolTipService.SetToolTip(outerBorder, "View in Scrobbles");
+            ToolTipService.SetToolTip(outerBorder, LocalizationService.GetString("Home_ViewInScrobbles"));
             outerBorder.Child = grid;
             return outerBorder;
         }

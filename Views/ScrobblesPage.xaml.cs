@@ -525,7 +525,7 @@ namespace FluentScrobbler.Views
                 Content = heartIcon,
                 Visibility = _listenBrainzProvider.IsLoggedIn() ? Visibility.Visible : Visibility.Collapsed
             };
-            ToolTipService.SetToolTip(likeButton, "Love track");
+            ToolTipService.SetToolTip(likeButton, LocalizationService.GetString("Scrobbles_LoveTrack"));
 
             bool isLiking = false;
             likeButton.Click += async (s, ev) =>
@@ -585,18 +585,18 @@ namespace FluentScrobbler.Views
                 bool isTrkBlocked = BlockedRulesService.Instance.IsTrackBlocked(item.TrackName);
                 bool isArtBlocked = BlockedRulesService.Instance.IsArtistBlocked(item.ArtistName);
 
-                trackMenuItem.Text = isTrkBlocked ? "Unblock track" : "Block track";
-                artistMenuItem.Text = isArtBlocked ? "Unblock artist" : "Block artist";
+                trackMenuItem.Text = LocalizationService.GetString(isTrkBlocked ? "Scrobbles_UnblockTrack" : "Scrobbles_BlockTrackText");
+                artistMenuItem.Text = LocalizationService.GetString(isArtBlocked ? "Scrobbles_UnblockArtist" : "Scrobbles_BlockArtistText");
 
                 if (isTrkBlocked || isArtBlocked)
                 {
                     blockIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
-                    ToolTipService.SetToolTip(blockButton, "Blocked");
+                    ToolTipService.SetToolTip(blockButton, LocalizationService.GetString("Status_Blocked"));
                 }
                 else
                 {
                     blockIcon.ClearValue(FluentIcons.WinUI.SymbolIcon.ForegroundProperty);
-                    ToolTipService.SetToolTip(blockButton, "Block");
+                    ToolTipService.SetToolTip(blockButton, LocalizationService.GetString("Scrobbles_BlockTooltip"));
                 }
             }
 
@@ -762,7 +762,7 @@ namespace FluentScrobbler.Views
             var activeSources = new List<string>(2);
             if (_listenBrainzProvider.IsLoggedIn()) activeSources.Add("ListenBrainz");
             if (_lastFmService.IsLoggedIn()) activeSources.Add("Last.fm");
-            NowPlayingSourceText.Text = activeSources.Count > 0 ? string.Join(" • ", activeSources) : "Offline";
+            NowPlayingSourceText.Text = activeSources.Count > 0 ? string.Join(" • ", activeSources) : LocalizationService.GetString("Status_Offline");
 
             bool isLoved = LocalHistoryService.Instance.GetCachedLove(track ?? string.Empty, artist ?? string.Empty);
             HeartUiHelper.SetHeartVisual(NowPlayingLikeIcon, isLoved);
@@ -858,18 +858,18 @@ namespace FluentScrobbler.Views
             bool isTrkBlocked = BlockedRulesService.Instance.IsTrackBlocked(_lastNowPlayingTrack);
             bool isArtBlocked = BlockedRulesService.Instance.IsArtistBlocked(_lastNowPlayingArtist);
 
-            NowPlayingBlockTrackMenuItem.Text = isTrkBlocked ? "Unblock track" : "Block track";
-            NowPlayingBlockArtistMenuItem.Text = isArtBlocked ? "Unblock artist" : "Block artist";
+            NowPlayingBlockTrackMenuItem.Text = LocalizationService.GetString(isTrkBlocked ? "Scrobbles_UnblockTrack" : "Scrobbles_BlockTrackText");
+            NowPlayingBlockArtistMenuItem.Text = LocalizationService.GetString(isArtBlocked ? "Scrobbles_UnblockArtist" : "Scrobbles_BlockArtistText");
 
             if (isTrkBlocked || isArtBlocked)
             {
                 NowPlayingBlockIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
-                ToolTipService.SetToolTip(NowPlayingBlockButton, "Blocked");
+                ToolTipService.SetToolTip(NowPlayingBlockButton, LocalizationService.GetString("Status_Blocked"));
             }
             else
             {
                 NowPlayingBlockIcon.ClearValue(FluentIcons.WinUI.SymbolIcon.ForegroundProperty);
-                ToolTipService.SetToolTip(NowPlayingBlockButton, "Block");
+                ToolTipService.SetToolTip(NowPlayingBlockButton, LocalizationService.GetString("Scrobbles_BlockTooltip"));
             }
         }
 

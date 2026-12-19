@@ -41,6 +41,7 @@ namespace FluentScrobbler.Views
             }
 
             ThemeModeComboBox.SelectionChanged -= ThemeMode_SelectionChanged;
+            LanguageComboBox.SelectionChanged -= LanguageComboBox_SelectionChanged;
 
             if (MainWindow.Current != null)
             {
@@ -55,11 +56,21 @@ namespace FluentScrobbler.Views
 
             ThemeModeComboBox.SelectionChanged += ThemeMode_SelectionChanged;
 
+            string savedLanguage = LocalizationService.GetSavedLanguage();
+            LanguageComboBox.SelectionChanged -= LanguageComboBox_SelectionChanged;
+            LanguageComboBox.SelectedIndex = savedLanguage switch
+            {
+                "en-US" => 1,
+                "pt-BR" => 2,
+                _ => 0
+            };
+            LanguageComboBox.SelectionChanged += LanguageComboBox_SelectionChanged;
+
             var mediaService = new WindowsMediaService();
             bool isSendNowPlaying = mediaService.IsSendNowPlayingEnabled();
             SendNowPlayingToggle.Toggled -= SendNowPlayingToggle_Toggled;
             SendNowPlayingToggle.IsOn = isSendNowPlaying;
-            SendNowPlayingStatusText.Text = isSendNowPlaying ? "On" : "Off";
+            SendNowPlayingStatusText.Text = GetToggleStatusText(isSendNowPlaying);
             SendNowPlayingToggle.Toggled += SendNowPlayingToggle_Toggled;
 
             int scrobbleDelayPercentage = mediaService.GetScrobblePercentageThreshold();
@@ -80,13 +91,13 @@ namespace FluentScrobbler.Views
             bool isPrimaryArtistOnly = mediaService.IsPrimaryArtistOnlyEnabled();
             UsePrimaryArtistOnlyToggle.Toggled -= UsePrimaryArtistOnlyToggle_Toggled;
             UsePrimaryArtistOnlyToggle.IsOn = isPrimaryArtistOnly;
-            UsePrimaryArtistOnlyStatusText.Text = isPrimaryArtistOnly ? "On" : "Off";
+            UsePrimaryArtistOnlyStatusText.Text = GetToggleStatusText(isPrimaryArtistOnly);
             UsePrimaryArtistOnlyToggle.Toggled += UsePrimaryArtistOnlyToggle_Toggled;
 
             bool isCleanTrackTitles = mediaService.IsCleanTrackTitlesEnabled();
             CleanTrackTitlesToggle.Toggled -= CleanTrackTitlesToggle_Toggled;
             CleanTrackTitlesToggle.IsOn = isCleanTrackTitles;
-            CleanTrackTitlesStatusText.Text = isCleanTrackTitles ? "On" : "Off";
+            CleanTrackTitlesStatusText.Text = GetToggleStatusText(isCleanTrackTitles);
             CleanTrackTitlesToggle.Toggled += CleanTrackTitlesToggle_Toggled;
 
             CleanTrackTitlesInfoBadge.Visibility = FeatureBadgeService.IsFeatureNew("CleanTrackTitles")
@@ -96,19 +107,19 @@ namespace FluentScrobbler.Views
             bool isStartupEnabled = StartupService.IsStartupEnabled();
             StartOnStartupToggle.Toggled -= StartOnStartupToggle_Toggled;
             StartOnStartupToggle.IsOn = isStartupEnabled;
-            StartOnStartupStatusText.Text = isStartupEnabled ? "On" : "Off";
+            StartOnStartupStatusText.Text = GetToggleStatusText(isStartupEnabled);
             StartOnStartupToggle.Toggled += StartOnStartupToggle_Toggled;
 
             bool isStartMinimized = StartupService.IsStartMinimizedToTrayEnabled();
             StartMinimizedToTrayToggle.Toggled -= StartMinimizedToTrayToggle_Toggled;
             StartMinimizedToTrayToggle.IsOn = isStartMinimized;
-            StartMinimizedToTrayStatusText.Text = isStartMinimized ? "On" : "Off";
+            StartMinimizedToTrayStatusText.Text = GetToggleStatusText(isStartMinimized);
             StartMinimizedToTrayToggle.Toggled += StartMinimizedToTrayToggle_Toggled;
 
             bool isTrayFlyoutEnabled = SettingsService.IsTrayFlyoutEnabled();
             TrayFlyoutToggle.Toggled -= TrayFlyoutToggle_Toggled;
             TrayFlyoutToggle.IsOn = isTrayFlyoutEnabled;
-            TrayFlyoutStatusText.Text = isTrayFlyoutEnabled ? "On" : "Off";
+            TrayFlyoutStatusText.Text = GetToggleStatusText(isTrayFlyoutEnabled);
             TrayFlyoutToggle.Toggled += TrayFlyoutToggle_Toggled;
 
             TrayFlyoutNewBadge.Visibility = FeatureBadgeService.IsFeatureNew("TrayQuickFlyout")
@@ -118,7 +129,7 @@ namespace FluentScrobbler.Views
             bool isDiscordEnabled = SettingsService.GetSetting("DiscordRichPresence") == "true";
             DiscordPresenceToggle.Toggled -= DiscordPresenceToggle_Toggled;
             DiscordPresenceToggle.IsOn = isDiscordEnabled;
-            DiscordPresenceStatusText.Text = isDiscordEnabled ? "On" : "Off";
+            DiscordPresenceStatusText.Text = GetToggleStatusText(isDiscordEnabled);
             DiscordPresenceToggle.Toggled += DiscordPresenceToggle_Toggled;
 
             DiscordPresenceInfoBadge.Visibility = FeatureBadgeService.IsFeatureNew("DiscordRichPresence")
@@ -128,7 +139,7 @@ namespace FluentScrobbler.Views
             bool isLegacyPlayersEnabled = SettingsService.IsLegacyPlayersEnabled();
             LegacyPlayersToggle.Toggled -= LegacyPlayersToggle_Toggled;
             LegacyPlayersToggle.IsOn = isLegacyPlayersEnabled;
-            LegacyPlayersStatusText.Text = isLegacyPlayersEnabled ? "On" : "Off";
+            LegacyPlayersStatusText.Text = GetToggleStatusText(isLegacyPlayersEnabled);
             LegacyPlayersToggle.Toggled += LegacyPlayersToggle_Toggled;
 
             LegacyPlayersInfoBadge.Visibility = FeatureBadgeService.IsFeatureNew("LegacyPlayersSupport")
@@ -154,6 +165,7 @@ namespace FluentScrobbler.Views
             BlockedRulesService.Instance.BlockedRulesChanged -= OnBlockedRulesChanged;
 
             ThemeModeComboBox.SelectionChanged -= ThemeMode_SelectionChanged;
+            LanguageComboBox.SelectionChanged -= LanguageComboBox_SelectionChanged;
             SendNowPlayingToggle.Toggled -= SendNowPlayingToggle_Toggled;
             ScrobbleDelaySlider.ValueChanged -= ScrobbleDelaySlider_ValueChanged;
             MaxWaitTimeSlider.ValueChanged -= MaxWaitTimeSlider_ValueChanged;
@@ -198,7 +210,7 @@ namespace FluentScrobbler.Views
                 {
                     var emptyText = new TextBlock
                     {
-                        Text = "No tracks or artists are currently blocked.",
+                        Text = LocalizationService.GetString("Settings_BlockedEmpty"),
                         Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
                         Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
                     };
@@ -243,7 +255,9 @@ namespace FluentScrobbler.Views
 
                     var typeText = new TextBlock
                     {
-                        Text = rule.Target == BlockedRuleTarget.Track ? "Track" : "Artist",
+                        Text = rule.Target == BlockedRuleTarget.Track
+                            ? LocalizationService.GetString("Settings_RuleTrack")
+                            : LocalizationService.GetString("Settings_RuleArtist"),
                         Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
                         Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
                     };
@@ -267,7 +281,7 @@ namespace FluentScrobbler.Views
                         Content = removeIcon,
                         Tag = rule.Id
                     };
-                    ToolTipService.SetToolTip(removeButton, "Unblock");
+                    ToolTipService.SetToolTip(removeButton, LocalizationService.GetString("Settings_UnblockTooltip"));
                     removeButton.Click += (s, ev) =>
                     {
                         if (s is Button b && b.Tag is string ruleId)
@@ -308,7 +322,7 @@ namespace FluentScrobbler.Views
                 {
                     var emptyText = new TextBlock
                     {
-                        Text = "No media applications detected yet. Play media in any app to list it here.",
+                        Text = LocalizationService.GetString("Settings_SourcesEmpty"),
                         Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"]
                     };
                     SourceAppsStackPanel.Children.Add(emptyText);
@@ -364,7 +378,7 @@ namespace FluentScrobbler.Views
                         Content = removeIcon,
                         Tag = app.AppId
                     };
-                    ToolTipService.SetToolTip(removeButton, "Remove");
+                    ToolTipService.SetToolTip(removeButton, LocalizationService.GetString("Common_Remove"));
                     removeButton.Click += SourceApp_RemoveClicked;
 
                     var rowGrid = new Grid
@@ -409,6 +423,25 @@ namespace FluentScrobbler.Views
             }
         }
 
+        private static string GetToggleStatusText(bool isOn)
+        {
+            return LocalizationService.GetString(isOn ? "Common_On" : "Common_Off");
+        }
+
+        private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (LanguageComboBox?.SelectedItem is ComboBoxItem item && item.Tag is string langCode)
+            {
+                string previous = LocalizationService.GetSavedLanguage();
+                if (!string.Equals(previous, langCode, StringComparison.OrdinalIgnoreCase))
+                {
+                    LocalizationService.SetLanguage(langCode);
+                    LanguageRestartInfoBar.IsOpen = true;
+                    LanguageRestartInfoBar.Visibility = Visibility.Visible;
+                }
+            }
+        }
+
         private void ThemeMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ThemeModeComboBox == null || MainWindow.Current == null) return;
@@ -429,7 +462,7 @@ namespace FluentScrobbler.Views
             if (SendNowPlayingStatusText != null && SendNowPlayingToggle != null)
             {
                 bool isOn = SendNowPlayingToggle.IsOn;
-                SendNowPlayingStatusText.Text = isOn ? "On" : "Off";
+                SendNowPlayingStatusText.Text = GetToggleStatusText(isOn);
                 var mediaService = new WindowsMediaService();
                 mediaService.SetSendNowPlayingEnabled(isOn);
             }
@@ -475,7 +508,7 @@ namespace FluentScrobbler.Views
             if (UsePrimaryArtistOnlyStatusText != null && UsePrimaryArtistOnlyToggle != null)
             {
                 bool isOn = UsePrimaryArtistOnlyToggle.IsOn;
-                UsePrimaryArtistOnlyStatusText.Text = isOn ? "On" : "Off";
+                UsePrimaryArtistOnlyStatusText.Text = GetToggleStatusText(isOn);
                 var mediaService = new WindowsMediaService();
                 mediaService.SetPrimaryArtistOnlyEnabled(isOn);
             }
@@ -486,7 +519,7 @@ namespace FluentScrobbler.Views
             if (CleanTrackTitlesStatusText != null && CleanTrackTitlesToggle != null)
             {
                 bool isOn = CleanTrackTitlesToggle.IsOn;
-                CleanTrackTitlesStatusText.Text = isOn ? "On" : "Off";
+                CleanTrackTitlesStatusText.Text = GetToggleStatusText(isOn);
                 var mediaService = new WindowsMediaService();
                 mediaService.SetCleanTrackTitlesEnabled(isOn);
             }
@@ -497,7 +530,7 @@ namespace FluentScrobbler.Views
             if (StartOnStartupStatusText != null && StartOnStartupToggle != null)
             {
                 bool isOn = StartOnStartupToggle.IsOn;
-                StartOnStartupStatusText.Text = isOn ? "On" : "Off";
+                StartOnStartupStatusText.Text = GetToggleStatusText(isOn);
                 StartupService.SetStartup(isOn);
             }
         }
@@ -507,7 +540,7 @@ namespace FluentScrobbler.Views
             if (StartMinimizedToTrayStatusText != null && StartMinimizedToTrayToggle != null)
             {
                 bool isOn = StartMinimizedToTrayToggle.IsOn;
-                StartMinimizedToTrayStatusText.Text = isOn ? "On" : "Off";
+                StartMinimizedToTrayStatusText.Text = GetToggleStatusText(isOn);
                 StartupService.SetStartMinimizedToTrayEnabled(isOn);
             }
         }
@@ -517,7 +550,7 @@ namespace FluentScrobbler.Views
             if (TrayFlyoutStatusText != null && TrayFlyoutToggle != null)
             {
                 bool isOn = TrayFlyoutToggle.IsOn;
-                TrayFlyoutStatusText.Text = isOn ? "On" : "Off";
+                TrayFlyoutStatusText.Text = GetToggleStatusText(isOn);
                 SettingsService.SetTrayFlyoutEnabled(isOn);
             }
         }
@@ -527,7 +560,7 @@ namespace FluentScrobbler.Views
             if (DiscordPresenceStatusText != null && DiscordPresenceToggle != null)
             {
                 bool on = DiscordPresenceToggle.IsOn;
-                DiscordPresenceStatusText.Text = on ? "On" : "Off";
+                DiscordPresenceStatusText.Text = GetToggleStatusText(on);
                 SettingsService.SetSetting("DiscordRichPresence", on ? "true" : "false");
                 LogService.LogInfo($"[Settings] DiscordPresenceToggle set to {on}");
                 await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
@@ -539,7 +572,7 @@ namespace FluentScrobbler.Views
             if (LegacyPlayersStatusText != null && LegacyPlayersToggle != null)
             {
                 bool on = LegacyPlayersToggle.IsOn;
-                LegacyPlayersStatusText.Text = on ? "On" : "Off";
+                LegacyPlayersStatusText.Text = GetToggleStatusText(on);
                 SettingsService.SetLegacyPlayersEnabled(on);
                 LogService.LogInfo($"[Settings] LegacyPlayersToggle set to {on}");
                 if (on)

@@ -25,8 +25,8 @@
                 </Button>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Open Source Licenses" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
-                    <TextBlock Text="Third-party open-source libraries and components used in Fluent Scrobbler." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <TextBlock x:Uid="Licenses_Title" Text="Open Source Licenses" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
+                    <TextBlock x:Uid="Licenses_Subtitle" Text="Third-party open-source libraries and components used in Fluent Scrobbler." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
                 </StackPanel>
             </Grid>
 

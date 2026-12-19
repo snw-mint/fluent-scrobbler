@@ -111,7 +111,8 @@
                                                    FontSize="15"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    VerticalAlignment="Center" />
-                                    <TextBlock Text="Like track"
+                                    <TextBlock x:Uid="TrayFlyout_LikeTrack"
+                                               Text="Like track"
                                                Style="{ThemeResource BodyTextBlockStyle}"
                                                FontSize="12.5"
                                                VerticalAlignment="Center" />
@@ -132,7 +133,8 @@
                                                    FontSize="15"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    VerticalAlignment="Center" />
-                                    <TextBlock Text="Ignore track"
+                                    <TextBlock x:Uid="TrayFlyout_IgnoreTrack"
+                                               Text="Ignore track"
                                                Style="{ThemeResource BodyTextBlockStyle}"
                                                FontSize="12.5"
                                                VerticalAlignment="Center" />
@@ -154,6 +156,7 @@
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    VerticalAlignment="Center" />
                                     <TextBlock x:Name="BlockTrackText"
+                                               x:Uid="TrayFlyout_BlockTrack"
                                                Text="Block track"
                                                Style="{ThemeResource BodyTextBlockStyle}"
                                                FontSize="12.5"
@@ -194,6 +197,7 @@
                         </StackPanel>
 
                         <Button x:Name="SettingsButton"
+                                x:Uid="TrayFlyout_SettingsButton"
                                 Grid.Column="1"
                                 Style="{ThemeResource SubtleButtonStyle}"
                                 Width="28"

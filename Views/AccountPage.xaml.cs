@@ -105,7 +105,7 @@ namespace FluentScrobbler.Views
                         _currentAuthToken = null;
                         _dataLoaded = false;
                         var (username, _) = _lastFmService.GetUserSession();
-                        NotificationService.ShowAuthSuccessNotification(username ?? "User");
+                        NotificationService.ShowAuthSuccessNotification(username ?? LocalizationService.GetString("Common_User"));
 
                         this.DispatcherQueue?.TryEnqueue(async () =>
                         {
@@ -128,13 +128,13 @@ namespace FluentScrobbler.Views
                 _currentAuthToken = null;
                 _dataLoaded = false;
                 var (username, _) = _lastFmService.GetUserSession();
-                NotificationService.ShowAuthSuccessNotification(username ?? "User");
+                NotificationService.ShowAuthSuccessNotification(username ?? LocalizationService.GetString("Common_User"));
                 await LoadAccountStateAsync();
             }
             else
             {
-                AccountSubtitleText.Text = "Waiting for Last.fm authorization in browser...";
-                ActionButtonText.Text = "Connect";
+                AccountSubtitleText.Text = LocalizationService.GetString("Account_WaitingLastFmAuth");
+                ActionButtonText.Text = LocalizationService.GetString("Account_ConnectText");
             }
         }
 
@@ -154,8 +154,8 @@ namespace FluentScrobbler.Views
                 if (isLbLoggedIn) connectedNames.Add("ListenBrainz");
                 if (isLastFmLoggedIn) connectedNames.Add("Last.fm");
 
-                AccountTitleText.Text = lbUsername ?? lfmUsername ?? "Connected User";
-                AccountSubtitleText.Text = $"Connected to {string.Join(" • ", connectedNames)}";
+                AccountTitleText.Text = lbUsername ?? lfmUsername ?? LocalizationService.GetString("Account_ConnectedUser");
+                AccountSubtitleText.Text = LocalizationService.Format("Account_ConnectedTo", string.Join(" • ", connectedNames));
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
                 UserAvatarPicture.DisplayName = AccountTitleText.Text;
@@ -163,14 +163,14 @@ namespace FluentScrobbler.Views
 
                 ConnectDropDownButton.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
                 ConnectDropDownButton.IsEnabled = true;
-                ActionButtonText.Text = "Accounts";
+                ActionButtonText.Text = LocalizationService.GetString("Account_AccountsButton");
                 ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Link;
                 _dataLoaded = true;
             }
             else
             {
-                AccountTitleText.Text = "Connect an Account";
-                AccountSubtitleText.Text = "Not connected";
+                AccountTitleText.Text = LocalizationService.GetString("Account_ConnectTitleText");
+                AccountSubtitleText.Text = LocalizationService.GetString("Account_NotConnectedText");
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
                 UserAvatarPicture.ProfilePicture = null;
@@ -179,25 +179,25 @@ namespace FluentScrobbler.Views
 
                 ConnectDropDownButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
                 ConnectDropDownButton.IsEnabled = true;
-                ActionButtonText.Text = "Connect";
+                ActionButtonText.Text = LocalizationService.GetString("Account_ConnectText");
                 ActionButtonIcon.Symbol = FluentIcons.Common.Symbol.Link;
             }
 
             ListenBrainzMenuItem.Text = isLbLoggedIn
-                ? $"Disconnect ListenBrainz ({lbUsername})"
-                : "Connect ListenBrainz";
+                ? LocalizationService.Format("Account_DisconnectListenBrainz", lbUsername ?? string.Empty)
+                : LocalizationService.GetString("Account_ConnectListenBrainzText");
 
             LastFmMenuItem.Text = isLastFmLoggedIn
-                ? $"Disconnect Last.fm ({lfmUsername})"
-                : (string.IsNullOrEmpty(_currentAuthToken) ? "Connect Last.fm" : "Complete Last.fm Login");
+                ? LocalizationService.Format("Account_DisconnectLastFm", lfmUsername ?? string.Empty)
+                : LocalizationService.GetString(string.IsNullOrEmpty(_currentAuthToken) ? "Account_ConnectLastFmText" : "Account_CompleteLastFmLogin");
 
             if (ExportConfigButton != null) ExportConfigButton.IsEnabled = isAnyLoggedIn;
             if (ImportConfigButton != null) ImportConfigButton.IsEnabled = isAnyLoggedIn;
             if (ConfigBackupDescription != null)
             {
-                ConfigBackupDescription.Text = isAnyLoggedIn
-                    ? "Export your settings to a JSON file or import existing preferences."
-                    : "Connect an account to export or import your application settings.";
+                ConfigBackupDescription.Text = LocalizationService.GetString(isAnyLoggedIn
+                    ? "Account_BackupDescConnected"
+                    : "Account_BackupDescDisconnectedText");
             }
 
             return Task.CompletedTask;
@@ -281,8 +281,8 @@ namespace FluentScrobbler.Views
 
             var tokenInput = new PasswordBox
             {
-                Header = "User Token",
-                PlaceholderText = "Paste your ListenBrainz User Token"
+                Header = LocalizationService.GetString("Account_TokenHeader"),
+                PlaceholderText = LocalizationService.GetString("Account_TokenPlaceholder")
             };
 
             var errorText = new TextBlock
@@ -295,7 +295,7 @@ namespace FluentScrobbler.Views
 
             var tokenLink = new HyperlinkButton
             {
-                Content = "Get your User Token on ListenBrainz",
+                Content = LocalizationService.GetString("Account_GetTokenLink"),
                 NavigateUri = new Uri("https://listenbrainz.org/settings/"),
                 Padding = new Thickness(0)
             };
@@ -303,7 +303,7 @@ namespace FluentScrobbler.Views
             var contentPanel = new StackPanel { Spacing = 10 };
             contentPanel.Children.Add(new TextBlock
             {
-                Text = "Enter your ListenBrainz User Token to scrobble and load your listening history.",
+                Text = LocalizationService.GetString("Account_ListenBrainzDialogDesc"),
                 Style = (Style)Application.Current.Resources["BodyTextBlockStyle"],
                 Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
                 TextWrapping = TextWrapping.Wrap
@@ -314,10 +314,10 @@ namespace FluentScrobbler.Views
 
             var dialog = new ContentDialog
             {
-                Title = "Connect ListenBrainz",
+                Title = LocalizationService.GetString("Account_ConnectListenBrainzText"),
                 Content = contentPanel,
-                PrimaryButtonText = "Connect",
-                CloseButtonText = "Cancel",
+                PrimaryButtonText = LocalizationService.GetString("Account_ConnectText"),
+                CloseButtonText = LocalizationService.GetString("Common_Cancel"),
                 DefaultButton = ContentDialogButton.Primary,
                 IsPrimaryButtonEnabled = false,
                 XamlRoot = this.XamlRoot
@@ -344,7 +344,7 @@ namespace FluentScrobbler.Views
                     else
                     {
                         args.Cancel = true;
-                        errorText.Text = errorMessage ?? "Invalid user token.";
+                        errorText.Text = errorMessage ?? LocalizationService.GetString("Account_InvalidToken");
                         errorText.Visibility = Visibility.Visible;
                         dialog.IsPrimaryButtonEnabled = true;
                         tokenInput.IsEnabled = true;
@@ -392,7 +392,7 @@ namespace FluentScrobbler.Views
                             _currentAuthToken = null;
                             _dataLoaded = false;
                             var (u, _) = _lastFmService.GetUserSession();
-                            NotificationService.ShowAuthSuccessNotification(u ?? "User");
+                            NotificationService.ShowAuthSuccessNotification(u ?? LocalizationService.GetString("Common_User"));
                             await LoadAccountStateAsync();
                             return;
                         }
@@ -402,15 +402,15 @@ namespace FluentScrobbler.Views
 
                     if (!string.IsNullOrEmpty(_currentAuthToken))
                     {
-                        AccountSubtitleText.Text = "Authorize Last.fm in browser...";
-                        LastFmMenuItem.Text = "Complete Last.fm Login";
+                        AccountSubtitleText.Text = LocalizationService.GetString("Account_AuthorizeLastFmBrowser");
+                        LastFmMenuItem.Text = LocalizationService.GetString("Account_CompleteLastFmLogin");
                         await _lastFmService.OpenAuthPageInBrowserAsync(_currentAuthToken);
                         StartAuthPolling(_currentAuthToken);
                     }
                     else
                     {
-                        AccountSubtitleText.Text = "Failed to request Last.fm token. Please try again.";
-                        LastFmMenuItem.Text = "Retry Last.fm Login";
+                        AccountSubtitleText.Text = LocalizationService.GetString("Account_LastFmTokenFailed");
+                        LastFmMenuItem.Text = LocalizationService.GetString("Account_RetryLastFmLogin");
                         _currentAuthToken = null;
                     }
                 }
@@ -430,14 +430,16 @@ namespace FluentScrobbler.Views
 
             if (pendingCount <= 0)
             {
-                OfflineCacheStatusDescription.Text = "No scrobbles pending in offline cache.";
+                OfflineCacheStatusDescription.Text = LocalizationService.GetString("Account_OfflineCacheEmptyText");
                 if (SyncNowButton != null) SyncNowButton.IsEnabled = false;
                 if (ClearCacheButton != null) ClearCacheButton.IsEnabled = false;
             }
             else
             {
-                string itemText = pendingCount == 1 ? "1 scrobble" : $"{pendingCount} scrobbles";
-                OfflineCacheStatusDescription.Text = $"{itemText} saved locally awaiting internet connection.";
+                string itemText = pendingCount == 1
+                    ? LocalizationService.GetString("Common_OneScrobble")
+                    : LocalizationService.Format("Common_ManyScrobbles", pendingCount);
+                OfflineCacheStatusDescription.Text = LocalizationService.Format("Account_OfflineCachePending", itemText);
                 if (SyncNowButton != null) SyncNowButton.IsEnabled = true;
                 if (ClearCacheButton != null) ClearCacheButton.IsEnabled = true;
             }
@@ -454,10 +456,10 @@ namespace FluentScrobbler.Views
         {
             var dialog = new ContentDialog
             {
-                Title = "Clear Offline Cache?",
-                Content = "Are you sure you want to permanently delete all locally saved scrobbles?",
-                PrimaryButtonText = "Clear",
-                CloseButtonText = "Cancel",
+                Title = LocalizationService.GetString("Account_ClearCacheDialogTitle"),
+                Content = LocalizationService.GetString("Account_ClearCacheDialogContent"),
+                PrimaryButtonText = LocalizationService.GetString("Common_Clear"),
+                CloseButtonText = LocalizationService.GetString("Common_Cancel"),
                 DefaultButton = ContentDialogButton.Close,
                 XamlRoot = this.XamlRoot
             };
@@ -491,18 +493,20 @@ namespace FluentScrobbler.Views
             try
             {
                 int localCount = await LocalHistoryService.Instance.GetTotalCountAsync();
-                string countLabel = localCount == 1 ? "1 local scrobble" : $"{localCount:N0} local scrobbles";
+                string countLabel = localCount == 1
+                    ? LocalizationService.GetString("Account_OneLocalScrobble")
+                    : LocalizationService.Format("Account_ManyLocalScrobbles", $"{localCount:N0}");
 
                 var includeHistoryCheckBox = new CheckBox
                 {
-                    Content = $"Include local scrobble history & loved tracks ({countLabel})",
+                    Content = LocalizationService.Format("Account_IncludeLocalHistory", countLabel),
                     IsChecked = true
                 };
 
                 var optionsPanel = new StackPanel { Spacing = 10 };
                 optionsPanel.Children.Add(new TextBlock
                 {
-                    Text = "Export your settings, media source filters, and blocked rules to a backup JSON file.",
+                    Text = LocalizationService.GetString("Account_ExportDialogDesc"),
                     Style = (Style)Application.Current.Resources["BodyTextBlockStyle"],
                     Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
                     TextWrapping = TextWrapping.Wrap
@@ -511,10 +515,10 @@ namespace FluentScrobbler.Views
 
                 var optionsDialog = new ContentDialog
                 {
-                    Title = "Export Backup",
+                    Title = LocalizationService.GetString("Account_ExportDialogTitle"),
                     Content = optionsPanel,
-                    PrimaryButtonText = "Continue",
-                    CloseButtonText = "Cancel",
+                    PrimaryButtonText = LocalizationService.GetString("Common_Continue"),
+                    CloseButtonText = LocalizationService.GetString("Common_Cancel"),
                     DefaultButton = ContentDialogButton.Primary,
                     XamlRoot = this.XamlRoot
                 };
@@ -534,7 +538,7 @@ namespace FluentScrobbler.Views
                 }
 
                 savePicker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
-                savePicker.FileTypeChoices.Add("JSON File", new List<string> { ".json" });
+                savePicker.FileTypeChoices.Add(LocalizationService.GetString("Account_JsonFileType"), new List<string> { ".json" });
                 savePicker.SuggestedFileName = $"FluentScrobbler-Backup-{DateTime.Now:yyyyMMdd}.json";
 
                 var file = await savePicker.PickSaveFileAsync();
@@ -544,9 +548,9 @@ namespace FluentScrobbler.Views
 
                     var dialog = new ContentDialog
                     {
-                        Title = "Backup Exported",
-                        Content = $"Your backup was successfully exported to:\n{file.Path}",
-                        CloseButtonText = "OK",
+                        Title = LocalizationService.GetString("Account_ExportSuccessTitle"),
+                        Content = LocalizationService.Format("Account_ExportSuccessContent", file.Path),
+                        CloseButtonText = LocalizationService.GetString("Common_Ok"),
                         DefaultButton = ContentDialogButton.Close,
                         XamlRoot = this.XamlRoot
                     };
@@ -558,9 +562,9 @@ namespace FluentScrobbler.Views
                 LogService.LogError("[Export Settings Error]", ex);
                 var errorDialog = new ContentDialog
                 {
-                    Title = "Export Failed",
-                    Content = $"Could not export settings: {ex.Message}",
-                    CloseButtonText = "OK",
+                    Title = LocalizationService.GetString("Account_ExportFailedTitle"),
+                    Content = LocalizationService.Format("Account_ExportFailedContent", ex.Message),
+                    CloseButtonText = LocalizationService.GetString("Common_Ok"),
                     DefaultButton = ContentDialogButton.Close,
                     XamlRoot = this.XamlRoot
                 };
@@ -587,10 +591,10 @@ namespace FluentScrobbler.Views
                 {
                     var confirmDialog = new ContentDialog
                     {
-                        Title = "Import Settings?",
-                        Content = "Importing settings will overwrite your current application preferences. Do you wish to continue?",
-                        PrimaryButtonText = "Import",
-                        CloseButtonText = "Cancel",
+                        Title = LocalizationService.GetString("Account_ImportConfirmTitle"),
+                        Content = LocalizationService.GetString("Account_ImportConfirmContent"),
+                        PrimaryButtonText = LocalizationService.GetString("Account_ImportText"),
+                        CloseButtonText = LocalizationService.GetString("Common_Cancel"),
                         DefaultButton = ContentDialogButton.Close,
                         XamlRoot = this.XamlRoot
                     };
@@ -603,9 +607,9 @@ namespace FluentScrobbler.Views
                         {
                             var successDialog = new ContentDialog
                             {
-                                Title = "Settings Imported",
-                                Content = "Settings were imported successfully! You may need to restart the application for all changes to take full effect.",
-                                CloseButtonText = "OK",
+                                Title = LocalizationService.GetString("Account_ImportSuccessTitle"),
+                                Content = LocalizationService.GetString("Account_ImportSuccessContent"),
+                                CloseButtonText = LocalizationService.GetString("Common_Ok"),
                                 DefaultButton = ContentDialogButton.Close,
                                 XamlRoot = this.XamlRoot
                             };
@@ -615,9 +619,9 @@ namespace FluentScrobbler.Views
                         {
                             var failDialog = new ContentDialog
                             {
-                                Title = "Import Failed",
-                                Content = "The selected file is not a valid Fluent Scrobbler settings backup or is corrupted.",
-                                CloseButtonText = "OK",
+                                Title = LocalizationService.GetString("Account_ImportFailedTitle"),
+                                Content = LocalizationService.GetString("Account_ImportInvalidFile"),
+                                CloseButtonText = LocalizationService.GetString("Common_Ok"),
                                 DefaultButton = ContentDialogButton.Close,
                                 XamlRoot = this.XamlRoot
                             };
@@ -631,9 +635,9 @@ namespace FluentScrobbler.Views
                 LogService.LogError("[Import Settings Error]", ex);
                 var errorDialog = new ContentDialog
                 {
-                    Title = "Import Failed",
-                    Content = $"Could not import settings: {ex.Message}",
-                    CloseButtonText = "OK",
+                    Title = LocalizationService.GetString("Account_ImportFailedTitle"),
+                    Content = LocalizationService.Format("Account_ImportFailedContent", ex.Message),
+                    CloseButtonText = LocalizationService.GetString("Common_Ok"),
                     DefaultButton = ContentDialogButton.Close,
                     XamlRoot = this.XamlRoot
                 };

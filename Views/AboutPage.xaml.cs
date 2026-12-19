@@ -22,7 +22,7 @@ namespace FluentScrobbler.Views
         {
             AppVersionText.Text = AppInfoService.FormattedVersion;
             OsVersionText.Text = RuntimeInformation.OSDescription;
-            ArchitectureText.Text = $"{RuntimeInformation.OSArchitecture} (Process: {RuntimeInformation.ProcessArchitecture})";
+            ArchitectureText.Text = LocalizationService.Format("About_ArchitectureValue", RuntimeInformation.OSArchitecture, RuntimeInformation.ProcessArchitecture);
             RuntimeVersionText.Text = RuntimeInformation.FrameworkDescription;
 
             UpdateService.Instance.UpdateStatusChanged += OnUpdateStatusChanged;
@@ -55,7 +55,7 @@ namespace FluentScrobbler.Views
                 UpdateNowButton.Visibility = Visibility.Collapsed;
                 CheckNowButton.Visibility = Visibility.Visible;
                 CheckNowButton.IsEnabled = true;
-                CheckNowButton.Content = "Check now";
+                CheckNowButton.Content = LocalizationService.GetString("About_CheckNowText");
             }
         }
 
@@ -64,7 +64,7 @@ namespace FluentScrobbler.Views
             try
             {
                 CheckNowButton.IsEnabled = false;
-                CheckNowButton.Content = "Checking...";
+                CheckNowButton.Content = LocalizationService.GetString("About_Checking");
                 LogService.LogInfo("[AboutPage] User requested manual update check.");
                 await UpdateService.Instance.CheckForUpdatesAsync(force: true);
                 UpdateStatusUi();
@@ -73,7 +73,7 @@ namespace FluentScrobbler.Views
             {
                 LogService.LogError("[AboutPage] Error during manual update check", ex);
                 CheckNowButton.IsEnabled = true;
-                CheckNowButton.Content = "Check now";
+                CheckNowButton.Content = LocalizationService.GetString("About_CheckNowText");
             }
         }
 
@@ -107,9 +107,9 @@ namespace FluentScrobbler.Views
             dp.SetText(info);
             Clipboard.SetContent(dp);
 
-            CopyButtonText.Text = "Copied to Clipboard!";
+            CopyButtonText.Text = LocalizationService.GetString("About_Copied");
             await Task.Delay(2000);
-            CopyButtonText.Text = "Copy System Info for Bug Report";
+            CopyButtonText.Text = LocalizationService.GetString("About_CopySystemInfoText");
         }
 
         private void OpenLicensesButton_Click(object sender, RoutedEventArgs e)

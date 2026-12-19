@@ -22,10 +22,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Spacing="4">
-                    <TextBlock x:Name="DashboardTitleText" Text="Dashboard" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
-                    <TextBlock x:Name="DashboardSubtitleText" Text="Welcome back! Here is a summary of your activity today." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DashboardTitleText" x:Uid="Home_Title" Text="Dashboard" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
+                    <TextBlock x:Name="DashboardSubtitleText" x:Uid="Home_Subtitle" Text="Welcome back! Here is a summary of your activity today." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
                 <Button x:Name="RefreshButton"
+                        x:Uid="Home_RefreshButton"
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         ToolTipService.ToolTip="Refresh dashboard"
@@ -33,13 +34,14 @@
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ic:SymbolIcon x:Name="RefreshIcon" Symbol="ArrowSync" FontSize="16" />
                         <ProgressRing x:Name="RefreshRing" Width="14" Height="14" IsActive="False" Visibility="Collapsed" />
-                        <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                        <TextBlock x:Uid="Common_Refresh" Text="Refresh" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </Grid>
 
             <InfoBar
                 x:Name="OfflineStatusInfoBar"
+                x:Uid="Home_OfflineBanner"
                 IsOpen="False"
                 Visibility="Collapsed"
                 Severity="Warning"
@@ -47,12 +49,13 @@
                 Message="Connection lost. Your scrobbles are being saved locally and will sync automatically once you are back online."
                 IsClosable="False">
                 <InfoBar.ActionButton>
-                    <Button x:Name="ForceSyncButton" Content="Force Sync" Click="ForceSyncButton_Click" />
+                    <Button x:Name="ForceSyncButton" x:Uid="Home_ForceSyncButton" Content="Force Sync" Click="ForceSyncButton_Click" />
                 </InfoBar.ActionButton>
             </InfoBar>
 
             <InfoBar
                 x:Name="NewSourceInfoBar"
+                x:Uid="Home_NewSourceBanner"
                 IsOpen="False"
                 Visibility="Collapsed"
                 Severity="Informational"
@@ -61,7 +64,7 @@
                 IsClosable="True"
                 Closed="NewSourceInfoBar_Closed">
                 <InfoBar.ActionButton>
-                    <Button Content="Configure" Click="ConfigureSourceButton_Click" />
+                    <Button x:Uid="Home_ConfigureButton" Content="Configure" Click="ConfigureSourceButton_Click" />
                 </InfoBar.ActionButton>
             </InfoBar>
 
@@ -77,10 +80,10 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon Symbol="MusicNote1" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="Scrobbles Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                            <TextBlock x:Uid="Home_ScrobblesTodayTitle" Text="Scrobbles Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
                         <TextBlock x:Name="ScrobblesTodayText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
-                        <TextBlock x:Name="ScrobblesTodaySubtext" Text="Scrobbled today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="ScrobblesTodaySubtext" x:Uid="Home_ScrobblesTodaySub" Text="Scrobbled today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
 
@@ -88,10 +91,10 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon Symbol="Timer" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="Minutes Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                            <TextBlock x:Uid="Home_MinutesTodayTitle" Text="Minutes Today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
                         <TextBlock x:Name="MinutesTodayText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
-                        <TextBlock x:Name="MinutesTodaySubtext" Text="Estimated listening time" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="MinutesTodaySubtext" x:Uid="Home_MinutesTodaySub" Text="Estimated listening time" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
 
@@ -99,10 +102,10 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon x:Name="VibeCardIcon" Symbol="Sparkle" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock x:Name="VibeCardTitleText" Text="Today's Vibe" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                            <TextBlock x:Name="VibeCardTitleText" x:Uid="Home_VibeTitle" Text="Today's Vibe" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
                         <TextBlock x:Name="TodayVibeText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
-                        <TextBlock x:Name="TodayVibeSubtext" Text="Top genre today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="TodayVibeSubtext" x:Uid="Home_VibeSub" Text="Top genre today" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
 
@@ -110,18 +113,19 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ic:SymbolIcon Symbol="DataHistogram" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="Total Scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                            <TextBlock x:Uid="Home_TotalScrobblesTitle" Text="Total Scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                         </StackPanel>
                         <TextBlock x:Name="ScrobblesTotalText" Text="00" Style="{ThemeResource TitleLargeTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
-                        <TextBlock x:Name="ScrobblesTotalSubtext" Text="Lifetime scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="ScrobblesTotalSubtext" x:Uid="Home_TotalScrobblesSub" Text="Lifetime scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" TextWrapping="NoWrap" />
                     </StackPanel>
                 </Border>
             </Grid>
 
             <StackPanel x:Name="NowPlayingPanel" Spacing="12" Visibility="Collapsed">
-                <TextBlock Text="Now Playing" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
+                <TextBlock x:Uid="Common_NowPlaying" Text="Now Playing" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
 
                 <Border x:Name="NowPlayingCard"
+                        x:Uid="Home_NowPlayingCard"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
@@ -166,7 +170,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Recent Scrobbles" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="0" x:Uid="Home_RecentScrobbles" Text="Recent Scrobbles" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <Button x:Name="ViewAllScrobblesButton"
                             Grid.Column="1"
                             Style="{ThemeResource SubtleButtonStyle}"
@@ -174,7 +178,7 @@
                             VerticalAlignment="Center"
                             Click="ViewAllScrobblesButton_Click">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="See all" Style="{ThemeResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+                            <TextBlock x:Uid="Home_SeeAll" Text="See all" Style="{ThemeResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
                             <ic:SymbolIcon Symbol="ChevronRight" FontSize="14" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
@@ -220,8 +224,8 @@
                                           Opacity="0.9" />
                                 </Canvas>
                             </Viewbox>
-                            <TextBlock Text="Nothing listened yet" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                            <TextBlock Text="Your recent scrobbles will appear here as soon as you start listening." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+                            <TextBlock x:Uid="Common_EmptyTitle" Text="Nothing listened yet" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock x:Uid="Common_EmptySubtitle" Text="Your recent scrobbles will appear here as soon as you start listening." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
                         </StackPanel>
                     </Border>
                     <StackPanel x:Name="RecentScrobblesContainer" Spacing="8" VerticalAlignment="Top" Visibility="Collapsed" />
@@ -229,7 +233,7 @@
             </StackPanel>
 
             <StackPanel Spacing="12">
-                <TextBlock Text="Quick Actions" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
+                <TextBlock x:Uid="Home_QuickActions" Text="Quick Actions" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
 
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -247,8 +251,8 @@
                             </Grid.ColumnDefinitions>
                             <ic:SymbolIcon Grid.Column="0" Symbol="History" FontSize="24" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Recent Scrobbles" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="Check history &amp; scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Uid="Home_QuickScrobblesTitle" Text="Recent Scrobbles" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Uid="Home_QuickScrobblesDesc" Text="Check history &amp; scrobbles" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <ic:SymbolIcon Grid.Column="2" Symbol="ChevronRight" FontSize="16" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                         </Grid>
@@ -263,8 +267,8 @@
                             </Grid.ColumnDefinitions>
                             <ic:SymbolIcon Grid.Column="0" Symbol="Settings" FontSize="24" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="General Settings" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="Scrobbling &amp; system preferences" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Uid="Home_QuickSettingsTitle" Text="General Settings" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Uid="Home_QuickSettingsDesc" Text="Scrobbling &amp; system preferences" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <ic:SymbolIcon Grid.Column="2" Symbol="ChevronRight" FontSize="16" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                         </Grid>
@@ -279,8 +283,8 @@
                             </Grid.ColumnDefinitions>
                             <ic:SymbolIcon Grid.Column="0" Symbol="Info" FontSize="24" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="About" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="Application info &amp; version" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Uid="Home_QuickAboutTitle" Text="About" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Uid="Home_QuickAboutDesc" Text="Application info &amp; version" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <ic:SymbolIcon Grid.Column="2" Symbol="ChevronRight" FontSize="16" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                         </Grid>

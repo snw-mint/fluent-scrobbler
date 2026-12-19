@@ -23,10 +23,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Spacing="4">
-                    <TextBlock Text="Scrobbles" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
-                    <TextBlock Text="Your recent listening history and current playing track" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Uid="Scrobbles_Title" Text="Scrobbles" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
+                    <TextBlock x:Uid="Scrobbles_Subtitle" Text="Your recent listening history and current playing track" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
                 <Button x:Name="RefreshButton"
+                        x:Uid="Scrobbles_RefreshButton"
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         ToolTipService.ToolTip="Refresh scrobbles"
@@ -34,13 +35,13 @@
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ic:SymbolIcon x:Name="RefreshIcon" Symbol="ArrowSync" FontSize="16" />
                         <ProgressRing x:Name="RefreshRing" Width="14" Height="14" IsActive="False" Visibility="Collapsed" />
-                        <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                        <TextBlock x:Uid="Common_Refresh" Text="Refresh" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </Grid>
 
             <StackPanel x:Name="NowPlayingPanel" Spacing="12" Visibility="Collapsed">
-                <TextBlock Text="Now Playing" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
+                <TextBlock x:Uid="Common_NowPlaying" Text="Now Playing" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
 
                 <Border x:Name="NowPlayingCard" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
                     <Grid ColumnSpacing="20">
@@ -71,6 +72,7 @@
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                             <Button x:Name="NowPlayingBlockButton"
+                                    x:Uid="Scrobbles_BlockButton"
                                     Style="{ThemeResource SubtleButtonStyle}"
                                     ToolTipService.ToolTip="Block"
                                     Padding="8">
@@ -78,15 +80,18 @@
                                 <Button.Flyout>
                                     <MenuFlyout>
                                         <MenuFlyoutItem x:Name="NowPlayingBlockTrackMenuItem"
+                                                        x:Uid="Scrobbles_BlockTrack"
                                                         Text="Block track"
                                                         Click="NowPlayingBlockTrackMenuItem_Click" />
                                         <MenuFlyoutItem x:Name="NowPlayingBlockArtistMenuItem"
+                                                        x:Uid="Scrobbles_BlockArtist"
                                                         Text="Block artist"
                                                         Click="NowPlayingBlockArtistMenuItem_Click" />
                                     </MenuFlyout>
                                 </Button.Flyout>
                             </Button>
                             <Button x:Name="NowPlayingIgnoreButton"
+                                    x:Uid="Scrobbles_IgnoreButton"
                                     Style="{ThemeResource SubtleButtonStyle}"
                                     ToolTipService.ToolTip="Ignore this scrobble"
                                     Padding="8"
@@ -94,6 +99,7 @@
                                 <ic:SymbolIcon x:Name="NowPlayingIgnoreIcon" Symbol="SubtractCircle" IconVariant="Regular" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Button>
                             <Button x:Name="NowPlayingLikeButton"
+                                    x:Uid="Scrobbles_LikeButton"
                                     VerticalAlignment="Center"
                                     Visibility="Collapsed"
                                     Style="{ThemeResource SubtleButtonStyle}"
@@ -108,12 +114,12 @@
             </StackPanel>
 
             <StackPanel Spacing="12">
-                <TextBlock Text="Recent History" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
+                <TextBlock x:Uid="Scrobbles_RecentHistory" Text="Recent History" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
 
                 <Grid MinHeight="240">
                     <StackPanel x:Name="LoadingContainer" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
                         <ProgressRing x:Name="LoadingRing" IsActive="False" Width="32" Height="32" HorizontalAlignment="Center" />
-                        <TextBlock Text="Loading scrobbles..." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
+                        <TextBlock x:Uid="Scrobbles_Loading" Text="Loading scrobbles..." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
                     </StackPanel>
 
                     <Border x:Name="EmptyScrobblesContainer"
@@ -156,8 +162,8 @@
                                           Opacity="0.9" />
                                 </Canvas>
                             </Viewbox>
-                            <TextBlock Text="Nothing listened yet" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                            <TextBlock Text="Your recent scrobbles will appear here as soon as you start listening." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+                            <TextBlock x:Uid="Common_EmptyTitle" Text="Nothing listened yet" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock x:Uid="Common_EmptySubtitle" Text="Your recent scrobbles will appear here as soon as you start listening." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
                         </StackPanel>
                     </Border>
 

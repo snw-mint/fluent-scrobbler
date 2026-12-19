@@ -266,7 +266,7 @@ namespace FluentScrobbler.Services
             string cleanToken = token.Trim();
             if (string.IsNullOrWhiteSpace(cleanToken))
             {
-                return (false, null, "User token cannot be empty.");
+                return (false, null, LocalizationService.GetString("Account_TokenEmpty"));
             }
 
             try
@@ -292,14 +292,14 @@ namespace FluentScrobbler.Services
                 }
 
                 string errorMsg = root.TryGetProperty("message", out var msgProp)
-                    ? msgProp.GetString() ?? "Invalid user token."
-                    : "Invalid user token.";
+                    ? msgProp.GetString() ?? LocalizationService.GetString("Account_InvalidToken")
+                    : LocalizationService.GetString("Account_InvalidToken");
                 return (false, null, errorMsg);
             }
             catch (Exception ex)
             {
                 LogService.LogError("[ListenBrainz] Failed to validate token", ex);
-                return (false, null, "Network error validating token. Please try again.");
+                return (false, null, LocalizationService.GetString("Account_TokenNetworkError"));
             }
         }
 

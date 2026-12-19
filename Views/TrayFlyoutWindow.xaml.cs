@@ -327,7 +327,9 @@ namespace FluentScrobbler.Views
             {
                 ActionsContainer.Visibility = Visibility.Visible;
                 SetTrackTitle(current.Track);
-                ArtistNameText.Text = !string.IsNullOrWhiteSpace(current.Artist) ? current.Artist : "Unknown artist";
+                ArtistNameText.Text = !string.IsNullOrWhiteSpace(current.Artist)
+                    ? current.Artist
+                    : LocalizationService.GetString("TrayFlyout_UnknownArtist");
 
                 bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
                 LikeTrackButton.Visibility = isLbLoggedIn ? Visibility.Visible : Visibility.Collapsed;
@@ -347,43 +349,43 @@ namespace FluentScrobbler.Views
                 bool isTrackBlocked = BlockedRulesService.Instance.IsTrackBlocked(current.Track);
                 if (isTrackBlocked)
                 {
-                    BlockTrackText.Text = "Unblock track";
+                    BlockTrackText.Text = LocalizationService.GetString("Scrobbles_UnblockTrack");
                     BlockTrackIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
                 }
                 else
                 {
-                    BlockTrackText.Text = "Block track";
+                    BlockTrackText.Text = LocalizationService.GetString("Scrobbles_BlockTrackText");
                     BlockTrackIcon.ClearValue(FluentIcons.WinUI.SymbolIcon.ForegroundProperty);
                 }
 
                 if (isBlocked || _lastScrobbleStatus == ScrobbleStatus.Blocked)
                 {
-                    StatusText.Text = "Blocked";
+                    StatusText.Text = LocalizationService.GetString("Status_Blocked");
                     StatusText.Foreground = IgnoreUiHelper.IgnoreRedBrush;
                 }
                 else if (isIgnored)
                 {
-                    StatusText.Text = "Ignored";
+                    StatusText.Text = LocalizationService.GetString("Status_Ignored");
                     StatusText.Foreground = IgnoreUiHelper.IgnoreRedBrush;
                 }
                 else if (OfflineCacheWorker.Instance.OfflineMode)
                 {
-                    StatusText.Text = "Offline";
+                    StatusText.Text = LocalizationService.GetString("Status_Offline");
                     ApplySecondaryStatusBrush();
                 }
                 else if (hasScrobbled || _lastScrobbleStatus == ScrobbleStatus.Sent)
                 {
-                    StatusText.Text = "Sent";
+                    StatusText.Text = LocalizationService.GetString("Status_Sent");
                     ApplySecondaryStatusBrush();
                 }
                 else if (_lastScrobbleStatus == ScrobbleStatus.Error)
                 {
-                    StatusText.Text = "Error";
+                    StatusText.Text = LocalizationService.GetString("Status_Error");
                     StatusText.Foreground = IgnoreUiHelper.IgnoreRedBrush;
                 }
                 else
                 {
-                    StatusText.Text = "Listening";
+                    StatusText.Text = LocalizationService.GetString("Status_Listening");
                     ApplySecondaryStatusBrush();
                 }
             }
@@ -391,17 +393,17 @@ namespace FluentScrobbler.Views
             {
                 _lastRemoteLoveCheckKey = string.Empty;
                 ActionsContainer.Visibility = Visibility.Collapsed;
-                SetTrackTitle("No track playing");
+                SetTrackTitle(LocalizationService.GetString("TrayFlyout_NoTrack"));
                 ArtistNameText.Text = "Fluent Scrobbler";
 
                 if (OfflineCacheWorker.Instance.OfflineMode)
                 {
-                    StatusText.Text = "Offline";
+                    StatusText.Text = LocalizationService.GetString("Status_Offline");
                     ApplySecondaryStatusBrush();
                 }
                 else
                 {
-                    StatusText.Text = "Idle";
+                    StatusText.Text = LocalizationService.GetString("Status_Idle");
                     ApplySecondaryStatusBrush();
                 }
             }

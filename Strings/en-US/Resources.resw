@@ -94,6 +94,75 @@
   <data name="Status_Ignored" xml:space="preserve">
     <value>Ignored</value>
   </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Common_On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Common_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Common_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Common_NewBadge.Text" xml:space="preserve">
+    <value>NEW</value>
+  </data>
+  <data name="Common_Refresh.Text" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Common_NowPlaying.Text" xml:space="preserve">
+    <value>Now Playing</value>
+  </data>
+  <data name="Common_EmptyTitle.Text" xml:space="preserve">
+    <value>Nothing listened yet</value>
+  </data>
+  <data name="Common_EmptySubtitle.Text" xml:space="preserve">
+    <value>Your recent scrobbles will appear here as soon as you start listening.</value>
+  </data>
+  <data name="Common_User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Common_OneScrobble" xml:space="preserve">
+    <value>1 scrobble</value>
+  </data>
+  <data name="Common_ManyScrobbles" xml:space="preserve">
+    <value>{0} scrobbles</value>
+  </data>
+  <data name="Common_SyncNow" xml:space="preserve">
+    <value>Sync Now</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Common_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Loading.Text" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Common_OpenInBrowser.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Open in browser</value>
+  </data>
+  <data name="Time_ScrobblingNow" xml:space="preserve">
+    <value>Scrobbling Now...</value>
+  </data>
+  <data name="Time_JustNow" xml:space="preserve">
+    <value>Just now</value>
+  </data>
+  <data name="Time_MinutesAgo" xml:space="preserve">
+    <value>{0}m ago</value>
+  </data>
+  <data name="Time_HoursAgo" xml:space="preserve">
+    <value>{0}h ago</value>
+  </data>
   <data name="Tray_TooltipFormat" xml:space="preserve">
     <value>Fluent Scrobbler - {0}</value>
   </data>
@@ -105,6 +174,24 @@
   </data>
   <data name="Tray_PendingOffline" xml:space="preserve">
     <value>{0} pending scrobbles (Offline)</value>
+  </data>
+  <data name="TrayFlyout_LikeTrack.Text" xml:space="preserve">
+    <value>Like track</value>
+  </data>
+  <data name="TrayFlyout_IgnoreTrack.Text" xml:space="preserve">
+    <value>Ignore track</value>
+  </data>
+  <data name="TrayFlyout_BlockTrack.Text" xml:space="preserve">
+    <value>Block track</value>
+  </data>
+  <data name="TrayFlyout_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TrayFlyout_UnknownArtist" xml:space="preserve">
+    <value>Unknown artist</value>
+  </data>
+  <data name="TrayFlyout_NoTrack" xml:space="preserve">
+    <value>No track playing</value>
   </data>
   <data name="Update_Title" xml:space="preserve">
     <value>Update Available</value>
@@ -204,5 +291,756 @@
   </data>
   <data name="Badge_Listening" xml:space="preserve">
     <value>LISTENING</value>
+  </data>
+  <data name="Home_Title.Text" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Home_Subtitle.Text" xml:space="preserve">
+    <value>Welcome back! Here is a summary of your activity today.</value>
+  </data>
+  <data name="Home_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh dashboard</value>
+  </data>
+  <data name="Home_OfflineBanner.Title" xml:space="preserve">
+    <value>Working Offline</value>
+  </data>
+  <data name="Home_OfflineBanner.Message" xml:space="preserve">
+    <value>Connection lost. Your scrobbles are being saved locally and will sync automatically once you are back online.</value>
+  </data>
+  <data name="Home_ForceSyncButton.Content" xml:space="preserve">
+    <value>Force Sync</value>
+  </data>
+  <data name="Home_NewSourceBanner.Title" xml:space="preserve">
+    <value>New source detected</value>
+  </data>
+  <data name="Home_NewSourceBanner.Message" xml:space="preserve">
+    <value>A new media app was detected. Enable it in Source Filtering to start scrobbling.</value>
+  </data>
+  <data name="Home_ConfigureButton.Content" xml:space="preserve">
+    <value>Configure</value>
+  </data>
+  <data name="Home_ScrobblesTodayTitle.Text" xml:space="preserve">
+    <value>Scrobbles Today</value>
+  </data>
+  <data name="Home_ScrobblesTodaySub.Text" xml:space="preserve">
+    <value>Scrobbled today</value>
+  </data>
+  <data name="Home_MinutesTodayTitle.Text" xml:space="preserve">
+    <value>Minutes Today</value>
+  </data>
+  <data name="Home_MinutesTodaySub.Text" xml:space="preserve">
+    <value>Estimated listening time</value>
+  </data>
+  <data name="Home_VibeTitle.Text" xml:space="preserve">
+    <value>Today's Vibe</value>
+  </data>
+  <data name="Home_VibeSub.Text" xml:space="preserve">
+    <value>Top genre today</value>
+  </data>
+  <data name="Home_TotalScrobblesTitle.Text" xml:space="preserve">
+    <value>Total Scrobbles</value>
+  </data>
+  <data name="Home_TotalScrobblesSub.Text" xml:space="preserve">
+    <value>Lifetime scrobbles</value>
+  </data>
+  <data name="Home_NowPlayingCard.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>View in Scrobbles</value>
+  </data>
+  <data name="Home_RecentScrobbles.Text" xml:space="preserve">
+    <value>Recent Scrobbles</value>
+  </data>
+  <data name="Home_SeeAll.Text" xml:space="preserve">
+    <value>See all</value>
+  </data>
+  <data name="Home_QuickActions.Text" xml:space="preserve">
+    <value>Quick Actions</value>
+  </data>
+  <data name="Home_QuickScrobblesTitle.Text" xml:space="preserve">
+    <value>Recent Scrobbles</value>
+  </data>
+  <data name="Home_QuickScrobblesDesc.Text" xml:space="preserve">
+    <value>Check history &amp; scrobbles</value>
+  </data>
+  <data name="Home_QuickSettingsTitle.Text" xml:space="preserve">
+    <value>General Settings</value>
+  </data>
+  <data name="Home_QuickSettingsDesc.Text" xml:space="preserve">
+    <value>Scrobbling &amp; system preferences</value>
+  </data>
+  <data name="Home_QuickAboutTitle.Text" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Home_QuickAboutDesc.Text" xml:space="preserve">
+    <value>Application info &amp; version</value>
+  </data>
+  <data name="Home_NewSourcesSingle" xml:space="preserve">
+    <value>New media app ({0}) detected. Enable in Source Filtering to scrobble.</value>
+  </data>
+  <data name="Home_NewSourcesMultiple" xml:space="preserve">
+    <value>New media apps ({0}) detected. Enable in Source Filtering to scrobble.</value>
+  </data>
+  <data name="Home_NewSourceDetectedSingle" xml:space="preserve">
+    <value>A new media app ({0}) was detected. Enable it in Source Filtering to start scrobbling.</value>
+  </data>
+  <data name="Home_LifetimeListens" xml:space="preserve">
+    <value>Lifetime listens</value>
+  </data>
+  <data name="Home_LocalScrobbles" xml:space="preserve">
+    <value>Local scrobbles</value>
+  </data>
+  <data name="Home_TrackScrobbledSingular" xml:space="preserve">
+    <value>1 track scrobbled</value>
+  </data>
+  <data name="Home_TracksScrobbledPlural" xml:space="preserve">
+    <value>{0} tracks scrobbled</value>
+  </data>
+  <data name="Home_HoursMinutes" xml:space="preserve">
+    <value>{0}h {1}m</value>
+  </data>
+  <data name="Home_HoursOnly" xml:space="preserve">
+    <value>{0}h</value>
+  </data>
+  <data name="Home_MinutesOnly" xml:space="preserve">
+    <value>{0} mins</value>
+  </data>
+  <data name="Home_EstimatedListeningTime" xml:space="preserve">
+    <value>Estimated listening time</value>
+  </data>
+  <data name="Home_VibeTitleText" xml:space="preserve">
+    <value>Today's Vibe</value>
+  </data>
+  <data name="Home_TopArtistTitle" xml:space="preserve">
+    <value>Top Artist</value>
+  </data>
+  <data name="Home_NoScrobblesToday" xml:space="preserve">
+    <value>No scrobbles yet today</value>
+  </data>
+  <data name="Home_TopGenreToday" xml:space="preserve">
+    <value>Top genre today</value>
+  </data>
+  <data name="Home_MostPlayedToday" xml:space="preserve">
+    <value>Most played today</value>
+  </data>
+  <data name="Home_BasedOnTodayTracks" xml:space="preserve">
+    <value>Based on today's tracks</value>
+  </data>
+  <data name="Home_SubtitleZero" xml:space="preserve">
+    <value>Nothing scrobbled yet today. Hit play to get started.</value>
+  </data>
+  <data name="Home_SubtitleOne" xml:space="preserve">
+    <value>1 track scrobbled so far today.</value>
+  </data>
+  <data name="Home_SubtitleMany" xml:space="preserve">
+    <value>{0} tracks scrobbled so far today.</value>
+  </data>
+  <data name="Home_GreetingMorning1" xml:space="preserve">
+    <value>Good morning, {0}</value>
+  </data>
+  <data name="Home_GreetingMorning2" xml:space="preserve">
+    <value>Morning, {0}</value>
+  </data>
+  <data name="Home_GreetingMorning3" xml:space="preserve">
+    <value>Ready for some morning tunes, {0}?</value>
+  </data>
+  <data name="Home_GreetingAfternoon1" xml:space="preserve">
+    <value>Good afternoon, {0}</value>
+  </data>
+  <data name="Home_GreetingAfternoon2" xml:space="preserve">
+    <value>Hey {0}</value>
+  </data>
+  <data name="Home_GreetingAfternoon3" xml:space="preserve">
+    <value>Spinning anything good, {0}?</value>
+  </data>
+  <data name="Home_GreetingEvening1" xml:space="preserve">
+    <value>Good evening, {0}</value>
+  </data>
+  <data name="Home_GreetingEvening2" xml:space="preserve">
+    <value>Evening, {0}</value>
+  </data>
+  <data name="Home_GreetingEvening3" xml:space="preserve">
+    <value>Unwinding with music, {0}?</value>
+  </data>
+  <data name="Home_GreetingNight1" xml:space="preserve">
+    <value>Late night listening, {0}</value>
+  </data>
+  <data name="Home_GreetingNight2" xml:space="preserve">
+    <value>Still up, {0}?</value>
+  </data>
+  <data name="Home_GreetingNight3" xml:space="preserve">
+    <value>Night owl session, {0}</value>
+  </data>
+  <data name="Home_AuthErrorTitle" xml:space="preserve">
+    <value>Authentication Error</value>
+  </data>
+  <data name="Home_AuthErrorMessage" xml:space="preserve">
+    <value>Unable to submit scrobbles. Your Last.fm session may have expired. Please re-authenticate your account.</value>
+  </data>
+  <data name="Home_GoToAccount" xml:space="preserve">
+    <value>Go to Account</value>
+  </data>
+  <data name="Home_UnsavedTitle" xml:space="preserve">
+    <value>Unsaved Scrobbles</value>
+  </data>
+  <data name="Home_UnsavedMessage" xml:space="preserve">
+    <value>You have {0} stored in offline cache. Click below to try sending them now.</value>
+  </data>
+  <data name="Home_OfflineTitle" xml:space="preserve">
+    <value>Working Offline</value>
+  </data>
+  <data name="Home_OfflineMessage" xml:space="preserve">
+    <value>Connection lost. Your scrobbles are being saved locally and will sync automatically once you are back online.</value>
+  </data>
+  <data name="Home_ForceSync" xml:space="preserve">
+    <value>Force Sync</value>
+  </data>
+  <data name="Home_ViewInScrobbles" xml:space="preserve">
+    <value>View in Scrobbles</value>
+  </data>
+  <data name="Scrobbles_Title.Text" xml:space="preserve">
+    <value>Scrobbles</value>
+  </data>
+  <data name="Scrobbles_Subtitle.Text" xml:space="preserve">
+    <value>Your recent listening history and current playing track</value>
+  </data>
+  <data name="Scrobbles_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh scrobbles</value>
+  </data>
+  <data name="Scrobbles_BlockButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="Scrobbles_BlockTrack.Text" xml:space="preserve">
+    <value>Block track</value>
+  </data>
+  <data name="Scrobbles_BlockArtist.Text" xml:space="preserve">
+    <value>Block artist</value>
+  </data>
+  <data name="Scrobbles_IgnoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ignore this scrobble</value>
+  </data>
+  <data name="Scrobbles_LikeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Love track</value>
+  </data>
+  <data name="Scrobbles_RecentHistory.Text" xml:space="preserve">
+    <value>Recent History</value>
+  </data>
+  <data name="Scrobbles_Loading.Text" xml:space="preserve">
+    <value>Loading scrobbles...</value>
+  </data>
+  <data name="Scrobbles_LoveTrack" xml:space="preserve">
+    <value>Love track</value>
+  </data>
+  <data name="Scrobbles_UnblockTrack" xml:space="preserve">
+    <value>Unblock track</value>
+  </data>
+  <data name="Scrobbles_BlockTrackText" xml:space="preserve">
+    <value>Block track</value>
+  </data>
+  <data name="Scrobbles_UnblockArtist" xml:space="preserve">
+    <value>Unblock artist</value>
+  </data>
+  <data name="Scrobbles_BlockArtistText" xml:space="preserve">
+    <value>Block artist</value>
+  </data>
+  <data name="Scrobbles_BlockTooltip" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Subtitle.Text" xml:space="preserve">
+    <value>Customize application appearance, themes, and preferences</value>
+  </data>
+  <data name="Settings_SectionAppearance.Text" xml:space="preserve">
+    <value>Theme &amp; Appearance</value>
+  </data>
+  <data name="Settings_AppThemeTitle.Text" xml:space="preserve">
+    <value>App Theme</value>
+  </data>
+  <data name="Settings_AppThemeDesc.Text" xml:space="preserve">
+    <value>Select Light, Dark, or System Default theme mode</value>
+  </data>
+  <data name="Settings_ThemeLight.Content" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_ThemeDark.Content" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_ThemeSystem.Content" xml:space="preserve">
+    <value>System Default</value>
+  </data>
+  <data name="Settings_LanguageTitle.Text" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageDesc.Text" xml:space="preserve">
+    <value>Choose the display language for Fluent Scrobbler</value>
+  </data>
+  <data name="Settings_LanguageSystem.Content" xml:space="preserve">
+    <value>System Default</value>
+  </data>
+  <data name="Settings_LanguageRestartInfo.Message" xml:space="preserve">
+    <value>Restart Fluent Scrobbler to apply the new language.</value>
+  </data>
+  <data name="Settings_SectionPlayback.Text" xml:space="preserve">
+    <value>Playback &amp; Scrobbling</value>
+  </data>
+  <data name="Settings_SendNowPlayingTitle.Text" xml:space="preserve">
+    <value>Send Now Playing</value>
+  </data>
+  <data name="Settings_SendNowPlayingDesc.Text" xml:space="preserve">
+    <value>Submit real-time playback status to connected scrobbling services.</value>
+  </data>
+  <data name="Settings_ScrobbleDelayTitle.Text" xml:space="preserve">
+    <value>Scrobble delay percentage</value>
+  </data>
+  <data name="Settings_ScrobbleDelayDesc.Text" xml:space="preserve">
+    <value>Scrobble a track after playing a specific percentage of its total length.</value>
+  </data>
+  <data name="Settings_MaxWaitTitle.Text" xml:space="preserve">
+    <value>Maximum wait time</value>
+  </data>
+  <data name="Settings_MaxWaitDesc.Text" xml:space="preserve">
+    <value>Upper time limit to submit a scrobble, even on longer tracks.</value>
+  </data>
+  <data name="Settings_MaxWaitWarning.Message" xml:space="preserve">
+    <value>Scrobbling tracks too quickly might cause Last.fm to temporarily throttle your account, saving unsubmitted tracks to your offline queue.</value>
+  </data>
+  <data name="Settings_SectionFiltering.Text" xml:space="preserve">
+    <value>Source &amp; Track Filtering</value>
+  </data>
+  <data name="Settings_SourceFilteringTitle.Text" xml:space="preserve">
+    <value>Source Filtering</value>
+  </data>
+  <data name="Settings_SourceFilteringDesc.Text" xml:space="preserve">
+    <value>Only scrobble from explicitly permitted applications</value>
+  </data>
+  <data name="Settings_DetectedAppsHeader.Text" xml:space="preserve">
+    <value>Detected Applications</value>
+  </data>
+  <data name="Settings_SourcesEmpty" xml:space="preserve">
+    <value>No media applications detected yet. Play media in any app to list it here.</value>
+  </data>
+  <data name="Settings_BlockedItemsTitle.Text" xml:space="preserve">
+    <value>Blocked Items</value>
+  </data>
+  <data name="Settings_BlockedItemsDesc.Text" xml:space="preserve">
+    <value>Prevent specific tracks or artists from ever being scrobbled</value>
+  </data>
+  <data name="Settings_BlockedItemsHeader.Text" xml:space="preserve">
+    <value>Blocked Tracks &amp; Artists</value>
+  </data>
+  <data name="Settings_BlockedEmpty" xml:space="preserve">
+    <value>No tracks or artists are currently blocked.</value>
+  </data>
+  <data name="Settings_RuleTrack" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="Settings_RuleArtist" xml:space="preserve">
+    <value>Artist</value>
+  </data>
+  <data name="Settings_UnblockTooltip" xml:space="preserve">
+    <value>Unblock</value>
+  </data>
+  <data name="Settings_PrimaryArtistTitle.Text" xml:space="preserve">
+    <value>Use Primary Artist Only</value>
+  </data>
+  <data name="Settings_PrimaryArtistDesc.Text" xml:space="preserve">
+    <value>Disregard featured artists when scrobbling, submitting only the main artist.</value>
+  </data>
+  <data name="Settings_CleanTitlesTitle.Text" xml:space="preserve">
+    <value>Clean Track Titles</value>
+  </data>
+  <data name="Settings_CleanTitlesDesc.Text" xml:space="preserve">
+    <value>Remove tags like "Radio Edit", "Single Version", "Remastered", and format mixes (e.g., 7" Version).</value>
+  </data>
+  <data name="Settings_SectionIntegrations.Text" xml:space="preserve">
+    <value>Integrations</value>
+  </data>
+  <data name="Settings_DiscordTitle.Text" xml:space="preserve">
+    <value>Discord Rich Presence</value>
+  </data>
+  <data name="Settings_DiscordDesc.Text" xml:space="preserve">
+    <value>Display your currently playing track on your Discord profile.</value>
+  </data>
+  <data name="Settings_LegacyPlayersTitle.Text" xml:space="preserve">
+    <value>Direct Player Detection</value>
+  </data>
+  <data name="Settings_LegacyPlayersDesc.Text" xml:space="preserve">
+    <value>Enable scrobbling for Qobuz, iTunes, VLC, Winamp, AIMP, and other non-SMTC media players.</value>
+  </data>
+  <data name="Settings_SectionSystem.Text" xml:space="preserve">
+    <value>System &amp; Behavior</value>
+  </data>
+  <data name="Settings_TrayFlyoutTitle.Text" xml:space="preserve">
+    <value>Enable tray quick flyout</value>
+  </data>
+  <data name="Settings_TrayFlyoutDesc.Text" xml:space="preserve">
+    <value>Show a mini popup with quick actions when clicking the tray icon instead of opening the main window.</value>
+  </data>
+  <data name="Settings_StartupTitle.Text" xml:space="preserve">
+    <value>Start on Windows startup</value>
+  </data>
+  <data name="Settings_StartupDesc.Text" xml:space="preserve">
+    <value>Automatically launch Fluent Scrobbler when you sign in to Windows.</value>
+  </data>
+  <data name="Settings_StartMinimizedTitle.Text" xml:space="preserve">
+    <value>Start minimized to tray</value>
+  </data>
+  <data name="Settings_StartMinimizedDesc.Text" xml:space="preserve">
+    <value>Launch the app hidden in the system tray during Windows startup without opening the main window.</value>
+  </data>
+  <data name="Account_Title.Text" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Account_Subtitle.Text" xml:space="preserve">
+    <value>Manage your profile settings and scrobbler integrations</value>
+  </data>
+  <data name="Account_ConnectTitle.Text" xml:space="preserve">
+    <value>Connect an Account</value>
+  </data>
+  <data name="Account_NotConnected.Text" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Account_Connect.Text" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Account_ConnectListenBrainz.Text" xml:space="preserve">
+    <value>Connect ListenBrainz</value>
+  </data>
+  <data name="Account_ConnectLastFm.Text" xml:space="preserve">
+    <value>Connect Last.fm</value>
+  </data>
+  <data name="Account_SectionLocalData.Text" xml:space="preserve">
+    <value>Local Data &amp; Configuration</value>
+  </data>
+  <data name="Account_OfflineCacheTitle.Text" xml:space="preserve">
+    <value>Offline Cache Status</value>
+  </data>
+  <data name="Account_OfflineCacheEmpty.Text" xml:space="preserve">
+    <value>No scrobbles pending in offline cache.</value>
+  </data>
+  <data name="Account_SyncNowButton.Content" xml:space="preserve">
+    <value>Sync Now</value>
+  </data>
+  <data name="Account_ClearCacheTitle.Text" xml:space="preserve">
+    <value>Clear Offline Cache</value>
+  </data>
+  <data name="Account_ClearCacheDesc.Text" xml:space="preserve">
+    <value>Permanently remove all locally cached scrobbles without submitting them to Last.fm.</value>
+  </data>
+  <data name="Account_ClearCacheButton.Content" xml:space="preserve">
+    <value>Clear Cache</value>
+  </data>
+  <data name="Account_AppSettingsTitle.Text" xml:space="preserve">
+    <value>Application Settings</value>
+  </data>
+  <data name="Account_BackupDescDisconnected.Text" xml:space="preserve">
+    <value>Log in to your account to export or import your application settings.</value>
+  </data>
+  <data name="Account_ExportButton.Content" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Account_ImportButton.Content" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Account_SectionPrivacy.Text" xml:space="preserve">
+    <value>Privacy &amp; Terms</value>
+  </data>
+  <data name="Account_PrivacyTitle.Text" xml:space="preserve">
+    <value>Privacy Policy</value>
+  </data>
+  <data name="Account_PrivacyDesc.Text" xml:space="preserve">
+    <value>Learn how your credentials and listening history are handled locally.</value>
+  </data>
+  <data name="Account_TermsTitle.Text" xml:space="preserve">
+    <value>Terms of Service</value>
+  </data>
+  <data name="Account_TermsDesc.Text" xml:space="preserve">
+    <value>Read our usage terms and open-source policies.</value>
+  </data>
+  <data name="Account_WaitingLastFmAuth" xml:space="preserve">
+    <value>Waiting for Last.fm authorization in browser...</value>
+  </data>
+  <data name="Account_ConnectText" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Account_ConnectedUser" xml:space="preserve">
+    <value>Connected User</value>
+  </data>
+  <data name="Account_ConnectedTo" xml:space="preserve">
+    <value>Connected to {0}</value>
+  </data>
+  <data name="Account_AccountsButton" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="Account_ConnectTitleText" xml:space="preserve">
+    <value>Connect an Account</value>
+  </data>
+  <data name="Account_NotConnectedText" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Account_DisconnectListenBrainz" xml:space="preserve">
+    <value>Disconnect ListenBrainz ({0})</value>
+  </data>
+  <data name="Account_ConnectListenBrainzText" xml:space="preserve">
+    <value>Connect ListenBrainz</value>
+  </data>
+  <data name="Account_DisconnectLastFm" xml:space="preserve">
+    <value>Disconnect Last.fm ({0})</value>
+  </data>
+  <data name="Account_ConnectLastFmText" xml:space="preserve">
+    <value>Connect Last.fm</value>
+  </data>
+  <data name="Account_CompleteLastFmLogin" xml:space="preserve">
+    <value>Complete Last.fm Login</value>
+  </data>
+  <data name="Account_BackupDescConnected" xml:space="preserve">
+    <value>Export your settings to a JSON file or import existing preferences.</value>
+  </data>
+  <data name="Account_BackupDescDisconnectedText" xml:space="preserve">
+    <value>Connect an account to export or import your application settings.</value>
+  </data>
+  <data name="Account_TokenHeader" xml:space="preserve">
+    <value>User Token</value>
+  </data>
+  <data name="Account_TokenPlaceholder" xml:space="preserve">
+    <value>Paste your ListenBrainz User Token</value>
+  </data>
+  <data name="Account_GetTokenLink" xml:space="preserve">
+    <value>Get your User Token on ListenBrainz</value>
+  </data>
+  <data name="Account_ListenBrainzDialogDesc" xml:space="preserve">
+    <value>Enter your ListenBrainz User Token to scrobble and load your listening history.</value>
+  </data>
+  <data name="Account_InvalidToken" xml:space="preserve">
+    <value>Invalid user token.</value>
+  </data>
+  <data name="Account_TokenEmpty" xml:space="preserve">
+    <value>User token cannot be empty.</value>
+  </data>
+  <data name="Account_TokenNetworkError" xml:space="preserve">
+    <value>Network error validating token. Please try again.</value>
+  </data>
+  <data name="Account_AuthorizeLastFmBrowser" xml:space="preserve">
+    <value>Authorize Last.fm in browser...</value>
+  </data>
+  <data name="Account_LastFmTokenFailed" xml:space="preserve">
+    <value>Failed to request Last.fm token. Please try again.</value>
+  </data>
+  <data name="Account_RetryLastFmLogin" xml:space="preserve">
+    <value>Retry Last.fm Login</value>
+  </data>
+  <data name="Account_OfflineCacheEmptyText" xml:space="preserve">
+    <value>No scrobbles pending in offline cache.</value>
+  </data>
+  <data name="Account_OfflineCachePending" xml:space="preserve">
+    <value>{0} saved locally awaiting internet connection.</value>
+  </data>
+  <data name="Account_ClearCacheDialogTitle" xml:space="preserve">
+    <value>Clear Offline Cache?</value>
+  </data>
+  <data name="Account_ClearCacheDialogContent" xml:space="preserve">
+    <value>Are you sure you want to permanently delete all locally saved scrobbles?</value>
+  </data>
+  <data name="Account_OneLocalScrobble" xml:space="preserve">
+    <value>1 local scrobble</value>
+  </data>
+  <data name="Account_ManyLocalScrobbles" xml:space="preserve">
+    <value>{0} local scrobbles</value>
+  </data>
+  <data name="Account_IncludeLocalHistory" xml:space="preserve">
+    <value>Include local scrobble history &amp; loved tracks ({0})</value>
+  </data>
+  <data name="Account_ExportDialogDesc" xml:space="preserve">
+    <value>Export your settings, media source filters, and blocked rules to a backup JSON file.</value>
+  </data>
+  <data name="Account_ExportDialogTitle" xml:space="preserve">
+    <value>Export Backup</value>
+  </data>
+  <data name="Account_JsonFileType" xml:space="preserve">
+    <value>JSON File</value>
+  </data>
+  <data name="Account_ExportSuccessTitle" xml:space="preserve">
+    <value>Backup Exported</value>
+  </data>
+  <data name="Account_ExportSuccessContent" xml:space="preserve">
+    <value>Your backup was successfully exported to:
+{0}</value>
+  </data>
+  <data name="Account_ExportFailedTitle" xml:space="preserve">
+    <value>Export Failed</value>
+  </data>
+  <data name="Account_ExportFailedContent" xml:space="preserve">
+    <value>Could not export settings: {0}</value>
+  </data>
+  <data name="Account_ImportConfirmTitle" xml:space="preserve">
+    <value>Import Settings?</value>
+  </data>
+  <data name="Account_ImportConfirmContent" xml:space="preserve">
+    <value>Importing settings will overwrite your current application preferences. Do you wish to continue?</value>
+  </data>
+  <data name="Account_ImportText" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Account_ImportSuccessTitle" xml:space="preserve">
+    <value>Settings Imported</value>
+  </data>
+  <data name="Account_ImportSuccessContent" xml:space="preserve">
+    <value>Settings were imported successfully! You may need to restart the application for all changes to take full effect.</value>
+  </data>
+  <data name="Account_ImportFailedTitle" xml:space="preserve">
+    <value>Import Failed</value>
+  </data>
+  <data name="Account_ImportInvalidFile" xml:space="preserve">
+    <value>The selected file is not a valid Fluent Scrobbler settings backup or is corrupted.</value>
+  </data>
+  <data name="Account_ImportFailedContent" xml:space="preserve">
+    <value>Could not import settings: {0}</value>
+  </data>
+  <data name="Contribute_Title.Text" xml:space="preserve">
+    <value>Contribute to Fluent Scrobbler</value>
+  </data>
+  <data name="Contribute_Subtitle.Text" xml:space="preserve">
+    <value>Fluent Scrobbler is free and open-source. Whether you translate the app, report bugs, share ideas, contribute code, or buy me a coffee, every bit helps fuel continuous development.</value>
+  </data>
+  <data name="Contribute_SectionDirect.Text" xml:space="preserve">
+    <value>Direct Support</value>
+  </data>
+  <data name="Contribute_CoffeeTitle.Text" xml:space="preserve">
+    <value>Buy Me a Coffee</value>
+  </data>
+  <data name="Contribute_CoffeeDesc.Text" xml:space="preserve">
+    <value>Support ongoing development with a small donation.</value>
+  </data>
+  <data name="Contribute_CoffeeLink.Content" xml:space="preserve">
+    <value>buymeacoffee.com/snw.mint</value>
+  </data>
+  <data name="Contribute_SectionCommunity.Text" xml:space="preserve">
+    <value>Community Contributions</value>
+  </data>
+  <data name="Contribute_TranslateTitle.Text" xml:space="preserve">
+    <value>Translate on Crowdin</value>
+  </data>
+  <data name="Contribute_TranslateDesc.Text" xml:space="preserve">
+    <value>Help bring Fluent Scrobbler to more languages.</value>
+  </data>
+  <data name="Contribute_TranslateLink.Content" xml:space="preserve">
+    <value>Open Crowdin</value>
+  </data>
+  <data name="Contribute_BugTitle.Text" xml:space="preserve">
+    <value>Report a Bug</value>
+  </data>
+  <data name="Contribute_BugDesc.Text" xml:space="preserve">
+    <value>Found a glitch or crash? Open an issue on GitHub.</value>
+  </data>
+  <data name="Contribute_BugLink.Content" xml:space="preserve">
+    <value>Report Issue</value>
+  </data>
+  <data name="Contribute_FeatureTitle.Text" xml:space="preserve">
+    <value>Suggest a Feature</value>
+  </data>
+  <data name="Contribute_FeatureDesc.Text" xml:space="preserve">
+    <value>Share ideas for future releases with the community.</value>
+  </data>
+  <data name="Contribute_FeatureLink.Content" xml:space="preserve">
+    <value>Submit Request</value>
+  </data>
+  <data name="Contribute_RepoTitle.Text" xml:space="preserve">
+    <value>GitHub Repository</value>
+  </data>
+  <data name="Contribute_RepoDesc.Text" xml:space="preserve">
+    <value>Star the project, inspect the code, or submit a Pull Request.</value>
+  </data>
+  <data name="About_Description.Text" xml:space="preserve">
+    <value>A lightweight, modern Windows scrobbler for Last.fm built with WinUI 3 and Fluent Design.</value>
+  </data>
+  <data name="About_SectionAppInfo.Text" xml:space="preserve">
+    <value>Application Info</value>
+  </data>
+  <data name="About_AppVersion.Text" xml:space="preserve">
+    <value>App Version</value>
+  </data>
+  <data name="About_CheckNowButton.Content" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="About_UpdateNowButton.Content" xml:space="preserve">
+    <value>Update Now</value>
+  </data>
+  <data name="About_Framework.Text" xml:space="preserve">
+    <value>Framework</value>
+  </data>
+  <data name="About_RuntimeTarget.Text" xml:space="preserve">
+    <value>Runtime Target</value>
+  </data>
+  <data name="About_MediaDetection.Text" xml:space="preserve">
+    <value>Media Detection</value>
+  </data>
+  <data name="About_Logs.Text" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="About_OpenLogs.Text" xml:space="preserve">
+    <value>Open Logs</value>
+  </data>
+  <data name="About_SectionDeveloper.Text" xml:space="preserve">
+    <value>Developer &amp; Project</value>
+  </data>
+  <data name="About_Developer.Text" xml:space="preserve">
+    <value>Developer</value>
+  </data>
+  <data name="About_Contact.Text" xml:space="preserve">
+    <value>Contact &amp; Continuity</value>
+  </data>
+  <data name="About_ProjectStatus.Text" xml:space="preserve">
+    <value>Project Status</value>
+  </data>
+  <data name="About_ProjectStatusValue.Text" xml:space="preserve">
+    <value>Active (Maintained)</value>
+  </data>
+  <data name="About_Repository.Text" xml:space="preserve">
+    <value>Repository</value>
+  </data>
+  <data name="About_License.Text" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="About_LicenseValue.Text" xml:space="preserve">
+    <value>GPL-3.0 License</value>
+  </data>
+  <data name="About_OpenLicenses.Text" xml:space="preserve">
+    <value>Open Source Licenses</value>
+  </data>
+  <data name="About_SectionDiagnostics.Text" xml:space="preserve">
+    <value>System Diagnostics</value>
+  </data>
+  <data name="About_OsVersion.Text" xml:space="preserve">
+    <value>OS Version</value>
+  </data>
+  <data name="About_Architecture.Text" xml:space="preserve">
+    <value>Architecture</value>
+  </data>
+  <data name="About_DotNetFramework.Text" xml:space="preserve">
+    <value>.NET Framework</value>
+  </data>
+  <data name="About_CopySystemInfo.Text" xml:space="preserve">
+    <value>Copy System Info for Bug Report</value>
+  </data>
+  <data name="About_ArchitectureValue" xml:space="preserve">
+    <value>{0} (Process: {1})</value>
+  </data>
+  <data name="About_CheckNowText" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="About_Checking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="About_Copied" xml:space="preserve">
+    <value>Copied to Clipboard!</value>
+  </data>
+  <data name="About_CopySystemInfoText" xml:space="preserve">
+    <value>Copy System Info for Bug Report</value>
+  </data>
+  <data name="Licenses_Title.Text" xml:space="preserve">
+    <value>Open Source Licenses</value>
+  </data>
+  <data name="Licenses_Subtitle.Text" xml:space="preserve">
+    <value>Third-party open-source libraries and components used in Fluent Scrobbler.</value>
   </data>
 </root>
