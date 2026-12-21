@@ -198,11 +198,17 @@ namespace FluentScrobbler
                 DoubleClickCommand = new TrayRelayCommand(OnTrayIconLeftClick)
             };
 
-            var openItem = new MenuFlyoutItem { Text = LocalizationService.GetString("Tray_Open") };
-            openItem.Click += OnOpenWindowClick;
+            var openItem = new MenuFlyoutItem
+            {
+                Text = LocalizationService.GetString("Tray_Open"),
+                Command = new TrayRelayCommand(() => this.DispatcherQueue.TryEnqueue(OpenMainWindow))
+            };
 
-            var exitItem = new MenuFlyoutItem { Text = LocalizationService.GetString("Tray_Exit") };
-            exitItem.Click += OnExitAppClick;
+            var exitItem = new MenuFlyoutItem
+            {
+                Text = LocalizationService.GetString("Tray_Exit"),
+                Command = new TrayRelayCommand(() => this.DispatcherQueue.TryEnqueue(ShutdownApp))
+            };
 
             AppTrayIcon.ContextFlyout = new MenuFlyout
             {
@@ -378,17 +384,16 @@ namespace FluentScrobbler
                 return;
             }
 
+            OpenMainWindow();
+        }
+
+        private void OpenMainWindow()
+        {
             if (this.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter &&
                 presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized)
             {
                 presenter.Restore();
             }
-            this.AppWindow.Show();
-            this.Activate();
-        }
-
-        private void OnOpenWindowClick(object sender, RoutedEventArgs e)
-        {
             this.AppWindow.Show();
             this.Activate();
         }
@@ -456,11 +461,6 @@ namespace FluentScrobbler
             catch { }
 
             Application.Current.Exit();
-        }
-
-        private void OnExitAppClick(object sender, RoutedEventArgs e)
-        {
-            ShutdownApp();
         }
 
         #endregion
