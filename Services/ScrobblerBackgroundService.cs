@@ -686,7 +686,11 @@ namespace FluentScrobbler.Services
                 _lastNowPlayingAttempt = DateTimeOffset.MinValue;
                 await TrySendNowPlayingAsync();
                 _ = UpdateDiscordPresenceAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
-                if (!_currentTrackDuration.HasValue && !string.IsNullOrWhiteSpace(_currentArtist) && !string.IsNullOrWhiteSpace(_currentTrack))
+                bool needsAlbumEnrichment = string.IsNullOrWhiteSpace(_currentAlbum) &&
+                    TrackEditRulesService.Instance.FindRule(sourceArtist, sourceTitle) == null;
+                if ((!_currentTrackDuration.HasValue || needsAlbumEnrichment) &&
+                    !string.IsNullOrWhiteSpace(_currentArtist) &&
+                    !string.IsNullOrWhiteSpace(_currentTrack))
                 {
                     _ = EnrichMissingTrackMetadataAsync(_currentArtist, _currentTrack, _currentAlbum);
                 }
@@ -908,13 +912,19 @@ namespace FluentScrobbler.Services
                         _currentTrackDuration = resolvedDuration;
                     }
 
-                    if (string.IsNullOrWhiteSpace(_currentAlbum) && !string.IsNullOrWhiteSpace(metadata.Value.Album))
+                    if (string.IsNullOrWhiteSpace(_currentAlbum) &&
+                        !string.IsNullOrWhiteSpace(metadata.Value.Album) &&
+                        TrackEditRulesService.Instance.FindRule(_currentSourceArtist, _currentSourceTrack) == null)
                     {
                         _currentAlbum = metadata.Value.Album.Trim();
-                        CurrentTrack = new NowPlayingInfo(_currentTrack, _currentArtist, _currentAlbum);
+                        CurrentTrack = new NowPlayingInfo(_currentTrack, _currentArtist, _currentAlbum, _currentAlbumArtist);
                         NowPlayingChanged?.Invoke(this, CurrentTrack);
                         bool isBlocked = IsCurrentTrackBlocked;
                         SetStatus(isBlocked ? ScrobbleStatus.Blocked : ScrobbleStatus.Listening, _currentTrack, _currentArtist, _currentAlbum);
+                        _nowPlayingSent = false;
+                        _lastNowPlayingAttempt = DateTimeOffset.MinValue;
+                        _ = TrySendNowPlayingAsync();
+                        _ = UpdateDiscordPresenceAsync(_currentTrack, _currentArtist, _currentAlbum, _trackStartTime);
                     }
                 }
                 finally
