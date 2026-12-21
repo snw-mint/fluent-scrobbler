@@ -74,3 +74,50 @@ jobs:
           draft: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-msix:
+    name: Build Microsoft Store Packages (.msixupload)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Secrets
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_KEY }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_SECRET }}")) {
+            Write-Error "LASTFM_API_KEY and LASTFM_API_SECRET are required and must not be empty."
+            exit 1
+          }
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build Store Packages (x64 & ARM64)
+        shell: pwsh
+        run: |
+          $targets = @(
+            @{ Rid = "win-x64"; Platform = "x64" },
+            @{ Rid = "win-arm64"; Platform = "ARM64" }
+          )
+
+          foreach ($t in $targets) {
+            dotnet publish -c Release -r $t.Rid -p:Platform=$($t.Platform) `
+              -p:WindowsPackageType=MSIX `
+              -p:GenerateAppxPackageOnBuild=true `
+              -p:AppxPackageSigningEnabled=false `
+              -p:UapAppxPackageBuildMode=StoreUpload `
+              -p:AppxBundle=Never `
+              -p:LastFmApiKey="${{ secrets.LASTFM_API_KEY }}" `
+              -p:LastFmApiSecret="${{ secrets.LASTFM_API_SECRET }}"
+          }
+
+      - name: Upload Store Packages Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: msstore-packages
+          path: AppPackages/*.msixupload
+          if-no-files-found: error
