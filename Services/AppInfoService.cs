@@ -85,5 +85,24 @@ namespace FluentScrobbler.Services
         }
 
         public static string FormattedVersion => $"v{Version}";
+
+        public static string WindowsAppSdkVersion
+        {
+            get
+            {
+                try
+                {
+                    string version = Microsoft.Windows.ApplicationModel.WindowsAppRuntime.ReleaseInfo.AsString;
+                    if (!string.IsNullOrWhiteSpace(version))
+                    {
+                        return version;
+                    }
+                }
+                catch
+                {
+                }
+                return "Unknown";
+            }
+        }
     }
 }

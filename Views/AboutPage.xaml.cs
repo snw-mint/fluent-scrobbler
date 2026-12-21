@@ -21,9 +21,11 @@ namespace FluentScrobbler.Views
         private void AboutPage_Loaded(object sender, RoutedEventArgs e)
         {
             AppVersionText.Text = AppInfoService.FormattedVersion;
+            InstallMethodText.Text = LocalizationService.GetString(AppInfoService.IsPackaged ? "About_InstallStore" : "About_InstallStandalone");
             OsVersionText.Text = RuntimeInformation.OSDescription;
             ArchitectureText.Text = LocalizationService.Format("About_ArchitectureValue", RuntimeInformation.OSArchitecture, RuntimeInformation.ProcessArchitecture);
             RuntimeVersionText.Text = RuntimeInformation.FrameworkDescription;
+            WindowsAppSdkText.Text = AppInfoService.WindowsAppSdkVersion;
 
             UpdateService.Instance.UpdateStatusChanged += OnUpdateStatusChanged;
             UpdateStatusUi();
@@ -97,11 +99,13 @@ namespace FluentScrobbler.Views
 
         private async void CopySystemInfoButton_Click(object sender, RoutedEventArgs e)
         {
+            string installMethod = AppInfoService.IsPackaged ? "Microsoft Store" : "Standalone (GitHub)";
             string info = $"- App: Fluent Scrobbler {AppInfoService.FormattedVersion}\n" +
+                          $"- Installation: {installMethod}\n" +
                           $"- OS: {RuntimeInformation.OSDescription}\n" +
                           $"- Architecture: {RuntimeInformation.OSArchitecture} (Process: {RuntimeInformation.ProcessArchitecture})\n" +
-                          $"- Framework: {RuntimeInformation.FrameworkDescription}\n" +
-                          $"- WinUI: Windows App SDK 1.5";
+                          $"- Runtime: {RuntimeInformation.FrameworkDescription}\n" +
+                          $"- Windows App SDK: {AppInfoService.WindowsAppSdkVersion}";
 
             var dp = new DataPackage();
             dp.SetText(info);

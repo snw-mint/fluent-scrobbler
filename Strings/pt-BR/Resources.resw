@@ -1053,7 +1053,7 @@
     <value>Dê uma estrela, explore o código ou envie um Pull Request.</value>
   </data>
   <data name="About_Description.Text" xml:space="preserve">
-    <value>Um scrobbler leve e moderno para Windows e Last.fm, feito com WinUI 3 e Fluent Design.</value>
+    <value>Um scrobbler leve e moderno para Windows, Last.fm e ListenBrainz, feito com WinUI 3 e Fluent Design.</value>
   </data>
   <data name="About_SectionAppInfo.Text" xml:space="preserve">
     <value>Informações do aplicativo</value>
@@ -1067,14 +1067,14 @@
   <data name="About_UpdateNowButton.Content" xml:space="preserve">
     <value>Atualizar agora</value>
   </data>
-  <data name="About_Framework.Text" xml:space="preserve">
-    <value>Framework</value>
+  <data name="About_InstallMethod.Text" xml:space="preserve">
+    <value>Instalação</value>
   </data>
-  <data name="About_RuntimeTarget.Text" xml:space="preserve">
-    <value>Runtime alvo</value>
+  <data name="About_InstallStore" xml:space="preserve">
+    <value>Microsoft Store</value>
   </data>
-  <data name="About_MediaDetection.Text" xml:space="preserve">
-    <value>Detecção de mídia</value>
+  <data name="About_InstallStandalone" xml:space="preserve">
+    <value>Standalone (GitHub)</value>
   </data>
   <data name="About_Logs.Text" xml:space="preserve">
     <value>Logs</value>
@@ -1091,14 +1091,14 @@
   <data name="About_Contact.Text" xml:space="preserve">
     <value>Contato e continuidade</value>
   </data>
-  <data name="About_ProjectStatus.Text" xml:space="preserve">
-    <value>Status do projeto</value>
-  </data>
-  <data name="About_ProjectStatusValue.Text" xml:space="preserve">
-    <value>Ativo (mantido)</value>
-  </data>
   <data name="About_Repository.Text" xml:space="preserve">
     <value>Repositório</value>
+  </data>
+  <data name="About_ReportIssue.Text" xml:space="preserve">
+    <value>Reportar problema</value>
+  </data>
+  <data name="About_ReportIssueLink.Content" xml:space="preserve">
+    <value>Issues no GitHub</value>
   </data>
   <data name="About_License.Text" xml:space="preserve">
     <value>Licença</value>
@@ -1119,7 +1119,10 @@
     <value>Arquitetura</value>
   </data>
   <data name="About_DotNetFramework.Text" xml:space="preserve">
-    <value>Framework .NET</value>
+    <value>Runtime .NET</value>
+  </data>
+  <data name="About_WindowsAppSdk.Text" xml:space="preserve">
+    <value>Windows App SDK</value>
   </data>
   <data name="About_CopySystemInfo.Text" xml:space="preserve">
     <value>Copiar informações do sistema para reportar bug</value>
