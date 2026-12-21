@@ -96,6 +96,9 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
       - name: Build Store Packages (x64 & ARM64)
         shell: pwsh
         run: |
@@ -105,14 +108,19 @@ jobs:
           )
 
           foreach ($t in $targets) {
-            dotnet publish -c Release -r $t.Rid -p:Platform=$($t.Platform) `
-              -p:WindowsPackageType=MSIX `
-              -p:GenerateAppxPackageOnBuild=true `
-              -p:AppxPackageSigningEnabled=false `
-              -p:UapAppxPackageBuildMode=StoreUpload `
-              -p:AppxBundle=Never `
-              -p:LastFmApiKey="${{ secrets.LASTFM_API_KEY }}" `
-              -p:LastFmApiSecret="${{ secrets.LASTFM_API_SECRET }}"
+            msbuild FluentScrobbler.csproj /restore /t:Publish `
+              /p:Configuration=Release `
+              /p:Platform=$($t.Platform) `
+              /p:RuntimeIdentifier=$($t.Rid) `
+              /p:WindowsPackageType=MSIX `
+              /p:GenerateAppxPackageOnBuild=true `
+              /p:AppxPackageSigningEnabled=false `
+              /p:UapAppxPackageBuildMode=StoreUpload `
+              /p:AppxBundle=Never `
+              /p:AppxSymbolPackageEnabled=false `
+              /p:LastFmApiKey="${{ secrets.LASTFM_API_KEY }}" `
+              /p:LastFmApiSecret="${{ secrets.LASTFM_API_SECRET }}"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
       - name: Upload Store Packages Artifact

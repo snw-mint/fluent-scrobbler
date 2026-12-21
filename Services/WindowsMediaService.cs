@@ -617,6 +617,11 @@ namespace FluentScrobbler.Services
 
         private static string? TryResolvePackagedAppName(string appId)
         {
+            if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+            {
+                return null;
+            }
+
             try
             {
                 var info = Windows.ApplicationModel.AppInfo.GetFromAppUserModelId(appId);
