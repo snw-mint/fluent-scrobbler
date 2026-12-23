@@ -67,6 +67,9 @@ jobs:
     needs: [upload-sources, download-translations]
     if: always() && (needs.upload-sources.result == 'success' || needs.download-translations.result == 'success')
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Fetch Crowdin progress & build Shields JSON
         env:
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
@@ -89,12 +92,12 @@ jobs:
                   "schemaVersion": 1,
                   "label": "crowdin",
                   "message": "0%",
-                  "color": "lightgrey"
+                  "color": "7642E6"
               }
           else:
               avg = sum(item["data"].get("translationProgress", 0) for item in items) / len(items)
               pct = round(avg)
-              color = "brightgreen" if pct >= 90 else ("green" if pct >= 70 else ("yellow" if pct >= 40 else "orange"))
+              color = "2EA44F" if pct >= 90 else ("438D9A" if pct >= 70 else ("5B6BE6" if pct >= 40 else "7642E6"))
               badge = {
                   "schemaVersion": 1,
                   "label": "crowdin",
@@ -110,9 +113,11 @@ jobs:
       - name: Publish JSON to orphan badges branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
 
           git fetch origin badges || true
           if git show-ref --verify --quiet refs/remotes/origin/badges; then
