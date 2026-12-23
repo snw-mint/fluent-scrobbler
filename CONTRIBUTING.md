@@ -17,7 +17,7 @@ Thank you for your interest in contributing to **Fluent Scrobbler**! Contributio
 ### Prerequisites
 
 - **OS:** Windows 10 (build 17763 or later) or Windows 11
-- **SDK:** [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`net8.0-windows10.0.26100.0`)
+- **SDK:** [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`net10.0-windows10.0.26100.0`)
 - **IDE (Optional):** Visual Studio 2022 with the *.NET desktop development* and *Windows App SDK* workloads (recommended if you need XAML Hot Reload)
 
 ### Local Build & Run
@@ -43,7 +43,7 @@ Thank you for your interest in contributing to **Fluent Scrobbler**! Contributio
 4. **Build and run (`x64`):**
    ```powershell
    dotnet build FluentScrobbler.csproj -p:Platform=x64
-   .\bin\x64\Debug\net8.0-windows10.0.26100.0\win-x64\FluentScrobbler.exe
+   .\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64\FluentScrobbler.exe
    ```
 
 ## Coding & Architecture Guidelines
