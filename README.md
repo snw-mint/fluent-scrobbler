@@ -76,7 +76,7 @@ Fluent Scrobbler detects music automatically through Windows SMTC or via **Direc
 
 ### Technical Stack
 
-- **Language**: C# (.NET 8.0)
+- **Language**: C# (.NET 10.0)
 - **UI Framework**: WinUI 3 / Windows App SDK 1.5+
 - **Media APIs**: `Windows.Media.Control` (SMTC) and Win32 Process/Window Watcher
 - **Local Storage**: SQLite (offline queue and local history)
