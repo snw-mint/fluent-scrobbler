@@ -60,3 +60,76 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+  update-badge:
+    name: Update Crowdin badge JSON
+    runs-on: ubuntu-latest
+    needs: [upload-sources, download-translations]
+    if: always() && (needs.upload-sources.result == 'success' || needs.download-translations.result == 'success')
+    steps:
+      - name: Fetch Crowdin progress & build Shields JSON
+        env:
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+
+          project_id = os.environ["CROWDIN_PROJECT_ID"]
+          token = os.environ["CROWDIN_PERSONAL_TOKEN"]
+          url = f"https://api.crowdin.com/api/v2/projects/{project_id}/languages/progress?limit=500"
+
+          req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              data = json.loads(resp.read().decode())
+
+          items = data.get("data", [])
+          if not items:
+              badge = {
+                  "schemaVersion": 1,
+                  "label": "crowdin",
+                  "message": "0%",
+                  "color": "lightgrey"
+              }
+          else:
+              avg = sum(item["data"].get("translationProgress", 0) for item in items) / len(items)
+              pct = round(avg)
+              color = "brightgreen" if pct >= 90 else ("green" if pct >= 70 else ("yellow" if pct >= 40 else "orange"))
+              badge = {
+                  "schemaVersion": 1,
+                  "label": "crowdin",
+                  "message": f"{pct}%",
+                  "color": color
+              }
+
+          os.makedirs("badge-out", exist_ok=True)
+          with open("badge-out/crowdin.json", "w", encoding="utf-8") as f:
+              json.dump(badge, f, ensure_ascii=False, indent=2)
+          EOF
+
+      - name: Publish JSON to orphan badges branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin badges || true
+          if git show-ref --verify --quiet refs/remotes/origin/badges; then
+            git checkout -B badges origin/badges
+          else
+            git checkout --orphan badges
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          mkdir -p crowdin
+          cp badge-out/crowdin.json crowdin/badge.json
+          git add crowdin/badge.json
+
+          if git diff --cached --quiet; then
+            echo "Badge JSON unchanged"
+            exit 0
+          fi
+
+          git commit -m "chore(badge): update Crowdin translation progress"
+          git push -u origin badges

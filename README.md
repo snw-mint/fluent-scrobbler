@@ -8,7 +8,7 @@
   <a href="https://snw-mint.github.io/fluent-scrobbler/download.html"><img src="https://img.shields.io/github/v/release/snw-mint/fluent-scrobbler?include_prereleases&display_name=release&style=plastic&color=%232485EC" alt="GitHub Release" /></a>
   <a href="https://github.com/snw-mint/fluent-scrobbler/activity"><img src="https://img.shields.io/github/last-commit/snw-mint/fluent-scrobbler?style=plastic&color=%234767E4" alt="last commit" /></a>
   <a href="https://github.com/snw-mint/fluent-scrobbler?tab=GPL-3.0-1-ov-file"><img src="https://img.shields.io/badge/GPLv3-message?style=plastic&label=license&color=%237642E6" alt="license" /></a>
-  <a href="https://crowdin.com/project/fluent-scrobbler"><img src="https://badges.crowdin.net/fluent-scrobbler/localized.svg" alt="Crowdin" /></a>
+  <a href="https://crowdin.com/project/fluent-scrobbler"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnw-mint%2Ffluent-scrobbler%2Fbadges%2Fcrowdin%2Fbadge.json&style=plastic" alt="Crowdin" /></a>
   <img src="https://img.shields.io/badge/maintained-message?style=plastic&label=status&color=%232EA44F" alt="status" />
 </p>
 
