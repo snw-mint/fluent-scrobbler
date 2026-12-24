@@ -6,10 +6,17 @@ namespace FluentScrobbler.Services.Media
 {
     public class MediaArtResolver
     {
-        private readonly DeezerService _deezer = new();
+        private static readonly IMediaMetadataProvider[] Providers =
+        [
+            new ItunesService(),
+            new ListenBrainzService(),
+            new DeezerService()
+        ];
+
         private readonly CoverCacheService _cache = CoverCacheService.Instance;
-        private readonly ListenBrainzService _mb = new();
         private static readonly ConcurrentDictionary<string, (string LocalUri, string RemoteUrl)> _mem = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, Task<(string? LocalUri, string? RemoteUrl)>> _inFlightArt = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, (TimeSpan? Duration, string? Album)?> _metadataMem = new(StringComparer.OrdinalIgnoreCase);
 
         public async Task<string?> ResolveAlbumArtAsync(string artist, string album, string? trackTitle = null, string? lastFmArtUrl = null)
         {
@@ -23,9 +30,48 @@ namespace FluentScrobbler.Services.Media
             return res.RemoteUrl;
         }
 
-        public Task<(TimeSpan? Duration, string? Album)?> ResolveTrackMetadataAsync(string artist, string track, string? album = null)
+        public async Task<(TimeSpan? Duration, string? Album)?> ResolveTrackMetadataAsync(string artist, string track, string? album = null)
         {
-            return _deezer.GetTrackMetadataAsync(artist, track, album);
+            if (string.IsNullOrWhiteSpace(artist) || string.IsNullOrWhiteSpace(track)) return null;
+
+            string key = $"{artist.Trim()}|{track.Trim()}|{album?.Trim() ?? string.Empty}";
+            if (_metadataMem.TryGetValue(key, out var cached))
+            {
+                return cached;
+            }
+
+            TimeSpan? resolvedDuration = null;
+            string? resolvedAlbum = null;
+
+            foreach (var provider in Providers)
+            {
+                if (!provider.IsAvailable) continue;
+
+                var result = await provider.GetTrackMetadataAsync(artist, track, album);
+                if (!result.HasValue) continue;
+
+                if (!resolvedDuration.HasValue && result.Value.Duration is { } dur && dur > TimeSpan.Zero)
+                {
+                    resolvedDuration = dur;
+                }
+
+                if (string.IsNullOrWhiteSpace(resolvedAlbum) && !string.IsNullOrWhiteSpace(result.Value.Album))
+                {
+                    resolvedAlbum = result.Value.Album.Trim();
+                }
+
+                if (resolvedDuration.HasValue && !string.IsNullOrWhiteSpace(resolvedAlbum))
+                {
+                    break;
+                }
+            }
+
+            (TimeSpan? Duration, string? Album)? finalResult = resolvedDuration.HasValue || !string.IsNullOrWhiteSpace(resolvedAlbum)
+                ? (resolvedDuration, resolvedAlbum)
+                : null;
+
+            _metadataMem[key] = finalResult;
+            return finalResult;
         }
 
         private async Task<(string? LocalUri, string? RemoteUrl)> ResolveArtCoreAsync(string artist, string album, string? trackTitle)
@@ -41,47 +87,57 @@ namespace FluentScrobbler.Services.Media
                 return m;
             }
 
-            var cached = await _cache.GetCachedAsync(key);
-            if (!string.IsNullOrEmpty(cached.LocalUri))
+            return await _inFlightArt.GetOrAdd(key, async cacheKey =>
             {
-                _mem[key] = (cached.LocalUri, cached.RemoteUrl ?? string.Empty);
-                return cached;
-            }
-
-            string? remote = null;
-
-            if (!string.IsNullOrWhiteSpace(album))
-            {
-                remote = await _deezer.GetAlbumArtUrlAsync(artist, album);
-            }
-
-            if (string.IsNullOrWhiteSpace(remote) && !string.IsNullOrWhiteSpace(trackTitle))
-            {
-                remote = await _deezer.GetTrackArtUrlAsync(artist, trackTitle, album);
-            }
-
-            if (string.IsNullOrWhiteSpace(remote) && !string.IsNullOrWhiteSpace(album))
-            {
-                remote = await _mb.GetAlbumCoverUrlAsync(album, artist);
-            }
-
-            if (string.IsNullOrWhiteSpace(remote) && !string.IsNullOrWhiteSpace(trackTitle))
-            {
-                remote = await _mb.GetAlbumCoverUrlAsync(trackTitle, artist);
-            }
-
-            if (!string.IsNullOrWhiteSpace(remote))
-            {
-                var saved = await _cache.SaveAndCacheAsync(key, remote);
-                if (!string.IsNullOrEmpty(saved.LocalUri))
+                try
                 {
-                    _mem[key] = (saved.LocalUri, saved.RemoteUrl ?? remote);
-                    return saved;
-                }
-                return (remote, remote);
-            }
+                    var cached = await _cache.GetCachedAsync(cacheKey);
+                    if (!string.IsNullOrEmpty(cached.LocalUri))
+                    {
+                        _mem[cacheKey] = (cached.LocalUri, cached.RemoteUrl ?? string.Empty);
+                        return cached;
+                    }
 
-            return (null, null);
+                    string? remote = null;
+
+                    foreach (var provider in Providers)
+                    {
+                        if (!provider.IsAvailable) continue;
+
+                        if (!string.IsNullOrWhiteSpace(album))
+                        {
+                            remote = await provider.GetAlbumArtUrlAsync(artist, album);
+                        }
+
+                        if (string.IsNullOrWhiteSpace(remote) && !string.IsNullOrWhiteSpace(trackTitle))
+                        {
+                            remote = await provider.GetTrackArtUrlAsync(artist, trackTitle, album);
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(remote))
+                        {
+                            break;
+                        }
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(remote))
+                    {
+                        var saved = await _cache.SaveAndCacheAsync(cacheKey, remote);
+                        if (!string.IsNullOrEmpty(saved.LocalUri))
+                        {
+                            _mem[cacheKey] = (saved.LocalUri, saved.RemoteUrl ?? remote);
+                            return saved;
+                        }
+                        return (remote, remote);
+                    }
+
+                    return (null, null);
+                }
+                finally
+                {
+                    _inFlightArt.TryRemove(cacheKey, out _);
+                }
+            });
         }
     }
 }

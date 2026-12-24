@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -7,11 +8,15 @@ using System.Threading.Tasks;
 
 namespace FluentScrobbler.Services.Media
 {
-    public class DeezerService
+    public class DeezerService : IMediaMetadataProvider
     {
-        private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
+        private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromSeconds(10) };
+        private static readonly ProviderCircuitBreaker CircuitBreaker = new();
         private const string BaseUrl = "https://api.deezer.com";
         private const string PlaceholderHash = "d41d8cd98f00b204e9800998ecf8427e";
+
+        public string Name => "Deezer";
+        public bool IsAvailable => CircuitBreaker.IsAvailable;
 
         private static bool IsPlaceholder(string? url)
         {
@@ -35,6 +40,7 @@ namespace FluentScrobbler.Services.Media
 
         public async Task<string?> GetAlbumArtUrlAsync(string artist, string album)
         {
+            if (!IsAvailable) return null;
             if (string.IsNullOrWhiteSpace(artist) && string.IsNullOrWhiteSpace(album)) return null;
 
             var art = await SearchAlbumCoreAsync(artist, album);
@@ -52,6 +58,7 @@ namespace FluentScrobbler.Services.Media
 
         public async Task<string?> GetTrackArtUrlAsync(string artist, string track, string? album = null)
         {
+            if (!IsAvailable) return null;
             if (string.IsNullOrWhiteSpace(artist) && string.IsNullOrWhiteSpace(track)) return null;
 
             var art = await SearchTrackCoreAsync(artist, track, album);
@@ -67,8 +74,9 @@ namespace FluentScrobbler.Services.Media
             return null;
         }
 
-        public async Task<(TimeSpan? Duration, string? Album)?> GetTrackMetadataAsync(string artist, string track, string? album = null)
+        public async Task<TrackMetadataResult?> GetTrackMetadataAsync(string artist, string track, string? album = null)
         {
+            if (!IsAvailable) return null;
             if (string.IsNullOrWhiteSpace(artist) || string.IsNullOrWhiteSpace(track)) return null;
 
             var metadata = await SearchTrackMetadataCoreAsync(artist, track, album);
@@ -84,7 +92,67 @@ namespace FluentScrobbler.Services.Media
             return null;
         }
 
-        private async Task<(TimeSpan? Duration, string? Album)?> SearchTrackMetadataCoreAsync(string artist, string track, string? album)
+        private static async Task<string?> FetchJsonAsync(string url)
+        {
+            if (!CircuitBreaker.IsAvailable) return null;
+
+            try
+            {
+                using var response = await SharedHttp.GetAsync(url);
+                if (response.StatusCode == HttpStatusCode.Forbidden
+                    || response.StatusCode == HttpStatusCode.NotFound
+                    || response.StatusCode == HttpStatusCode.Gone)
+                {
+                    CircuitBreaker.RecordUnavailable(TimeSpan.FromMinutes(30));
+                    return null;
+                }
+
+                if (response.StatusCode == HttpStatusCode.TooManyRequests
+                    || response.StatusCode == HttpStatusCode.ServiceUnavailable)
+                {
+                    CircuitBreaker.RecordRateLimit(TimeSpan.FromMinutes(5));
+                    return null;
+                }
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    if ((int)response.StatusCode >= 500)
+                    {
+                        CircuitBreaker.RecordFailure(3, TimeSpan.FromMinutes(5));
+                    }
+                    return null;
+                }
+
+                string json = await response.Content.ReadAsStringAsync();
+                if (json.Contains("\"error\"", StringComparison.Ordinal))
+                {
+                    using var checkDoc = JsonDocument.Parse(json);
+                    if (checkDoc.RootElement.TryGetProperty("error", out var errProp))
+                    {
+                        int code = errProp.TryGetProperty("code", out var codeProp) && codeProp.TryGetInt32(out int parsedCode) ? parsedCode : 0;
+                        if (code == 4)
+                        {
+                            CircuitBreaker.RecordRateLimit(TimeSpan.FromMinutes(5));
+                        }
+                        else
+                        {
+                            CircuitBreaker.RecordUnavailable(TimeSpan.FromMinutes(15));
+                        }
+                        return null;
+                    }
+                }
+
+                CircuitBreaker.RecordSuccess();
+                return json;
+            }
+            catch
+            {
+                CircuitBreaker.RecordFailure(3, TimeSpan.FromMinutes(5));
+                return null;
+            }
+        }
+
+        private async Task<TrackMetadataResult?> SearchTrackMetadataCoreAsync(string artist, string track, string? album)
         {
             try
             {
@@ -92,10 +160,9 @@ namespace FluentScrobbler.Services.Media
                 if (string.IsNullOrEmpty(query)) return null;
 
                 var url = $"{BaseUrl}/search/track?q={Uri.EscapeDataString(query)}";
-                using var response = await _http.GetAsync(url);
-                if (!response.IsSuccessStatusCode) return null;
+                var json = await FetchJsonAsync(url);
+                if (string.IsNullOrEmpty(json)) return null;
 
-                var json = await response.Content.ReadAsStringAsync();
                 using var document = JsonDocument.Parse(json);
                 if (!document.RootElement.TryGetProperty("data", out var trackArray) || trackArray.ValueKind != JsonValueKind.Array)
                     return null;
@@ -141,7 +208,7 @@ namespace FluentScrobbler.Services.Media
                     if (exactArtist && exactTrack &&
                         (string.IsNullOrEmpty(targetAlbum) || string.Equals(albumTitle, targetAlbum, StringComparison.OrdinalIgnoreCase)))
                     {
-                        return (duration, albumTitle);
+                        return new TrackMetadataResult(duration, albumTitle);
                     }
 
                     int score = 0;
@@ -161,7 +228,7 @@ namespace FluentScrobbler.Services.Media
                 if (candidates.Count > 0)
                 {
                     candidates.Sort((a, b) => b.Score.CompareTo(a.Score));
-                    return (candidates[0].Duration, candidates[0].Album);
+                    return new TrackMetadataResult(candidates[0].Duration, candidates[0].Album);
                 }
             }
             catch
@@ -179,10 +246,9 @@ namespace FluentScrobbler.Services.Media
                 if (string.IsNullOrEmpty(q)) return null;
 
                 var url = $"{BaseUrl}/search/album?q={Uri.EscapeDataString(q)}";
-                using var res = await _http.GetAsync(url);
-                if (!res.IsSuccessStatusCode) return null;
+                var json = await FetchJsonAsync(url);
+                if (string.IsNullOrEmpty(json)) return null;
 
-                var json = await res.Content.ReadAsStringAsync();
                 using var doc = JsonDocument.Parse(json);
                 if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
                     return null;
@@ -194,7 +260,9 @@ namespace FluentScrobbler.Services.Media
                 foreach (var el in data.EnumerateArray())
                 {
                     string? cov = null;
-                    if (el.TryGetProperty("cover_medium", out var cmProp))
+                    if (el.TryGetProperty("cover_big", out var cbProp))
+                        cov = cbProp.GetString();
+                    if (string.IsNullOrWhiteSpace(cov) && el.TryGetProperty("cover_medium", out var cmProp))
                         cov = cmProp.GetString();
                     if (string.IsNullOrWhiteSpace(cov) && el.TryGetProperty("cover", out var cProp))
                         cov = cProp.GetString();
@@ -251,10 +319,9 @@ namespace FluentScrobbler.Services.Media
                 if (string.IsNullOrEmpty(q)) return null;
 
                 var url = $"{BaseUrl}/search/track?q={Uri.EscapeDataString(q)}";
-                using var res = await _http.GetAsync(url);
-                if (!res.IsSuccessStatusCode) return null;
+                var json = await FetchJsonAsync(url);
+                if (string.IsNullOrEmpty(json)) return null;
 
-                var json = await res.Content.ReadAsStringAsync();
                 using var doc = JsonDocument.Parse(json);
                 if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
                     return null;
@@ -270,7 +337,9 @@ namespace FluentScrobbler.Services.Media
                     string albTitle = "";
                     if (el.TryGetProperty("album", out var albProp))
                     {
-                        if (albProp.TryGetProperty("cover_medium", out var cmProp))
+                        if (albProp.TryGetProperty("cover_big", out var cbProp))
+                            cov = cbProp.GetString();
+                        if (string.IsNullOrWhiteSpace(cov) && albProp.TryGetProperty("cover_medium", out var cmProp))
                             cov = cmProp.GetString();
                         if (string.IsNullOrWhiteSpace(cov) && albProp.TryGetProperty("cover", out var cProp))
                             cov = cProp.GetString();
@@ -278,6 +347,8 @@ namespace FluentScrobbler.Services.Media
                             albTitle = atProp.GetString() ?? "";
                     }
 
+                    if (string.IsNullOrWhiteSpace(cov) && el.TryGetProperty("cover_big", out var tcbProp))
+                        cov = tcbProp.GetString();
                     if (string.IsNullOrWhiteSpace(cov) && el.TryGetProperty("cover_medium", out var tcmProp))
                         cov = tcmProp.GetString();
 
