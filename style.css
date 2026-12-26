@@ -653,102 +653,44 @@ body {
 }
 
 .site-footer {
-  background-color: var(--color-surface);
-  border-top: 0.0625rem solid var(--color-border);
-  padding: 4rem 0 2rem;
+  background-color: transparent;
+  padding: 2.5rem 0 2rem;
 }
 
-.footer-grid {
+.footer-simple {
   display: flex;
   flex-wrap: wrap;
-  gap: 3rem;
-  margin-bottom: 3rem;
-  align-items: flex-start;
-}
-
-.footer-brand {
-  flex: 1 1 15rem;
-  max-width: 20rem;
-}
-
-.footer-description {
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  margin-top: 1rem;
 }
 
-.footer-nav {
-  flex: 3 1 40rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 2rem;
+.footer-simple p {
+  margin: 0;
 }
 
-.footer-column {
+.footer-links {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 1.25rem;
 }
 
-.footer-column h4 {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-main);
-  margin-bottom: 0.5rem;
-}
-
-.footer-column a {
+.footer-simple a {
   color: var(--color-text-muted);
   text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 400;
-  transition: color 0.2s ease;
-  width: fit-content;
+  transition: color 0.15s ease;
 }
 
-.footer-column a:hover {
+.footer-simple a:hover {
   color: var(--color-primary);
 }
 
-.footer-bottom {
-  border-top: 0.0625rem solid var(--color-border);
-  padding-top: 2rem;
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-}
-
-.footer-bottom a {
-  color: var(--color-text-muted);
-  text-decoration: underline;
-  transition: color 0.2s ease;
-}
-
-.footer-bottom a:hover {
-  color: var(--color-primary);
-}
-
-@media (max-width: 48rem) {
-  .footer-grid {
-    gap: 2rem;
+@media (max-width: 37.5rem) {
+  .footer-simple {
     flex-direction: column;
-  }
-
-  .footer-brand {
-    max-width: 100%;
-    text-align: left;
-  }
-
-  .footer-nav {
-    grid-template-columns: repeat(2, 1fr);
-    width: 100%;
-  }
-}
-
-@media (max-width: 30rem) {
-  .footer-nav {
-    grid-template-columns: 1fr;
+    align-items: flex-start;
   }
 }
 

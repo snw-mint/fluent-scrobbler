@@ -178,112 +178,42 @@
       </header>
 
       <div class="content">
-        <p>Fluent Scrobbler is an open-source Windows application designed to scrobble your music directly to Last.fm and ListenBrainz. Privacy is a core priority: your data belongs to you, stays on your device, and is never tracked.</p>
+        <p>Fluent Scrobbler is an open-source Windows app I built to scrobble music to Last.fm and ListenBrainz. Your data stays on your device and I don't track you.</p>
 
-        <h2>1. No Data Collection or Telemetry</h2>
-        <p>Fluent Scrobbler does not collect, record, track, or share any personal information. There is no telemetry, analytics code, or advertising integration within the app.</p>
+        <h2>No telemetry</h2>
+        <p>I don't collect, track, or sell any personal data. There's no analytics, telemetry, or ads in the app.</p>
 
-        <h2>2. Windows Media &amp; Desktop Integration</h2>
-        <p>The application uses native Windows System Media Transport Controls (GSMTC) and, when enabled, legacy player detection (Winamp, AIMP) to read currently playing audio metadata.</p>
+        <h2>What the app reads</h2>
+        <p>To know what's playing, the app reads media info from Windows Media Controls (GSMTC) and, if you turn it on, from classic desktop players (like Winamp or AIMP). That includes the track title, artist, album, duration, and playback state.</p>
+        <p>If you enable Discord Rich Presence, that same info is sent locally to your running Discord desktop app through Windows named pipes (<code>discord-ipc-*</code>).</p>
+        <p>The app never reads your personal files, documents, microphone, or browsing history.</p>
+
+        <h2>What's stored on your PC</h2>
         <ul>
-          <li>
-            <strong>Accessed Data:</strong>
-            Track title, artist name, album name, playback duration, and playback state.
-          </li>
-          <li>
-            <strong>Optional Discord Rich Presence:</strong>
-            When enabled, playback metadata is sent locally to your running Discord desktop client over Windows named pipes (<code>discord-ipc-*</code>).
-          </li>
-          <li>
-            <strong>Protection:</strong>
-            Fluent Scrobbler does not access your personal files, documents, microphone, or browsing history.
-          </li>
+          <li>Last.fm session keys and ListenBrainz tokens are kept encrypted in Windows Credential Locker (<code>PasswordVault</code>).</li>
+          <li>Your settings live in <code>%LocalAppData%\FluentScrobbler\settings.json</code>.</li>
+          <li>History, loved tracks, and pending offline scrobbles are stored in SQLite files inside <code>%LocalAppData%\FluentScrobbler\Data\</code>.</li>
+          <li>Downloaded album covers and the optional avatar (generated from a random anonymous seed) are cached locally.</li>
         </ul>
 
-        <h2>3. Local Storage and Credentials</h2>
-        <p>All sensitive data, history, and settings are stored locally on your machine:</p>
+        <h2>Third-party services</h2>
+        <p>The app talks directly to the services you use, with no proxy server in between:</p>
         <ul>
-          <li>
-            <strong>Credentials:</strong>
-            Last.fm session keys and ListenBrainz User Tokens are encrypted and stored in the native Windows Credential Locker (<code>PasswordVault</code>).
-          </li>
-          <li>
-            <strong>Preferences:</strong>
-            User settings are stored locally in <code>%LocalAppData%\FluentScrobbler\settings.json</code>.
-          </li>
-          <li>
-            <strong>Local History &amp; Offline Queue:</strong>
-            Scrobble history, loved tracks, and pending offline scrobbles are stored locally in SQLite databases inside <code>%LocalAppData%\FluentScrobbler\Data\</code>.
-          </li>
-          <li>
-            <strong>Cached Artwork &amp; Avatar:</strong>
-            Resolved album covers and your optional profile avatar (generated from a random anonymous seed) are cached locally on disk.
-          </li>
+          <li>Last.fm: login happens in your browser, so the app never sees your password. Data sent there falls under <a href="https://www.last.fm/legal/privacy" target="_blank" rel="noopener noreferrer">Last.fm's Privacy Policy</a> and <a href="https://www.last.fm/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>.</li>
+          <li>ListenBrainz: connects using your personal token and falls under <a href="https://metabrainz.org/privacy" target="_blank" rel="noopener noreferrer">MetaBrainz's Privacy Policy</a>.</li>
+          <li>Cover art and avatars: uses Deezer, MusicBrainz/Cover Art Archive, or iTunes Search with track/album names only. The optional DiceBear avatar uses a random GUID, never your username.</li>
+          <li>GitHub: checks for new releases and downloads installers when you choose to update.</li>
         </ul>
 
-        <h2>4. Scrobbling Services &amp; Third-Party Privacy</h2>
-        <p>Fluent Scrobbler connects directly to official scrobbling APIs without any intermediate servers:</p>
+        <h2>Removing your data</h2>
         <ul>
-          <li>
-            <strong>Last.fm:</strong>
-            Authorized via Last.fm's official browser login (your password is never seen by the app). Once scrobbles reach Last.fm, they are governed by the
-            <a href="https://www.last.fm/legal/privacy" target="_blank" rel="noopener noreferrer">Last.fm Privacy Policy</a>
-            and
-            <a href="https://www.last.fm/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
-          </li>
-          <li>
-            <strong>ListenBrainz:</strong>
-            Connected using your personal ListenBrainz User Token stored locally in the Windows Credential Locker and governed by the
-            <a href="https://metabrainz.org/privacy" target="_blank" rel="noopener noreferrer">MetaBrainz Privacy Policy</a>.
-          </li>
+          <li>Logging out immediately deletes your saved tokens from Windows Credential Locker (and clears the cached avatar when no accounts are connected).</li>
+          <li>You can revoke access anytime in your Last.fm settings or reset your ListenBrainz token.</li>
+          <li>Uninstalling removes the app but leaves <code>%LocalAppData%\FluentScrobbler</code> so updates keep your history. Delete that folder anytime to wipe everything local.</li>
         </ul>
 
-        <h2>5. Network Communications</h2>
-        <p>Fluent Scrobbler communicates over encrypted HTTPS only with the services required for active features:</p>
-        <ul>
-          <li>
-            <strong>Last.fm &amp; ListenBrainz APIs:</strong>
-            Sends track scrobbles, updates "Now Playing", and retrieves ListenBrainz listening history.
-          </li>
-          <li>
-            <strong>Album Art &amp; Avatar Lookups:</strong>
-            Resolves cover art via Deezer, MusicBrainz/Cover Art Archive, or iTunes Search using track/album metadata only, and fetches an optional DiceBear avatar using a random anonymous GUID seed (never your username).
-          </li>
-          <li>
-            <strong>GitHub API &amp; Releases:</strong>
-            Checks for new application releases and downloads verified installers when you initiate an update.
-          </li>
-        </ul>
-        <p>No intermediate proxy servers are used.</p>
-
-        <h2>6. Data Control and Removal</h2>
-        <p>You have full control over your data:</p>
-        <ul>
-          <li>
-            <strong>Disconnect:</strong>
-            Logging out removes your session credentials from the Windows Credential Locker immediately (and clears your cached avatar when all accounts are disconnected).
-          </li>
-          <li>
-            <strong>Revoke Access:</strong>
-            You can revoke access at any time from your Last.fm account settings or rotate your ListenBrainz User Token.
-          </li>
-          <li>
-            <strong>Uninstall &amp; Local Data:</strong>
-            Uninstalling removes application binaries while preserving <code>%LocalAppData%\FluentScrobbler</code> across version upgrades. You can delete that folder at any time to wipe all local history and preferences.
-          </li>
-        </ul>
-
-        <h2>7. Open Source and Contact</h2>
-        <p>
-          Fluent Scrobbler is licensed under the GNU General Public License v3.0 (GPL-3.0). The full source code is public and auditable on
-          <a href="https://github.com/snw-mint/fluent-scrobbler" target="_blank" rel="noopener noreferrer">GitHub</a>
-          .
-        </p>
-        <p>
-          If you have any questions or suggestions, please reach out via email at
-          <a href="mailto:snowmint.dev@gmail.com">snowmint.dev@gmail.com</a>
-          .
-        </p>
+        <h2>Source code &amp; contact</h2>
+        <p>The code is open source under GPL-3.0 on <a href="https://github.com/snw-mint/fluent-scrobbler" target="_blank" rel="noopener noreferrer">GitHub</a>. If you have questions, email me at <a href="mailto:snowmint.dev@gmail.com">snowmint.dev@gmail.com</a>.</p>
       </div>
     </main>
   </body>
