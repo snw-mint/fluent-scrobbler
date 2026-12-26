@@ -16,6 +16,7 @@ namespace FluentScrobbler.Views
     {
         private readonly LastFmService _lastFmService = new();
         private readonly ListenBrainzProvider _listenBrainzProvider = new();
+        private readonly LibreFmService _libreFmService = new();
         private readonly MediaArtResolver _mediaArtResolver = new();
         private readonly WindowsMediaService _windowsMediaService = new();
 
@@ -496,9 +497,10 @@ namespace FluentScrobbler.Views
 
         private string GetActiveSourcesLabel()
         {
-            var sources = new List<string>(2);
+            var sources = new List<string>(3);
             if (_listenBrainzProvider.IsLoggedIn()) sources.Add("ListenBrainz");
             if (_lastFmService.IsLoggedIn()) sources.Add("Last.fm");
+            if (_libreFmService.IsLoggedIn()) sources.Add("Libre.fm");
             return sources.Count > 0 ? string.Join(" • ", sources) : LocalizationService.GetString("Status_Offline");
         }
 
@@ -572,8 +574,10 @@ namespace FluentScrobbler.Views
                     {
                         bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
                         bool isLastFmLoggedIn = _lastFmService.IsLoggedIn();
+                        bool isLibreFmLoggedIn = _libreFmService.IsLoggedIn();
                         var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
                         var (lfmUsername, _) = _lastFmService.GetUserSession();
+                        var (libreUsername, _) = _libreFmService.GetUserSession();
 
                         if (!string.IsNullOrEmpty(lbUsername))
                         {
@@ -583,6 +587,10 @@ namespace FluentScrobbler.Views
                         {
                             displayName = lfmUsername;
                         }
+                        else if (!string.IsNullOrEmpty(libreUsername))
+                        {
+                            displayName = libreUsername;
+                        }
 
                         DateTime todayMidnight = DateTime.Today;
                         long todayUts = new DateTimeOffset(todayMidnight).ToUnixTimeSeconds();
@@ -591,6 +599,7 @@ namespace FluentScrobbler.Views
                         List<ScrobbleTrack> tracksToday = new();
                         int totalScrobbles = 0;
                         bool usingListenBrainz = false;
+                        bool usingLibreFm = false;
 
                         if (isLbLoggedIn && !string.IsNullOrEmpty(lbUsername))
                         {
@@ -613,7 +622,28 @@ namespace FluentScrobbler.Views
                             }
                         }
 
-                        if (!usingListenBrainz)
+                        if (!usingListenBrainz && isLibreFmLoggedIn && !string.IsNullOrEmpty(libreUsername))
+                        {
+                            var countTask = _libreFmService.GetScrobbleCountAsync(libreUsername, forceRefresh: currentForceRefresh);
+                            var todayTask = _libreFmService.GetRecentTracksAsync(libreUsername, count: 200, fromTimestamp: todayUts, forceRefresh: currentForceRefresh);
+                            var recentTask = _libreFmService.GetRecentTracksAsync(libreUsername, count: 5, forceRefresh: currentForceRefresh);
+
+                            await Task.WhenAll(countTask, todayTask, recentTask);
+
+                            var libreCount = await countTask;
+                            var libreToday = await todayTask;
+                            var libreRecent = await recentTask;
+
+                            if (libreCount.HasValue || libreRecent.Count > 0 || libreToday.Count > 0)
+                            {
+                                usingLibreFm = true;
+                                totalScrobbles = libreCount ?? libreRecent.Count;
+                                tracksToday = libreToday;
+                                recentHistory = libreRecent;
+                            }
+                        }
+
+                        if (!usingListenBrainz && !usingLibreFm)
                         {
                             var localTotalTask = LocalHistoryService.Instance.GetTotalCountAsync();
                             var localTodayTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(200, todayUts);
@@ -626,7 +656,7 @@ namespace FluentScrobbler.Views
                             recentHistory = await localRecentTask;
                         }
 
-                        fetchSucceeded = isLbLoggedIn || isLastFmLoggedIn || totalScrobbles > 0;
+                        fetchSucceeded = isLbLoggedIn || isLastFmLoggedIn || isLibreFmLoggedIn || totalScrobbles > 0;
 
                         var historyTracks = recentHistory.Where(t => !t.IsNowPlaying).Take(5).ToList();
                         var historyItems = historyTracks.Select(t =>

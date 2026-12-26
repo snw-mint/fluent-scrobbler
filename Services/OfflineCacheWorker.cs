@@ -15,6 +15,7 @@ namespace FluentScrobbler.Services
         private readonly OfflineCacheService _cacheService = OfflineCacheService.Instance;
         private readonly LastFmService _lastFmService = new();
         private readonly ListenBrainzProvider _listenBrainzProvider = new();
+        private readonly LibreFmService _libreFmService = new();
         private System.Timers.Timer? _timer;
         private readonly SemaphoreSlim _processLock = new SemaphoreSlim(1, 1);
         private int _currentBackoffLevel = 0;
@@ -203,13 +204,16 @@ namespace FluentScrobbler.Services
 
                     bool anyProviderSynced = false;
                     bool anyTransientError = false;
-                    var providerNames = new[] { "ListenBrainz", "Last.fm" };
+                    var providerNames = new[] { "ListenBrainz", "Last.fm", "Libre.fm" };
 
                     foreach (string providerName in providerNames)
                     {
-                        bool isLoggedIn = providerName == "ListenBrainz"
-                            ? _listenBrainzProvider.IsLoggedIn()
-                            : _lastFmService.IsLoggedIn();
+                        bool isLoggedIn = providerName switch
+                        {
+                            "ListenBrainz" => _listenBrainzProvider.IsLoggedIn(),
+                            "Libre.fm" => _libreFmService.IsLoggedIn(),
+                            _ => _lastFmService.IsLoggedIn()
+                        };
                         if (!isLoggedIn) continue;
 
                         var pendingScrobbles = await _cacheService.GetPendingScrobblesByProviderAsync(providerName, 50);
@@ -249,9 +253,12 @@ namespace FluentScrobbler.Services
                             continue;
                         }
 
-                        var batchResult = providerName == "ListenBrainz"
-                            ? await _listenBrainzProvider.ScrobbleBatchAsync(uniqueEntries)
-                            : await _lastFmService.ScrobbleBatchAsync(uniqueEntries);
+                        var batchResult = providerName switch
+                        {
+                            "ListenBrainz" => await _listenBrainzProvider.ScrobbleBatchAsync(uniqueEntries),
+                            "Libre.fm" => await _libreFmService.ScrobbleBatchAsync(uniqueEntries),
+                            _ => await _lastFmService.ScrobbleBatchAsync(uniqueEntries)
+                        };
 
                         if (batchResult == BatchScrobbleResult.Success)
                         {

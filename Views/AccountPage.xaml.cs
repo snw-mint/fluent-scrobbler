@@ -19,9 +19,12 @@ namespace FluentScrobbler.Views
 
         private readonly LastFmService _lastFmService = new();
         private readonly ListenBrainzProvider _listenBrainzProvider = new();
+        private readonly LibreFmService _libreFmService = new();
         private string? _currentAuthToken;
+        private string? _currentLibreFmAuthToken;
         private bool _dataLoaded;
         private System.Threading.CancellationTokenSource? _authPollCts;
+        private System.Threading.CancellationTokenSource? _libreFmAuthPollCts;
 
         public AccountPage()
         {
@@ -48,6 +51,7 @@ namespace FluentScrobbler.Views
         private void AccountPage_Unloaded(object sender, RoutedEventArgs e)
         {
             StopAuthPolling();
+            StopLibreFmAuthPolling();
             if (MainWindow.Current != null)
             {
                 MainWindow.Current.Activated -= Window_Activated;
@@ -65,9 +69,83 @@ namespace FluentScrobbler.Views
 
         private async void Window_Activated(object sender, WindowActivatedEventArgs args)
         {
-            if (args.WindowActivationState != WindowActivationState.Deactivated && !string.IsNullOrEmpty(_currentAuthToken) && !_lastFmService.IsLoggedIn())
+            if (args.WindowActivationState == WindowActivationState.Deactivated) return;
+
+            if (!string.IsNullOrEmpty(_currentAuthToken) && !_lastFmService.IsLoggedIn())
             {
                 await TryCompleteAuthAsync();
+            }
+
+            if (!string.IsNullOrEmpty(_currentLibreFmAuthToken) && !_libreFmService.IsLoggedIn())
+            {
+                await TryCompleteLibreFmAuthAsync();
+            }
+        }
+
+        private void StopLibreFmAuthPolling()
+        {
+            _libreFmAuthPollCts?.Cancel();
+            _libreFmAuthPollCts?.Dispose();
+            _libreFmAuthPollCts = null;
+        }
+
+        private void StartLibreFmAuthPolling(string token)
+        {
+            StopLibreFmAuthPolling();
+            _libreFmAuthPollCts = new System.Threading.CancellationTokenSource();
+            var ct = _libreFmAuthPollCts.Token;
+
+            _ = Task.Run(async () =>
+            {
+                while (!ct.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await Task.Delay(2000, ct);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+
+                    if (ct.IsCancellationRequested) break;
+
+                    string? sessionKey = await _libreFmService.FetchSessionKeyAsync(token);
+                    if (!string.IsNullOrEmpty(sessionKey))
+                    {
+                        _currentLibreFmAuthToken = null;
+                        _dataLoaded = false;
+                        var (username, _) = _libreFmService.GetUserSession();
+                        NotificationService.ShowAuthSuccessNotification(username ?? LocalizationService.GetString("Common_User"));
+
+                        this.DispatcherQueue?.TryEnqueue(async () =>
+                        {
+                            await LoadAccountStateAsync();
+                        });
+                        break;
+                    }
+                }
+            }, ct);
+        }
+
+        private async Task TryCompleteLibreFmAuthAsync()
+        {
+            if (string.IsNullOrEmpty(_currentLibreFmAuthToken)) return;
+
+            string? sessionKey = await _libreFmService.FetchSessionKeyAsync(_currentLibreFmAuthToken);
+            if (!string.IsNullOrEmpty(sessionKey))
+            {
+                StopLibreFmAuthPolling();
+                _currentLibreFmAuthToken = null;
+                _dataLoaded = false;
+                var (username, _) = _libreFmService.GetUserSession();
+                NotificationService.ShowAuthSuccessNotification(username ?? LocalizationService.GetString("Common_User"));
+                await LoadAccountStateAsync();
+            }
+            else
+            {
+                AccountSubtitleText.Text = LocalizationService.GetString("Account_WaitingLibreFmAuth");
+                ActionButtonText.Text = LocalizationService.GetString("Account_ConnectText");
             }
         }
 
@@ -142,19 +220,22 @@ namespace FluentScrobbler.Views
         {
             bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
             bool isLastFmLoggedIn = _lastFmService.IsLoggedIn();
-            bool isAnyLoggedIn = isLbLoggedIn || isLastFmLoggedIn;
+            bool isLibreFmLoggedIn = _libreFmService.IsLoggedIn();
+            bool isAnyLoggedIn = isLbLoggedIn || isLastFmLoggedIn || isLibreFmLoggedIn;
             MainWindow.Current?.UpdateNavigationState(isAnyLoggedIn);
 
             var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
             var (lfmUsername, _) = _lastFmService.GetUserSession();
+            var (libreUsername, _) = _libreFmService.GetUserSession();
 
             if (isAnyLoggedIn)
             {
-                var connectedNames = new List<string>(2);
+                var connectedNames = new List<string>(3);
                 if (isLbLoggedIn) connectedNames.Add("ListenBrainz");
                 if (isLastFmLoggedIn) connectedNames.Add("Last.fm");
+                if (isLibreFmLoggedIn) connectedNames.Add("Libre.fm");
 
-                AccountTitleText.Text = lbUsername ?? lfmUsername ?? LocalizationService.GetString("Account_ConnectedUser");
+                AccountTitleText.Text = lbUsername ?? lfmUsername ?? libreUsername ?? LocalizationService.GetString("Account_ConnectedUser");
                 AccountSubtitleText.Text = LocalizationService.Format("Account_ConnectedTo", string.Join(" • ", connectedNames));
                 AccountDetailsText.Visibility = Visibility.Collapsed;
 
@@ -190,6 +271,10 @@ namespace FluentScrobbler.Views
             LastFmMenuItem.Text = isLastFmLoggedIn
                 ? LocalizationService.Format("Account_DisconnectLastFm", lfmUsername ?? string.Empty)
                 : LocalizationService.GetString(string.IsNullOrEmpty(_currentAuthToken) ? "Account_ConnectLastFmText" : "Account_CompleteLastFmLogin");
+
+            LibreFmMenuItem.Text = isLibreFmLoggedIn
+                ? LocalizationService.Format("Account_DisconnectLibreFm", libreUsername ?? string.Empty)
+                : LocalizationService.GetString(string.IsNullOrEmpty(_currentLibreFmAuthToken) ? "Account_ConnectLibreFmText" : "Account_CompleteLibreFmLogin");
 
             if (ExportConfigButton != null) ExportConfigButton.IsEnabled = isAnyLoggedIn;
             if (ImportConfigButton != null) ImportConfigButton.IsEnabled = isAnyLoggedIn;
@@ -412,6 +497,66 @@ namespace FluentScrobbler.Views
                         AccountSubtitleText.Text = LocalizationService.GetString("Account_LastFmTokenFailed");
                         LastFmMenuItem.Text = LocalizationService.GetString("Account_RetryLastFmLogin");
                         _currentAuthToken = null;
+                    }
+                }
+                finally
+                {
+                    ConnectDropDownButton.IsEnabled = true;
+                    ActionButtonRing.IsActive = false;
+                    ActionButtonRing.Visibility = Visibility.Collapsed;
+                    ActionButtonIcon.Visibility = Visibility.Visible;
+                }
+            }
+        }
+
+        private async void LibreFmMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_libreFmService.IsLoggedIn())
+            {
+                StopLibreFmAuthPolling();
+                _libreFmService.ClearUserSession();
+                _currentLibreFmAuthToken = null;
+                _dataLoaded = false;
+                await LoadAccountStateAsync();
+            }
+            else
+            {
+                try
+                {
+                    ConnectDropDownButton.IsEnabled = false;
+                    ActionButtonIcon.Visibility = Visibility.Collapsed;
+                    ActionButtonRing.Visibility = Visibility.Visible;
+                    ActionButtonRing.IsActive = true;
+
+                    if (!string.IsNullOrEmpty(_currentLibreFmAuthToken))
+                    {
+                        string? k = await _libreFmService.FetchSessionKeyAsync(_currentLibreFmAuthToken);
+                        if (!string.IsNullOrEmpty(k))
+                        {
+                            StopLibreFmAuthPolling();
+                            _currentLibreFmAuthToken = null;
+                            _dataLoaded = false;
+                            var (u, _) = _libreFmService.GetUserSession();
+                            NotificationService.ShowAuthSuccessNotification(u ?? LocalizationService.GetString("Common_User"));
+                            await LoadAccountStateAsync();
+                            return;
+                        }
+                    }
+
+                    _currentLibreFmAuthToken = await _libreFmService.RequestAuthTokenAsync();
+
+                    if (!string.IsNullOrEmpty(_currentLibreFmAuthToken))
+                    {
+                        AccountSubtitleText.Text = LocalizationService.GetString("Account_AuthorizeLibreFmBrowser");
+                        LibreFmMenuItem.Text = LocalizationService.GetString("Account_CompleteLibreFmLogin");
+                        await _libreFmService.OpenAuthPageInBrowserAsync(_currentLibreFmAuthToken);
+                        StartLibreFmAuthPolling(_currentLibreFmAuthToken);
+                    }
+                    else
+                    {
+                        AccountSubtitleText.Text = LocalizationService.GetString("Account_LibreFmTokenFailed");
+                        LibreFmMenuItem.Text = LocalizationService.GetString("Account_RetryLibreFmLogin");
+                        _currentLibreFmAuthToken = null;
                     }
                 }
                 finally

@@ -36,13 +36,21 @@
   <PropertyGroup>
     <LastFmApiKey Condition="'$(LastFmApiKey)' == ''">YOUR_API_KEY_HERE</LastFmApiKey>
     <LastFmApiSecret Condition="'$(LastFmApiSecret)' == ''">YOUR_API_SECRET_HERE</LastFmApiSecret>
+    <LibreFmApiKey Condition="'$(LibreFmApiKey)' == ''">YOUR_LIBREFM_API_KEY_HERE</LibreFmApiKey>
+    <LibreFmApiSecret Condition="'$(LibreFmApiSecret)' == ''">YOUR_LIBREFM_API_SECRET_HERE</LibreFmApiSecret>
   </PropertyGroup>
 
   <Target Name="GenerateAppSecrets" BeforeTargets="BeforeBuild">
     <PropertyGroup Condition="Exists('secrets.json')">
       <_RawSecretsJson>$([System.IO.File]::ReadAllText('secrets.json'))</_RawSecretsJson>
-      <LastFmApiKey>$([System.Text.RegularExpressions.Regex]::Match($(_RawSecretsJson), '"ApiKey"\s*:\s*"([^"]+)"').Groups[1].Value)</LastFmApiKey>
-      <LastFmApiSecret>$([System.Text.RegularExpressions.Regex]::Match($(_RawSecretsJson), '"ApiSecret"\s*:\s*"([^"]+)"').Groups[1].Value)</LastFmApiSecret>
+      <_ParsedLastFmApiKey>$([System.Text.RegularExpressions.Regex]::Match($(_RawSecretsJson), '"ApiKey"\s*:\s*"([^"]+)"').Groups[1].Value)</_ParsedLastFmApiKey>
+      <_ParsedLastFmApiSecret>$([System.Text.RegularExpressions.Regex]::Match($(_RawSecretsJson), '"ApiSecret"\s*:\s*"([^"]+)"').Groups[1].Value)</_ParsedLastFmApiSecret>
+      <_ParsedLibreFmApiKey>$([System.Text.RegularExpressions.Regex]::Match($(_RawSecretsJson), '"LibreFmApiKey"\s*:\s*"([^"]+)"').Groups[1].Value)</_ParsedLibreFmApiKey>
+      <_ParsedLibreFmApiSecret>$([System.Text.RegularExpressions.Regex]::Match($(_RawSecretsJson), '"LibreFmApiSecret"\s*:\s*"([^"]+)"').Groups[1].Value)</_ParsedLibreFmApiSecret>
+      <LastFmApiKey Condition="'$(_ParsedLastFmApiKey)' != ''">$(_ParsedLastFmApiKey)</LastFmApiKey>
+      <LastFmApiSecret Condition="'$(_ParsedLastFmApiSecret)' != ''">$(_ParsedLastFmApiSecret)</LastFmApiSecret>
+      <LibreFmApiKey Condition="'$(_ParsedLibreFmApiKey)' != ''">$(_ParsedLibreFmApiKey)</LibreFmApiKey>
+      <LibreFmApiSecret Condition="'$(_ParsedLibreFmApiSecret)' != ''">$(_ParsedLibreFmApiSecret)</LibreFmApiSecret>
     </PropertyGroup>
     <ItemGroup>
       <_SecretsLines Include="namespace FluentScrobbler.Services%3B" />
@@ -50,6 +58,8 @@
       <_SecretsLines Include="{" />
       <_SecretsLines Include="    internal const string ApiKey = &quot;$(LastFmApiKey)&quot;%3B" />
       <_SecretsLines Include="    internal const string ApiSecret = &quot;$(LastFmApiSecret)&quot;%3B" />
+      <_SecretsLines Include="    internal const string LibreFmApiKey = &quot;$(LibreFmApiKey)&quot;%3B" />
+      <_SecretsLines Include="    internal const string LibreFmApiSecret = &quot;$(LibreFmApiSecret)&quot;%3B" />
       <_SecretsLines Include="}" />
     </ItemGroup>
     <WriteLinesToFile

@@ -120,6 +120,7 @@ namespace FluentScrobbler.Views
 
         private readonly IntPtr _hWnd;
         private readonly ListenBrainzProvider _listenBrainzProvider = new();
+        private readonly LibreFmService _libreFmService = new();
         private readonly LowLevelMouseProc _mouseHookProc;
         private IntPtr _mouseHookId = IntPtr.Zero;
 
@@ -332,7 +333,8 @@ namespace FluentScrobbler.Views
                     : LocalizationService.GetString("TrayFlyout_UnknownArtist");
 
                 bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
-                LikeTrackButton.Visibility = isLbLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+                bool canLike = isLbLoggedIn || _libreFmService.IsLoggedIn();
+                LikeTrackButton.Visibility = canLike ? Visibility.Visible : Visibility.Collapsed;
                 bool isLoved = LocalHistoryService.Instance.GetCachedLove(current.Track, current.Artist ?? string.Empty);
                 HeartUiHelper.SetHeartVisual(LikeTrackIcon, isLoved);
                 if (isLbLoggedIn && !string.IsNullOrWhiteSpace(current.Artist))
@@ -567,7 +569,7 @@ namespace FluentScrobbler.Views
 
             var current = ScrobblerBackgroundService.Instance.CurrentTrack;
             bool isPlaying = current != null && !string.IsNullOrWhiteSpace(current.Track);
-            bool hasLike = isPlaying && _listenBrainzProvider.IsLoggedIn();
+            bool hasLike = isPlaying && (_listenBrainzProvider.IsLoggedIn() || _libreFmService.IsLoggedIn());
 
             FlyoutContainer.Measure(new Size(FlyoutWidthDip, double.PositiveInfinity));
             double measuredHeight = FlyoutContainer.DesiredSize.Height;
@@ -765,6 +767,10 @@ namespace FluentScrobbler.Views
                 if (_listenBrainzProvider.IsLoggedIn())
                 {
                     await _listenBrainzProvider.SubmitFeedbackAsync(current.Track, current.Artist, willBeLoved);
+                }
+                if (_libreFmService.IsLoggedIn())
+                {
+                    await _libreFmService.SubmitLoveAsync(current.Track, current.Artist, willBeLoved);
                 }
             }
             finally

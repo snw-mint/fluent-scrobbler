@@ -18,6 +18,7 @@ namespace FluentScrobbler.Views
     {
         private readonly LastFmService _lastFmService = new();
         private readonly ListenBrainzProvider _listenBrainzProvider = new();
+        private readonly LibreFmService _libreFmService = new();
         private readonly MediaArtResolver _mediaArtResolver = new();
         private readonly WindowsMediaService _windowsMediaService = new();
 
@@ -284,6 +285,14 @@ namespace FluentScrobbler.Views
                     recentTracks = await _listenBrainzProvider.GetRecentListensAsync(lbUsername, count: 25, forceRefresh: forceRefresh);
                 }
             }
+            else if (_libreFmService.IsLoggedIn())
+            {
+                var (libreUsername, _) = _libreFmService.GetUserSession();
+                if (!string.IsNullOrEmpty(libreUsername))
+                {
+                    recentTracks = await _libreFmService.GetRecentTracksAsync(libreUsername, count: 25, forceRefresh: forceRefresh);
+                }
+            }
 
             if (recentTracks.Count == 0)
             {
@@ -502,7 +511,7 @@ namespace FluentScrobbler.Views
                 Padding = new Thickness(6),
                 VerticalAlignment = VerticalAlignment.Center,
                 Content = heartIcon,
-                Visibility = _listenBrainzProvider.IsLoggedIn() ? Visibility.Visible : Visibility.Collapsed
+                Visibility = (_listenBrainzProvider.IsLoggedIn() || _libreFmService.IsLoggedIn()) ? Visibility.Visible : Visibility.Collapsed
             };
             ToolTipService.SetToolTip(likeButton, LocalizationService.GetString("Scrobbles_LoveTrack"));
 
@@ -523,6 +532,10 @@ namespace FluentScrobbler.Views
                     if (_listenBrainzProvider.IsLoggedIn())
                     {
                         await _listenBrainzProvider.SubmitFeedbackAsync(item.TrackName, item.ArtistName, willBeLoved, item.RecordingMsid, item.RecordingMbid);
+                    }
+                    if (_libreFmService.IsLoggedIn())
+                    {
+                        await _libreFmService.SubmitLoveAsync(item.TrackName, item.ArtistName, willBeLoved);
                     }
                     await Task.Delay(200);
                 }
@@ -758,13 +771,14 @@ namespace FluentScrobbler.Views
             if (ct.IsCancellationRequested) return;
 
             NowPlayingPanel.Visibility = Visibility.Visible;
-            NowPlayingLikeButton.Visibility = _listenBrainzProvider.IsLoggedIn() ? Visibility.Visible : Visibility.Collapsed;
+            NowPlayingLikeButton.Visibility = (_listenBrainzProvider.IsLoggedIn() || _libreFmService.IsLoggedIn()) ? Visibility.Visible : Visibility.Collapsed;
             UpdateNowPlayingBlockVisual();
             UpdateNowPlayingIgnoreVisual();
 
-            var activeSources = new List<string>(2);
+            var activeSources = new List<string>(3);
             if (_listenBrainzProvider.IsLoggedIn()) activeSources.Add("ListenBrainz");
             if (_lastFmService.IsLoggedIn()) activeSources.Add("Last.fm");
+            if (_libreFmService.IsLoggedIn()) activeSources.Add("Libre.fm");
             NowPlayingSourceText.Text = activeSources.Count > 0 ? string.Join(" • ", activeSources) : LocalizationService.GetString("Status_Offline");
 
             bool isLoved = LocalHistoryService.Instance.GetCachedLove(track ?? string.Empty, artist ?? string.Empty);
@@ -840,6 +854,10 @@ namespace FluentScrobbler.Views
                     if (_listenBrainzProvider.IsLoggedIn())
                     {
                         await _listenBrainzProvider.SubmitFeedbackAsync(_lastNowPlayingTrack, _lastNowPlayingArtist, willBeLoved);
+                    }
+                    if (_libreFmService.IsLoggedIn())
+                    {
+                        await _libreFmService.SubmitLoveAsync(_lastNowPlayingTrack, _lastNowPlayingArtist, willBeLoved);
                     }
                 }
                 await Task.Delay(200);

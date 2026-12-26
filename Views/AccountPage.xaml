@@ -50,6 +50,7 @@
                             <MenuFlyout x:Name="ConnectMenuFlyout" Placement="Bottom">
                                 <MenuFlyoutItem x:Name="ListenBrainzMenuItem" x:Uid="Account_ConnectListenBrainz" Text="Connect ListenBrainz" Click="ListenBrainzMenuItem_Click" />
                                 <MenuFlyoutItem x:Name="LastFmMenuItem" x:Uid="Account_ConnectLastFm" Text="Connect Last.fm" Click="LastFmMenuItem_Click" />
+                                <MenuFlyoutItem x:Name="LibreFmMenuItem" x:Uid="Account_ConnectLibreFm" Text="Connect Libre.fm" Click="LibreFmMenuItem_Click" />
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>

@@ -700,7 +700,8 @@ namespace FluentScrobbler
         {
             var lastFmService = new LastFmService();
             var listenBrainzProvider = new ListenBrainzProvider();
-            bool isLoggedIn = listenBrainzProvider.IsLoggedIn() || lastFmService.IsLoggedIn();
+            var libreFmService = new LibreFmService();
+            bool isLoggedIn = listenBrainzProvider.IsLoggedIn() || lastFmService.IsLoggedIn() || libreFmService.IsLoggedIn();
             UpdateNavigationState(isLoggedIn);
 
             ScrobblerBackgroundService.Instance.Start();
@@ -710,7 +711,7 @@ namespace FluentScrobbler
             {
                 this.DispatcherQueue.TryEnqueue(() =>
                 {
-                    bool anyLoggedIn = listenBrainzProvider.IsLoggedIn() || lastFmService.IsLoggedIn();
+                    bool anyLoggedIn = listenBrainzProvider.IsLoggedIn() || lastFmService.IsLoggedIn() || libreFmService.IsLoggedIn();
                     UpdateNavigationState(anyLoggedIn);
                     if (!anyLoggedIn)
                     {
@@ -722,6 +723,7 @@ namespace FluentScrobbler
 
             LastFmService.SessionInvalidated += (s, args) => HandleSessionInvalidated();
             ListenBrainzProvider.SessionInvalidated += (s, args) => HandleSessionInvalidated();
+            LibreFmService.SessionInvalidated += (s, args) => HandleSessionInvalidated();
 
             UpdateService.Instance.UpdateStatusChanged += (s, e) =>
             {
