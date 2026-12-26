@@ -1191,6 +1191,14 @@ namespace FluentScrobbler.Services
                     return (LocalizationService.GetString("Discord_ButtonListenBrainz"), $"https://listenbrainz.org/user/{Uri.EscapeDataString(username)}/");
                 }
             }
+            else if (mode == DiscordRpcService.ButtonModeLibreFm)
+            {
+                var (username, _) = new LibreFmService().GetUserSession();
+                if (!string.IsNullOrWhiteSpace(username))
+                {
+                    return (LocalizationService.GetString("Discord_ButtonLibreFm"), $"https://libre.fm/user/{Uri.EscapeDataString(username)}");
+                }
+            }
 
             return (null, null);
         }

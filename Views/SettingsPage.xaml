@@ -389,6 +389,7 @@
                                     <ComboBoxItem x:Uid="Settings_DiscordButtonHide" Content="Hide" />
                                     <ComboBoxItem x:Uid="Settings_DiscordButtonLastFm" Content="Last.fm profile" />
                                     <ComboBoxItem x:Uid="Settings_DiscordButtonListenBrainz" Content="ListenBrainz profile" />
+                                    <ComboBoxItem x:Uid="Settings_DiscordButtonLibreFm" Content="Libre.fm profile" />
                                 </ComboBox>
                             </Grid>
 

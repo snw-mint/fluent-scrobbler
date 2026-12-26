@@ -718,6 +718,7 @@ namespace FluentScrobbler.Views
             {
                 DiscordRpcService.ButtonModeLastFm => 1,
                 DiscordRpcService.ButtonModeListenBrainz => 2,
+                DiscordRpcService.ButtonModeLibreFm => 3,
                 _ => 0
             };
 
@@ -768,6 +769,7 @@ namespace FluentScrobbler.Views
             {
                 1 => DiscordRpcService.ButtonModeLastFm,
                 2 => DiscordRpcService.ButtonModeListenBrainz,
+                3 => DiscordRpcService.ButtonModeLibreFm,
                 _ => DiscordRpcService.ButtonModeHide
             };
             SettingsService.SetSetting(DiscordRpcService.ButtonModeKey, mode);

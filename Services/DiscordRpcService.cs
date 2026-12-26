@@ -26,6 +26,7 @@ namespace FluentScrobbler.Services
         public const string ButtonModeHide = "hide";
         public const string ButtonModeLastFm = "lastfm";
         public const string ButtonModeListenBrainz = "listenbrainz";
+        public const string ButtonModeLibreFm = "librefm";
 
         private const string AppId = "1547589924251902073";
         private static readonly Lazy<DiscordRpcService> _inst = new(() => new DiscordRpcService());
@@ -346,7 +347,7 @@ namespace FluentScrobbler.Services
         public static string GetButtonMode()
         {
             string? saved = SettingsService.GetSetting(ButtonModeKey);
-            return saved is ButtonModeLastFm or ButtonModeListenBrainz ? saved : ButtonModeHide;
+            return saved is ButtonModeLastFm or ButtonModeListenBrainz or ButtonModeLibreFm ? saved : ButtonModeHide;
         }
 
         public static string GetLineTemplate(string key, string fallback)

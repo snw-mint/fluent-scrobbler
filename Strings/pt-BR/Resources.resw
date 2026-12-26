@@ -754,6 +754,9 @@
   <data name="Settings_DiscordButtonListenBrainz.Content" xml:space="preserve">
     <value>Perfil ListenBrainz</value>
   </data>
+  <data name="Settings_DiscordButtonLibreFm.Content" xml:space="preserve">
+    <value>Perfil Libre.fm</value>
+  </data>
   <data name="Settings_DiscordResetButton.Content" xml:space="preserve">
     <value>Restaurar padrão</value>
   </data>
@@ -762,6 +765,9 @@
   </data>
   <data name="Discord_ButtonListenBrainz" xml:space="preserve">
     <value>Perfil ListenBrainz</value>
+  </data>
+  <data name="Discord_ButtonLibreFm" xml:space="preserve">
+    <value>Perfil Libre.fm</value>
   </data>
   <data name="Settings_LegacyPlayersTitle.Text" xml:space="preserve">
     <value>Detecção direta de players</value>
