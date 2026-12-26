@@ -363,6 +363,12 @@ namespace FluentScrobbler.Services
                     catch { }
                 }
 
+                if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                {
+                    LogService.LogWarning("[Libre.fm] auth.getSession rate limited (HTTP 429).");
+                    return null;
+                }
+
                 try
                 {
                     using var doc = JsonDocument.Parse(json);

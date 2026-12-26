@@ -23,6 +23,7 @@ namespace FluentScrobbler.Views
         private string? _currentAuthToken;
         private string? _currentLibreFmAuthToken;
         private bool _dataLoaded;
+        private bool _isCheckingLibreFmAuth;
         private System.Threading.CancellationTokenSource? _authPollCts;
         private System.Threading.CancellationTokenSource? _libreFmAuthPollCts;
 
@@ -101,16 +102,26 @@ namespace FluentScrobbler.Views
                 {
                     try
                     {
-                        await Task.Delay(2000, ct);
+                        await Task.Delay(10000, ct);
                     }
                     catch (OperationCanceledException)
                     {
                         break;
                     }
 
-                    if (ct.IsCancellationRequested) break;
+                    if (ct.IsCancellationRequested || _isCheckingLibreFmAuth) continue;
 
-                    string? sessionKey = await _libreFmService.FetchSessionKeyAsync(token);
+                    _isCheckingLibreFmAuth = true;
+                    string? sessionKey;
+                    try
+                    {
+                        sessionKey = await _libreFmService.FetchSessionKeyAsync(token);
+                    }
+                    finally
+                    {
+                        _isCheckingLibreFmAuth = false;
+                    }
+
                     if (!string.IsNullOrEmpty(sessionKey))
                     {
                         _currentLibreFmAuthToken = null;
@@ -130,9 +141,19 @@ namespace FluentScrobbler.Views
 
         private async Task TryCompleteLibreFmAuthAsync()
         {
-            if (string.IsNullOrEmpty(_currentLibreFmAuthToken)) return;
+            if (string.IsNullOrEmpty(_currentLibreFmAuthToken) || _isCheckingLibreFmAuth) return;
 
-            string? sessionKey = await _libreFmService.FetchSessionKeyAsync(_currentLibreFmAuthToken);
+            _isCheckingLibreFmAuth = true;
+            string? sessionKey;
+            try
+            {
+                sessionKey = await _libreFmService.FetchSessionKeyAsync(_currentLibreFmAuthToken);
+            }
+            finally
+            {
+                _isCheckingLibreFmAuth = false;
+            }
+
             if (!string.IsNullOrEmpty(sessionKey))
             {
                 StopLibreFmAuthPolling();
