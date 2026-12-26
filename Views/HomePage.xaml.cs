@@ -579,7 +579,12 @@ namespace FluentScrobbler.Views
                         var (lfmUsername, _) = _lastFmService.GetUserSession();
                         var (libreUsername, _) = _libreFmService.GetUserSession();
 
-                        if (!string.IsNullOrEmpty(lbUsername))
+                        string? customDisplayName = SettingsService.GetDisplayName();
+                        if (!string.IsNullOrEmpty(customDisplayName))
+                        {
+                            displayName = customDisplayName;
+                        }
+                        else if (!string.IsNullOrEmpty(lbUsername))
                         {
                             displayName = lbUsername;
                         }

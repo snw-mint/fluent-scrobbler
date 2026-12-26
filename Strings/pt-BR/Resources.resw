@@ -955,6 +955,15 @@
   <data name="Account_RetryLibreFmLogin" xml:space="preserve">
     <value>Tentar login do Libre.fm novamente</value>
   </data>
+  <data name="Account_EditDisplayNameButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Editar nome de exibição</value>
+  </data>
+  <data name="Account_EditDisplayNameTitle" xml:space="preserve">
+    <value>Editar nome de exibição</value>
+  </data>
+  <data name="Account_EditDisplayNameDesc" xml:space="preserve">
+    <value>Escolha um nome local para exibir no app. Deixe em branco para usar o usuário da conta.</value>
+  </data>
   <data name="Account_OfflineCacheEmptyText" xml:space="preserve">
     <value>Nenhum scrobble pendente no cache offline.</value>
   </data>

@@ -256,9 +256,11 @@ namespace FluentScrobbler.Views
                 if (isLastFmLoggedIn) connectedNames.Add("Last.fm");
                 if (isLibreFmLoggedIn) connectedNames.Add("Libre.fm");
 
-                AccountTitleText.Text = lbUsername ?? lfmUsername ?? libreUsername ?? LocalizationService.GetString("Account_ConnectedUser");
+                string defaultUsername = lbUsername ?? lfmUsername ?? libreUsername ?? LocalizationService.GetString("Account_ConnectedUser");
+                AccountTitleText.Text = SettingsService.GetDisplayName() ?? defaultUsername;
                 AccountSubtitleText.Text = LocalizationService.Format("Account_ConnectedTo", string.Join(" • ", connectedNames));
                 AccountDetailsText.Visibility = Visibility.Collapsed;
+                EditDisplayNameButton.Visibility = Visibility.Visible;
 
                 UserAvatarPicture.DisplayName = AccountTitleText.Text;
                 _ = LoadOrFetchUserAvatarAsync();
@@ -274,6 +276,7 @@ namespace FluentScrobbler.Views
                 AccountTitleText.Text = LocalizationService.GetString("Account_ConnectTitleText");
                 AccountSubtitleText.Text = LocalizationService.GetString("Account_NotConnectedText");
                 AccountDetailsText.Visibility = Visibility.Collapsed;
+                EditDisplayNameButton.Visibility = Visibility.Collapsed;
 
                 UserAvatarPicture.ProfilePicture = null;
                 UserAvatarPicture.DisplayName = string.Empty;
@@ -372,6 +375,50 @@ namespace FluentScrobbler.Views
             }
             catch
             {
+            }
+        }
+
+        private async void EditDisplayNameButton_Click(object sender, RoutedEventArgs e)
+        {
+            var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
+            var (lfmUsername, _) = _lastFmService.GetUserSession();
+            var (libreUsername, _) = _libreFmService.GetUserSession();
+            string defaultUsername = lbUsername ?? lfmUsername ?? libreUsername ?? LocalizationService.GetString("Account_ConnectedUser");
+
+            var nameBox = new TextBox
+            {
+                Text = SettingsService.GetDisplayName() ?? string.Empty,
+                PlaceholderText = defaultUsername,
+                MaxLength = 40
+            };
+
+            var contentPanel = new StackPanel { Spacing = 8 };
+            contentPanel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.GetString("Account_EditDisplayNameDesc"),
+                Style = (Style)Application.Current.Resources["BodyTextBlockStyle"],
+                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                TextWrapping = TextWrapping.Wrap
+            });
+            contentPanel.Children.Add(nameBox);
+
+            var dialog = new ContentDialog
+            {
+                Title = LocalizationService.GetString("Account_EditDisplayNameTitle"),
+                Content = contentPanel,
+                PrimaryButtonText = LocalizationService.GetString("Common_Save"),
+                CloseButtonText = LocalizationService.GetString("Common_Cancel"),
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = this.XamlRoot
+            };
+
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                SettingsService.SetDisplayName(nameBox.Text);
+                string resolvedName = SettingsService.GetDisplayName() ?? defaultUsername;
+                AccountTitleText.Text = resolvedName;
+                UserAvatarPicture.DisplayName = resolvedName;
             }
         }
 

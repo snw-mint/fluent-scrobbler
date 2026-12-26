@@ -16,6 +16,18 @@ namespace FluentScrobbler.Services
 
         public const string LegacyPlayersEnabledKey = "EnableLegacyPlayerMonitoring";
         public const string TrayFlyoutEnabledKey = "EnableTrayQuickFlyout";
+        public const string DisplayNameKey = "LocalDisplayName";
+
+        public static string? GetDisplayName()
+        {
+            string? val = GetSetting(DisplayNameKey);
+            return string.IsNullOrWhiteSpace(val) ? null : val.Trim();
+        }
+
+        public static void SetDisplayName(string? name)
+        {
+            SetSetting(DisplayNameKey, string.IsNullOrWhiteSpace(name) ? string.Empty : name.Trim());
+        }
 
         public static bool IsTrayFlyoutEnabled()
         {
