@@ -29,74 +29,58 @@
 
 ---
 
-Fluent Scrobbler is an open-source desktop scrobbler built for Windows with WinUI 3. It tracks your music playback across desktop media players and web browsers, submitting your listening history to **Last.fm** and **ListenBrainz** simultaneously with minimal memory usage.
+Fluent Scrobbler is a lightweight, open-source scrobbler for Windows built with WinUI 3. It watches what you're playing across desktop apps and browsers and scrobbles to Last.fm and ListenBrainz at the same time.
 
 ## Features
 
-- **Dual-Service Cross-Scrobbling**: Submit tracks to **Last.fm** and **ListenBrainz** at the same time, including real-time "Now Playing" status updates.
-- **Hybrid Media Detection**: Combines native **Windows System Media Transport Controls (SMTC)** with **Direct Player Detection** to capture playback from both modern apps and classic Win32 desktop players.
-- **Offline Scrobble Queue & History**: Keeps your listening history safe in a local SQLite database and automatically retries pending scrobbles when your internet connection returns.
-- **Discord Rich Presence**: Optional Discord integration that displays your current track, artist, and album cover art on your profile.
-- **Native Windows 11 Design**: Built with WinUI 3 and Windows App SDK, supporting system light and dark themes.
-- **Lightweight Background Execution**: Runs quietly in the system tray using around 5MB to 60MB of RAM, with optional auto-start on Windows boot.
+- Dual scrobbling to Last.fm and ListenBrainz with Now Playing updates
+- Works with modern apps via Windows SMTC and classic desktop players via Direct Player Detection
+- Local SQLite queue so scrobbles are saved offline and sent once you're back online
+- Optional Discord Rich Presence showing your track, artist, and album cover
+- Native Windows 10/11 look with light and dark theme support
+- Quiet tray app using around 5MB to 60MB of RAM, with optional startup on boot
 
-## Supported Media Players
+## Supported Players
 
-Fluent Scrobbler detects music automatically through Windows SMTC or via **Direct Player Detection**, a dedicated process watcher that parses track metadata from desktop apps that do not expose standard Windows media sessions.
+Most modern players and browsers work automatically through Windows media controls (SMTC). For classic desktop apps that don't expose SMTC, turn on Direct Player Detection in settings.
 
-### Tested & Verified Players
+Tested players:
 
-| Player | Detection Method | Setup & Behavior |
+| Player | Method | Notes |
 | :--- | :--- | :--- |
-| **Apple Music** | SMTC (Built-in Parser) | Works automatically. Includes custom formatting cleanup for combined artist and album strings without extra toggles. |
-| **Web Browsers** | SMTC | Works out of the box with YouTube Music, Spotify Web, SoundCloud, and other web players across Chrome, Firefox, Edge, Zen, and Brave. |
-| **Qobuz** | Direct Player Detection | Enable **Direct Player Detection** in settings for track recognition on the desktop app. |
-| **Winamp** | Direct Player Detection | Enable **Direct Player Detection** in settings for classic Win32 playback tracking. |
-| **VLC Media Player** | Direct Player Detection | Enable **Direct Player Detection** in settings to scrobble local audio files. |
-| **iTunes** | Direct Player Detection | Enable **Direct Player Detection** in settings for desktop library scrobbling. |
+| Apple Music | SMTC | Works out of the box, with built-in cleanup for artist/album formatting |
+| Web browsers | SMTC | YouTube Music, Spotify Web, SoundCloud, and others in Chrome, Firefox, Edge, Zen, and Brave |
+| Qobuz | Direct Player Detection | Enable the toggle in settings |
+| Winamp | Direct Player Detection | Enable the toggle in settings |
+| VLC | Direct Player Detection | Enable the toggle in settings for local files |
+| iTunes | Direct Player Detection | Enable the toggle in settings |
 
-### Other Players
+Other SMTC apps like Spotify desktop, Tidal, Deezer, and Amazon Music should work right away. Other Win32 players that put track titles in the window title (like foobar2000, AIMP, or MusicBee) usually work with Direct Player Detection turned on.
 
-- **SMTC-Compatible Players**: Apps that integrate with Windows media controls (such as the Spotify desktop app, Tidal, Deezer, or Amazon Music) generally work out of the box without any extra setup.
-- **Other Desktop & Win32 Players**: Players that expose track titles at the window level (such as **foobar2000**, **AIMP**, or **MusicBee**) typically work when **Direct Player Detection** is enabled in the app settings.
+## Getting Started
 
-## Installation & Setup
+1. Grab `FluentScrobbler-Setup.exe` from [GitHub Releases](https://github.com/snw-mint/fluent-scrobbler/releases) or the [download page](https://snw-mint.github.io/fluent-scrobbler/download.html).
+2. Run the installer.
+3. Open the app, go to Account, and connect your Last.fm account, your ListenBrainz token, or both.
+4. If you use Qobuz, Winamp, VLC, iTunes, or another classic player, enable Direct Player Detection in settings.
+5. Play some music and it'll handle the rest in the background.
 
-1. **Download**: Go to the [Releases](https://github.com/snw-mint/fluent-scrobbler/releases) page or the [Download Page](https://snw-mint.github.io/fluent-scrobbler/download.html) and grab the latest installer (`FluentScrobbler-Setup.exe`).
-2. **Install**: Run the setup wizard and follow the on-screen steps.
-3. **Connect Your Accounts**: Open Fluent Scrobbler, go to the **Account** tab, and link your **Last.fm** account, your **ListenBrainz** user token, or both.
-4. **Enable Direct Player Detection (Optional)**: If you use Qobuz, Winamp, VLC, iTunes, or another legacy desktop player, turn on **Direct Player Detection** in the settings.
-5. **Start Listening**: Play music in your preferred app or browser and your scrobbles will be tracked in the background.
+## Requirements & Tech
 
-## System Specifications & Tech Stack
-
-### System Requirements
-
-- **Operating System**: Windows 10 (version 1809 / build 17763 or later) or Windows 11
-- **Architecture**: x64
-
-### Technical Stack
-
-- **Language**: C# (.NET 10.0)
-- **UI Framework**: WinUI 3 / Windows App SDK 1.5+
-- **Media APIs**: `Windows.Media.Control` (SMTC) and Win32 Process/Window Watcher
-- **Local Storage**: SQLite (offline queue and local history)
-- **Memory Footprint**: ~5MB to 60MB
+- Windows 10 (1809 / build 17763 or later) or Windows 11, x64
+- C# (.NET 10), WinUI 3 / Windows App SDK, SQLite
+- Usually around 5MB to 60MB of RAM
 
 ## Translations
 
-Fluent Scrobbler is translated by the community on [Crowdin](https://crowdin.com/project/fluent-scrobbler). Currently available in **English (US)** and **Portuguese (BR)**.
+Translations are handled on [Crowdin](https://crowdin.com/project/fluent-scrobbler). Right now the app is available in English (US) and Portuguese (BR). If you'd like to help translate or add a language, check [TRANSLATING.md](TRANSLATING.md).
 
-Want to add or improve a language? Read [TRANSLATING.md](TRANSLATING.md) for the workflow and guidelines. Accepted languages are synced via GitHub Actions and included in the next release.
+## License
 
-## License & Legal Notice
+Licensed under GPL-3.0. See [LICENSE](LICENSE) for details.
 
-This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file for full details.
-
-### Legal Disclaimer
-
-Fluent Scrobbler is an independent open-source project developed by Snow Mint. It is not affiliated with, endorsed by, or sponsored by Last.fm, CBS Interactive, ListenBrainz, or the MetaBrainz Foundation. All product names, logos, and brands are property of their respective owners.
+I'm not affiliated with or endorsed by Last.fm, CBS Interactive, ListenBrainz, or the MetaBrainz Foundation. All names and logos belong to their respective owners.
 
 ---
 
-by [Snow Mint](https://github.com/snw-mint/fluent-scrobbler)
+Made by [Snow Mint](https://github.com/snw-mint/fluent-scrobbler)

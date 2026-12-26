@@ -1,35 +1,26 @@
 # Security Policy
 
-> [!CAUTION]
-> Always download Fluent Scrobbler exclusively from this page or our official GitHub Releases repository. We take no responsibility for packages obtained from third-party websites.
+Only download Fluent Scrobbler from the official [GitHub Releases](https://github.com/snw-mint/fluent-scrobbler/releases) or [download page](https://snw-mint.github.io/fluent-scrobbler/download.html). I can't vouch for binaries from third-party sites.
 
 ## Supported Versions
 
-Since this project is currently in early development (Beta), only the latest release receives security updates and patches.
+Only the latest release receives security updates and fixes. Please make sure you're running the newest version before reporting an issue.
 
 ## Reporting a Vulnerability
 
-We take the security of this application seriously. If you believe you have found a security vulnerability in this project, please do **NOT** open a public GitHub issue.
+If you find a security issue, please don't open a public issue. Report it privately using one of these options:
 
-### How to Report
+1. GitHub Private Vulnerability Reporting (preferred): open the Security tab in this repository and click Report a vulnerability.
+2. Email: send the details to `snowmint.dev@gmail.com`.
 
-Please report security vulnerabilities through one of the following methods:
+Include a short description of the issue and its impact, steps to reproduce (or a quick proof of concept), and your Windows version and architecture.
 
-1. **GitHub Private Vulnerability Reporting (Preferred):** Go to the **Security** tab of this repository, click **Report a vulnerability**, and submit your findings.
-2. **Email:** Send a detailed description to `snowmint.dev@gmail.com` _(replace with your real contact email)_.
+## What to Expect
 
-### What to Include in Your Report
+I aim to reply within 48 hours. After checking the report, I'll work on a fix, ship a patch release, and let you know before anything is made public.
 
-To help us understand and resolve the issue quickly, please include:
+## AI-Generated Contributions
 
-- A description of the vulnerability and its potential impact.
-- Step-by-step instructions (or a Proof of Concept script/steps) to reproduce the issue.
-- Details about your environment (e.g., Windows 10/11 version, system architecture).
+To avoid introducing security issues or code nobody fully understands, I don't accept AI-generated pull requests or patches. Every change merged into the project needs to be written and understood by a real person.
 
-### What to Expect
-
-- **Acknowledgment:** We will aim to acknowledge your report within **48 hours**.
-- **Assessment:** We will investigate the issue and determine the appropriate fix.
-- **Resolution:** Once a fix is ready, we will release a patch release and notify you before making the advisory public.
-
-Thank you for helping keep this project and its users safe! :)
+Thanks for helping keep Fluent Scrobbler safe.
