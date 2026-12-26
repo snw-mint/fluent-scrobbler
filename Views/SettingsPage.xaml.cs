@@ -714,15 +714,65 @@ namespace FluentScrobbler.Views
             DiscordLine2TextBox.Text = DiscordRpcService.GetLineTemplate(DiscordRpcService.Line2Key, DiscordRpcService.DefaultLine2);
             DiscordLine3TextBox.Text = DiscordRpcService.GetLineTemplate(DiscordRpcService.Line3Key, DiscordRpcService.DefaultLine3);
 
-            DiscordButtonUrlComboBox.SelectedIndex = DiscordRpcService.GetButtonMode() switch
-            {
-                DiscordRpcService.ButtonModeLastFm => 1,
-                DiscordRpcService.ButtonModeListenBrainz => 2,
-                DiscordRpcService.ButtonModeLibreFm => 3,
-                _ => 0
-            };
+            PopulateDiscordButtonOptions();
 
             AttachDiscordAdvancedHandlers();
+        }
+
+        private void PopulateDiscordButtonOptions()
+        {
+            DiscordButtonUrlComboBox.Items.Clear();
+            DiscordButtonUrlComboBox.Items.Add(new ComboBoxItem
+            {
+                Content = LocalizationService.GetString("Settings_DiscordButtonHide/Content"),
+                Tag = DiscordRpcService.ButtonModeHide
+            });
+
+            if (new LastFmService().IsLoggedIn())
+            {
+                DiscordButtonUrlComboBox.Items.Add(new ComboBoxItem
+                {
+                    Content = LocalizationService.GetString("Discord_ButtonLastFm"),
+                    Tag = DiscordRpcService.ButtonModeLastFm
+                });
+            }
+
+            if (new ListenBrainzProvider().IsLoggedIn())
+            {
+                DiscordButtonUrlComboBox.Items.Add(new ComboBoxItem
+                {
+                    Content = LocalizationService.GetString("Discord_ButtonListenBrainz"),
+                    Tag = DiscordRpcService.ButtonModeListenBrainz
+                });
+            }
+
+            if (new LibreFmService().IsLoggedIn())
+            {
+                DiscordButtonUrlComboBox.Items.Add(new ComboBoxItem
+                {
+                    Content = LocalizationService.GetString("Discord_ButtonLibreFm"),
+                    Tag = DiscordRpcService.ButtonModeLibreFm
+                });
+            }
+
+            string savedMode = DiscordRpcService.GetButtonMode();
+            int selectedIndex = 0;
+            for (int i = 0; i < DiscordButtonUrlComboBox.Items.Count; i++)
+            {
+                if (DiscordButtonUrlComboBox.Items[i] is ComboBoxItem item &&
+                    string.Equals(item.Tag as string, savedMode, StringComparison.Ordinal))
+                {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+
+            if (selectedIndex == 0 && savedMode != DiscordRpcService.ButtonModeHide)
+            {
+                SettingsService.SetSetting(DiscordRpcService.ButtonModeKey, DiscordRpcService.ButtonModeHide);
+            }
+
+            DiscordButtonUrlComboBox.SelectedIndex = selectedIndex;
         }
 
         private void AttachDiscordAdvancedHandlers()
@@ -765,13 +815,7 @@ namespace FluentScrobbler.Views
 
         private async void DiscordButtonUrlComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            string mode = DiscordButtonUrlComboBox.SelectedIndex switch
-            {
-                1 => DiscordRpcService.ButtonModeLastFm,
-                2 => DiscordRpcService.ButtonModeListenBrainz,
-                3 => DiscordRpcService.ButtonModeLibreFm,
-                _ => DiscordRpcService.ButtonModeHide
-            };
+            string mode = (DiscordButtonUrlComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? DiscordRpcService.ButtonModeHide;
             SettingsService.SetSetting(DiscordRpcService.ButtonModeKey, mode);
             await ScrobblerBackgroundService.Instance.SyncDiscordPresenceAsync();
         }

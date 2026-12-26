@@ -385,12 +385,7 @@
                                     <TextBlock x:Uid="Settings_DiscordButtonUrlTitle" Text="Profile button" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
                                     <TextBlock x:Uid="Settings_DiscordButtonUrlDesc" Text="Choose which profile link button to display in Discord." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <ComboBox x:Name="DiscordButtonUrlComboBox" Grid.Column="1" MinWidth="180" SelectedIndex="0" VerticalAlignment="Center">
-                                    <ComboBoxItem x:Uid="Settings_DiscordButtonHide" Content="Hide" />
-                                    <ComboBoxItem x:Uid="Settings_DiscordButtonLastFm" Content="Last.fm profile" />
-                                    <ComboBoxItem x:Uid="Settings_DiscordButtonListenBrainz" Content="ListenBrainz profile" />
-                                    <ComboBoxItem x:Uid="Settings_DiscordButtonLibreFm" Content="Libre.fm profile" />
-                                </ComboBox>
+                                <ComboBox x:Name="DiscordButtonUrlComboBox" Grid.Column="1" MinWidth="180" VerticalAlignment="Center" />
                             </Grid>
 
                             <MenuFlyoutSeparator />
