@@ -85,10 +85,12 @@ namespace FluentScrobbler.Services
         private static readonly ConcurrentDictionary<string, (bool IsLoved, DateTime FetchedAt)> _remoteLoveCache = new(StringComparer.OrdinalIgnoreCase);
         private static (string? Username, string? Token)? _cachedSession;
         private static List<ScrobbleTrack>? _cachedRecentListens;
+        private static int _cachedRecentListensRequestedCount;
         private static DateTime _lastListensFetchTime = DateTime.MinValue;
         private static string _lastListensFetchUsername = string.Empty;
         private static int? _cachedListenCount;
         private static string? _cachedListenCountUsername;
+        private static DateTime _lastListenCountFetchTime = DateTime.MinValue;
         private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(30);
 
         static ListenBrainzProvider()
@@ -228,10 +230,19 @@ namespace FluentScrobbler.Services
             _remoteLoveCache.Clear();
             _cachedSession = null;
             _cachedRecentListens = null;
+            _cachedRecentListensRequestedCount = 0;
             _lastListensFetchTime = DateTime.MinValue;
             _lastListensFetchUsername = string.Empty;
             _cachedListenCount = null;
             _cachedListenCountUsername = null;
+            _lastListenCountFetchTime = DateTime.MinValue;
+            _cachedRecentListens = null;
+            _cachedRecentListensRequestedCount = 0;
+            _lastListensFetchTime = DateTime.MinValue;
+            _lastListensFetchUsername = string.Empty;
+            _cachedListenCount = null;
+            _cachedListenCountUsername = null;
+            _lastListenCountFetchTime = DateTime.MinValue;
         }
 
         private static void InvalidateSession()
@@ -256,6 +267,13 @@ namespace FluentScrobbler.Services
             _submittedScrobbles.Clear();
             _remoteLoveCache.Clear();
             _cachedSession = null;
+            _cachedRecentListens = null;
+            _cachedRecentListensRequestedCount = 0;
+            _lastListensFetchTime = DateTime.MinValue;
+            _lastListensFetchUsername = string.Empty;
+            _cachedListenCount = null;
+            _cachedListenCountUsername = null;
+            _lastListenCountFetchTime = DateTime.MinValue;
 
             LogService.LogWarning("[ListenBrainz] Token is invalid or revoked. Re-authentication required.");
             SessionInvalidated?.Invoke(null, EventArgs.Empty);
@@ -364,6 +382,8 @@ namespace FluentScrobbler.Services
             bool success = await SendSubmitListensAsync(body, token);
             if (success)
             {
+                _lastListensFetchTime = DateTime.MinValue;
+                _lastListenCountFetchTime = DateTime.MinValue;
                 _submittedScrobbles[dedupeKey] = DateTimeOffset.UtcNow;
                 if (_submittedScrobbles.Count > 100)
                 {
@@ -415,6 +435,8 @@ namespace FluentScrobbler.Services
                 using var response = await _httpClient.SendAsync(request);
                 if (response.IsSuccessStatusCode)
                 {
+                    _lastListensFetchTime = DateTime.MinValue;
+                    _lastListenCountFetchTime = DateTime.MinValue;
                     return BatchScrobbleResult.Success;
                 }
 
@@ -490,7 +512,10 @@ namespace FluentScrobbler.Services
         {
             if (string.IsNullOrWhiteSpace(username)) return null;
 
-            if (!forceRefresh && _cachedListenCount.HasValue && string.Equals(_cachedListenCountUsername, username, StringComparison.OrdinalIgnoreCase))
+            if (!forceRefresh
+                && _cachedListenCount.HasValue
+                && string.Equals(_cachedListenCountUsername, username, StringComparison.OrdinalIgnoreCase)
+                && (DateTime.Now - _lastListenCountFetchTime) < CacheDuration)
             {
                 return _cachedListenCount;
             }
@@ -509,6 +534,7 @@ namespace FluentScrobbler.Services
                     {
                         _cachedListenCount = count;
                         _cachedListenCountUsername = username;
+                        _lastListenCountFetchTime = DateTime.Now;
                         return count;
                     }
                 }
@@ -531,6 +557,7 @@ namespace FluentScrobbler.Services
             if (!forceRefresh
                 && !minTimestamp.HasValue
                 && _cachedRecentListens != null
+                && _cachedRecentListensRequestedCount >= count
                 && string.Equals(_lastListensFetchUsername, username, StringComparison.OrdinalIgnoreCase)
                 && (DateTime.Now - _lastListensFetchTime) < CacheDuration)
             {
@@ -623,9 +650,15 @@ namespace FluentScrobbler.Services
 
             if (!minTimestamp.HasValue && tracks.Count > 0)
             {
-                _cachedRecentListens = tracks;
-                _lastListensFetchTime = DateTime.Now;
-                _lastListensFetchUsername = username;
+                bool cacheExpired = (DateTime.Now - _lastListensFetchTime) >= CacheDuration;
+                bool sameUser = string.Equals(_lastListensFetchUsername, username, StringComparison.OrdinalIgnoreCase);
+                if (forceRefresh || _cachedRecentListens == null || !sameUser || cacheExpired || count >= _cachedRecentListensRequestedCount)
+                {
+                    _cachedRecentListens = tracks;
+                    _cachedRecentListensRequestedCount = count;
+                    _lastListensFetchTime = DateTime.Now;
+                    _lastListensFetchUsername = username;
+                }
             }
 
             return tracks;
