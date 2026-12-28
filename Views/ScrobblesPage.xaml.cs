@@ -32,8 +32,35 @@ namespace FluentScrobbler.Views
 
         private static readonly SemaphoreSlim _artLoadSemaphore = new(3, 3);
         private static readonly List<ScrobbleItem> _cachedScrobbles = new();
+        private static DateTime _lastScrobblesFetchUtc = DateTime.MinValue;
+        private static bool _cacheInvalidated;
+        private static readonly TimeSpan ScrobblesStaleDuration = TimeSpan.FromMinutes(1);
         public static IReadOnlyList<ScrobbleItem> CachedScrobbles => _cachedScrobbles;
+        public static bool IsCacheValid => !_cacheInvalidated && _cachedScrobbles.Count > 0;
         public static event EventHandler? RecentScrobblesUpdated;
+
+        public static void InvalidateCache()
+        {
+            _cacheInvalidated = true;
+            _lastScrobblesFetchUtc = DateTime.MinValue;
+        }
+
+        private static bool IsScrobblesStale()
+        {
+            return _cacheInvalidated
+                || _cachedScrobbles.Count == 0
+                || (DateTime.UtcNow - _lastScrobblesFetchUtc) >= ScrobblesStaleDuration;
+        }
+
+        public Task RefreshIfStaleAsync(bool force = false)
+        {
+            if (_cts == null || _cts.IsCancellationRequested) return Task.CompletedTask;
+            if (force || IsScrobblesStale())
+            {
+                return LoadDataAsync(_cts.Token, showLoading: Scrobbles.Count == 0, forceRefresh: true);
+            }
+            return Task.CompletedTask;
+        }
 
         public ScrobblesPage()
         {
@@ -67,7 +94,8 @@ namespace FluentScrobbler.Views
                 RenderScrobblesList();
             }
 
-            await LoadDataAsync(_cts.Token, showLoading: Scrobbles.Count == 0, forceRefresh: Scrobbles.Count == 0);
+            bool shouldForceRefresh = Scrobbles.Count == 0 || IsScrobblesStale();
+            await LoadDataAsync(_cts.Token, showLoading: Scrobbles.Count == 0, forceRefresh: shouldForceRefresh);
 
             var currentTrack = ScrobblerBackgroundService.Instance.CurrentTrack;
             if (currentTrack != null && _cts != null && !_cts.IsCancellationRequested)
@@ -335,6 +363,8 @@ namespace FluentScrobbler.Views
 
             _cachedScrobbles.Clear();
             _cachedScrobbles.AddRange(Scrobbles);
+            _cacheInvalidated = false;
+            _lastScrobblesFetchUtc = DateTime.UtcNow;
             RecentScrobblesUpdated?.Invoke(null, EventArgs.Empty);
 
             RenderScrobblesList();

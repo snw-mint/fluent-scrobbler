@@ -105,7 +105,11 @@ namespace FluentScrobbler
             InitializeTrayTheme();
 
             ContentFrame.Navigated += ContentFrame_Navigated;
+            this.Activated += MainWindow_Activated;
             this.Closed += MainWindow_Closed;
+
+            ScrobblerBackgroundService.Instance.TrackScrobbled += OnGlobalHistoryInvalidated;
+            OfflineCacheWorker.Instance.CacheSynced += OnGlobalHistoryInvalidated;
 
 #if DEBUG
             this.RootGrid.KeyDown += async (s, e) =>
@@ -396,6 +400,33 @@ namespace FluentScrobbler
             }
             this.AppWindow.Show();
             this.Activate();
+            RefreshActivePageIfStale();
+        }
+
+        private void OnGlobalHistoryInvalidated(object? sender, EventArgs e)
+        {
+            HomePage.InvalidateCache();
+            ScrobblesPage.InvalidateCache();
+        }
+
+        private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
+        {
+            if (args.WindowActivationState != WindowActivationState.Deactivated)
+            {
+                RefreshActivePageIfStale();
+            }
+        }
+
+        private void RefreshActivePageIfStale()
+        {
+            if (ContentFrame?.Content is HomePage homePage)
+            {
+                _ = homePage.RefreshIfStaleAsync();
+            }
+            else if (ContentFrame?.Content is ScrobblesPage scrobblesPage)
+            {
+                _ = scrobblesPage.RefreshIfStaleAsync();
+            }
         }
 
         private nint WindowSubclassHandler(IntPtr hWnd, uint uMsg, nuint wParam, nint lParam, nuint uIdSubclass, nuint dwRefData)

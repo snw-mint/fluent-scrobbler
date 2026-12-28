@@ -44,6 +44,9 @@ namespace FluentScrobbler.Views
         private string _lastNowPlayingArtist = string.Empty;
         private string _lastNowPlayingAlbum = string.Empty;
         private static bool _dashboardLoaded;
+        private static DateTime _lastDashboardFetchUtc = DateTime.MinValue;
+        private static DateTime _lastDashboardFetchDate = DateTime.MinValue;
+        private static readonly TimeSpan DashboardStaleDuration = TimeSpan.FromMinutes(2);
         private static bool _isLoadingDashboard;
         private static bool _pendingReload;
         private static bool _pendingForceRefresh;
@@ -61,6 +64,28 @@ namespace FluentScrobbler.Views
         private static string? _cachedOfflineButtonTag;
         private static readonly HashSet<string> _dismissedSourceNames = new(StringComparer.OrdinalIgnoreCase);
         private static List<string> _currentBannerSourceNames = new();
+
+        public static void InvalidateCache()
+        {
+            _dashboardLoaded = false;
+            _lastDashboardFetchUtc = DateTime.MinValue;
+        }
+
+        private static bool IsDashboardStale()
+        {
+            return !_dashboardLoaded
+                || _lastDashboardFetchDate != DateTime.Today
+                || (DateTime.UtcNow - _lastDashboardFetchUtc) >= DashboardStaleDuration;
+        }
+
+        public Task RefreshIfStaleAsync(bool force = false)
+        {
+            if (force || IsDashboardStale())
+            {
+                return LoadDashboardDataAsync(forceRefresh: true);
+            }
+            return Task.CompletedTask;
+        }
 
         public HomePage()
         {
@@ -146,7 +171,7 @@ namespace FluentScrobbler.Views
                 SetNowPlayingIdle();
             }
 
-            if (ScrobblesPage.CachedScrobbles.Count > 0)
+            if (ScrobblesPage.IsCacheValid)
             {
                 var recent = ScrobblesPage.CachedScrobbles.Take(5).ToList();
                 _cachedRecentScrobbles.Clear();
@@ -194,7 +219,7 @@ namespace FluentScrobbler.Views
         {
             ScrobblesPage.RecentScrobblesUpdated += OnRecentScrobblesUpdated;
             BlockedRulesService.Instance.BlockedRulesChanged += OnBlockedRulesChanged;
-            if (ScrobblesPage.CachedScrobbles.Count > 0)
+            if (ScrobblesPage.IsCacheValid)
             {
                 var recent = ScrobblesPage.CachedScrobbles.Take(5).ToList();
                 _cachedRecentScrobbles.Clear();
@@ -206,13 +231,10 @@ namespace FluentScrobbler.Views
             System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
             Windows.Networking.Connectivity.NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged;
 
-            if (!_dashboardLoaded)
+            ApplyCachedState();
+            if (IsDashboardStale())
             {
-                await LoadDashboardDataAsync();
-            }
-            else
-            {
-                ApplyCachedState();
+                await LoadDashboardDataAsync(forceRefresh: _lastDashboardFetchUtc != DateTime.MinValue);
             }
 
             var currentTrack = ScrobblerBackgroundService.Instance.CurrentTrack;
@@ -704,9 +726,19 @@ namespace FluentScrobbler.Views
                             };
                         }).ToList();
 
+                        bool recentChanged = historyItems.Count > 0 && (
+                            ScrobblesPage.CachedScrobbles.Count == 0
+                            || ScrobblesPage.CachedScrobbles[0].TrackName != historyItems[0].TrackName
+                            || ScrobblesPage.CachedScrobbles[0].ArtistName != historyItems[0].ArtistName
+                            || Math.Abs((ScrobblesPage.CachedScrobbles[0].Timestamp - historyItems[0].Timestamp).TotalSeconds) > 5);
+
                         _cachedRecentScrobbles.Clear();
                         _cachedRecentScrobbles.AddRange(historyItems);
                         RenderRecentScrobbles(historyItems);
+                        if (recentChanged)
+                        {
+                            ScrobblesPage.InvalidateCache();
+                        }
                         if (historyItems.Count > 0)
                         {
                             LoadArtProgressively(historyItems, historyTracks.Select(t => (t.Artist, (string?)t.Album, t.Name, (string?)t.AlbumArtUrl)).ToList());
@@ -819,6 +851,8 @@ namespace FluentScrobbler.Views
                     if (fetchSucceeded)
                     {
                         _dashboardLoaded = true;
+                        _lastDashboardFetchUtc = DateTime.UtcNow;
+                        _lastDashboardFetchDate = DateTime.Today;
                         CacheCurrentState();
                     }
 
