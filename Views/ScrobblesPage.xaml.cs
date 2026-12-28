@@ -338,12 +338,13 @@ namespace FluentScrobbler.Views
             var historyTracks = recentTracks.Where(t => !t.IsNowPlaying).Take(25).ToList();
             var historyItems = historyTracks.Select(t =>
             {
-                var cached = _cachedScrobbles.FirstOrDefault(c => c.TrackName == t.Name && c.ArtistName == t.Artist && !string.IsNullOrEmpty(c.CoverUrl));
+                var (editedTrack, editedArtist, editedAlbum, _) = TrackEditRulesService.Instance.Apply(t.Name, t.Artist, t.Album, string.Empty);
+                var cached = _cachedScrobbles.FirstOrDefault(c => c.TrackName == editedTrack && c.ArtistName == editedArtist && !string.IsNullOrEmpty(c.CoverUrl));
                 return new ScrobbleItem
                 {
-                    TrackName = t.Name,
-                    ArtistName = t.Artist,
-                    AlbumName = t.Album,
+                    TrackName = editedTrack,
+                    ArtistName = editedArtist,
+                    AlbumName = editedAlbum,
                     CoverUrl = cached?.CoverUrl ?? string.Empty,
                     Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
                     IsNowPlaying = false,
@@ -1064,13 +1065,59 @@ namespace FluentScrobbler.Views
             }
             else
             {
+                string cleanTrack = string.IsNullOrWhiteSpace(newTrack) ? originalTrack.Trim() : newTrack;
+                string cleanArtist = string.IsNullOrWhiteSpace(newArtist) ? originalArtist.Trim() : newArtist;
+
                 TrackEditRulesService.Instance.SaveRule(
                     originalTrack,
                     originalArtist,
-                    newTrack,
-                    newArtist,
+                    cleanTrack,
+                    cleanArtist,
                     newAlbum,
                     newAlbumArtist);
+
+                await LocalHistoryService.Instance.UpdateTrackMetadataAsync(
+                    originalTrack,
+                    originalArtist,
+                    cleanTrack,
+                    cleanArtist,
+                    newAlbum);
+
+                ApplyHistoryEditInMemory(originalTrack, originalArtist, cleanTrack, cleanArtist, newAlbum);
+            }
+        }
+
+        private void ApplyHistoryEditInMemory(string originalTrack, string originalArtist, string newTrack, string newArtist, string newAlbum)
+        {
+            bool changed = false;
+            foreach (var scrobble in Scrobbles)
+            {
+                if (string.Equals(scrobble.TrackName, originalTrack, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(scrobble.ArtistName, originalArtist, StringComparison.OrdinalIgnoreCase))
+                {
+                    scrobble.TrackName = newTrack;
+                    scrobble.ArtistName = newArtist;
+                    scrobble.AlbumName = newAlbum;
+                    changed = true;
+                }
+            }
+
+            foreach (var scrobble in _cachedScrobbles)
+            {
+                if (string.Equals(scrobble.TrackName, originalTrack, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(scrobble.ArtistName, originalArtist, StringComparison.OrdinalIgnoreCase))
+                {
+                    scrobble.TrackName = newTrack;
+                    scrobble.ArtistName = newArtist;
+                    scrobble.AlbumName = newAlbum;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                RenderScrobblesList();
+                RecentScrobblesUpdated?.Invoke(null, EventArgs.Empty);
             }
         }
 

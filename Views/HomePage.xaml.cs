@@ -713,12 +713,13 @@ namespace FluentScrobbler.Views
                         var historyTracks = recentHistory.Where(t => !t.IsNowPlaying).Take(5).ToList();
                         var historyItems = historyTracks.Select(t =>
                         {
-                            var cached = _cachedRecentScrobbles.FirstOrDefault(c => c.TrackName == t.Name && c.ArtistName == t.Artist && !string.IsNullOrEmpty(c.CoverUrl));
+                            var (editedTrack, editedArtist, editedAlbum, _) = TrackEditRulesService.Instance.Apply(t.Name, t.Artist, t.Album, string.Empty);
+                            var cached = _cachedRecentScrobbles.FirstOrDefault(c => c.TrackName == editedTrack && c.ArtistName == editedArtist && !string.IsNullOrEmpty(c.CoverUrl));
                             return new ScrobbleItem
                             {
-                                TrackName = t.Name,
-                                ArtistName = t.Artist,
-                                AlbumName = t.Album,
+                                TrackName = editedTrack,
+                                ArtistName = editedArtist,
+                                AlbumName = editedAlbum,
                                 CoverUrl = cached?.CoverUrl ?? string.Empty,
                                 Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
                                 IsNowPlaying = false,

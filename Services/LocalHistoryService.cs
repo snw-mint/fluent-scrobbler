@@ -98,6 +98,26 @@ namespace FluentScrobbler.Services
             });
         }
 
+        public async Task UpdateTrackMetadataAsync(string originalTrack, string originalArtist, string newTrack, string newArtist, string newAlbum)
+        {
+            if (string.IsNullOrWhiteSpace(originalTrack) || string.IsNullOrWhiteSpace(originalArtist)) return;
+
+            await _initTask;
+            string cleanOrigTrack = originalTrack.Trim();
+            string cleanOrigArtist = originalArtist.Trim();
+            string cleanTrack = string.IsNullOrWhiteSpace(newTrack) ? cleanOrigTrack : newTrack.Trim();
+            string cleanArtist = string.IsNullOrWhiteSpace(newArtist) ? cleanOrigArtist : newArtist.Trim();
+            string cleanAlbum = newAlbum.Trim();
+
+            await _db.ExecuteAsync(
+                "UPDATE LocalScrobbles SET Track = ?, Artist = ?, Album = ? WHERE lower(Track) = lower(?) AND lower(Artist) = lower(?)",
+                cleanTrack,
+                cleanArtist,
+                cleanAlbum,
+                cleanOrigTrack,
+                cleanOrigArtist);
+        }
+
         public async Task<List<ScrobbleTrack>> GetRecentScrobblesAsync(int limit = 50, long? fromTimestamp = null)
         {
             await _initTask;
