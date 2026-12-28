@@ -50,6 +50,8 @@ namespace FluentScrobbler.Views
         private bool _isRefreshing;
         private CancellationTokenSource? _refreshCts;
         private DispatcherTimer? _networkDebounceTimer;
+        private DispatcherTimer? _startupRetryTimer;
+        private int _startupRetryAttempts;
 
         private static bool _cachedOfflineBannerOpen;
         private static InfoBarSeverity _cachedOfflineSeverity = InfoBarSeverity.Warning;
@@ -255,6 +257,8 @@ namespace FluentScrobbler.Views
             OfflineCacheWorker.Instance.CacheSynced -= OnCacheSynced;
             _networkDebounceTimer?.Stop();
             _networkDebounceTimer = null;
+            _startupRetryTimer?.Stop();
+            _startupRetryTimer = null;
             _refreshCts?.Cancel();
             _refreshCts?.Dispose();
             _refreshCts = null;
@@ -648,7 +652,30 @@ namespace FluentScrobbler.Views
                             }
                         }
 
-                        if (!usingListenBrainz && !usingLibreFm)
+                        bool remoteExpected = (isLbLoggedIn && !string.IsNullOrEmpty(lbUsername))
+                            || (isLibreFmLoggedIn && !string.IsNullOrEmpty(libreUsername));
+                        bool remoteSucceeded = usingListenBrainz || usingLibreFm;
+                        fetchSucceeded = !remoteExpected || remoteSucceeded;
+
+                        if (remoteExpected && !remoteSucceeded)
+                        {
+                            ScheduleStartupRetry();
+                            if (_dashboardLoaded)
+                            {
+                                int pending = await OfflineCacheService.Instance.GetPendingCountAsync();
+                                SetOfflineStatus(OfflineCacheWorker.Instance.OfflineMode, pending);
+                                if (!_pendingReload) return;
+                                continue;
+                            }
+                        }
+                        else
+                        {
+                            _startupRetryAttempts = 0;
+                            _startupRetryTimer?.Stop();
+                            _startupRetryTimer = null;
+                        }
+
+                        if (!remoteSucceeded)
                         {
                             var localTotalTask = LocalHistoryService.Instance.GetTotalCountAsync();
                             var localTodayTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(200, todayUts);
@@ -660,8 +687,6 @@ namespace FluentScrobbler.Views
                             tracksToday = await localTodayTask;
                             recentHistory = await localRecentTask;
                         }
-
-                        fetchSucceeded = isLbLoggedIn || isLastFmLoggedIn || isLibreFmLoggedIn || totalScrobbles > 0;
 
                         var historyTracks = recentHistory.Where(t => !t.IsNowPlaying).Take(5).ToList();
                         var historyItems = historyTracks.Select(t =>
@@ -804,6 +829,21 @@ namespace FluentScrobbler.Views
             {
                 _isLoadingDashboard = false;
             }
+        }
+
+        private void ScheduleStartupRetry()
+        {
+            if (_startupRetryAttempts >= 3 || _startupRetryTimer != null) return;
+            _startupRetryAttempts++;
+
+            _startupRetryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            _startupRetryTimer.Tick += async (s, args) =>
+            {
+                _startupRetryTimer?.Stop();
+                _startupRetryTimer = null;
+                await LoadDashboardDataAsync(forceRefresh: true);
+            };
+            _startupRetryTimer.Start();
         }
 
         private static string BuildDashboardGreeting(string displayName)
