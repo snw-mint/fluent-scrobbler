@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 using FluentScrobbler.Models;
 
 namespace FluentScrobbler.Services
@@ -12,7 +13,7 @@ namespace FluentScrobbler.Services
         public static BlockedRulesService Instance => _lazy.Value;
 
         private static readonly string FilePath = Path.Combine(AppInfoService.AppDataPath, "blocked_rules.json");
-        private readonly object _lock = new();
+        private readonly Lock _lock = new();
         private readonly List<BlockedRule> _rules = new();
         private readonly HashSet<string> _blockedTracks = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _blockedArtists = new(StringComparer.OrdinalIgnoreCase);
@@ -29,7 +30,7 @@ namespace FluentScrobbler.Services
             if (string.IsNullOrWhiteSpace(track)) return false;
             lock (_lock)
             {
-                return _blockedTracks.Contains(track.Trim());
+                return _blockedTracks.GetAlternateLookup<ReadOnlySpan<char>>().Contains(track.AsSpan().Trim());
             }
         }
 
@@ -43,12 +44,14 @@ namespace FluentScrobbler.Services
         public bool IsArtistBlocked(string? artist)
         {
             if (string.IsNullOrWhiteSpace(artist)) return false;
-            string clean = artist.Trim();
+            ReadOnlySpan<char> cleanSpan = artist.AsSpan().Trim();
 
             lock (_lock)
             {
-                if (_blockedArtists.Contains(clean)) return true;
+                var lookup = _blockedArtists.GetAlternateLookup<ReadOnlySpan<char>>();
+                if (lookup.Contains(cleanSpan)) return true;
 
+                string clean = cleanSpan.ToString();
                 string primary = WindowsMediaService.FormatPrimaryArtist(clean);
                 if (!string.IsNullOrWhiteSpace(primary) && _blockedArtists.Contains(primary))
                 {
@@ -255,7 +258,7 @@ namespace FluentScrobbler.Services
                 try
                 {
                     string json = File.ReadAllText(FilePath);
-                    var items = JsonSerializer.Deserialize<List<BlockedRule>>(json);
+                    var items = JsonSerializer.Deserialize(json, AppJsonContext.Default.ListBlockedRule);
                     if (items != null)
                     {
                         foreach (var item in items)
@@ -287,7 +290,7 @@ namespace FluentScrobbler.Services
             try
             {
                 Directory.CreateDirectory(AppInfoService.AppDataPath);
-                string json = JsonSerializer.Serialize(_rules, new JsonSerializerOptions { WriteIndented = true });
+                string json = JsonSerializer.Serialize(_rules, AppJsonContext.Default.ListBlockedRule);
                 File.WriteAllText(FilePath, json);
             }
             catch

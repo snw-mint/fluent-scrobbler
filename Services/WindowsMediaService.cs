@@ -1,5 +1,7 @@
 using System;
+using System.Buffers;
 using System.Collections.Concurrent;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -7,6 +9,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Media.Control;
 using FluentScrobbler.Models;
@@ -20,7 +23,7 @@ namespace FluentScrobbler.Services
         public bool IsAllowed { get; set; } = true;
     }
 
-    public class WindowsMediaService
+    public partial class WindowsMediaService
     {
         private const string LocalSettingsAllowedKey = "AllowedScrobbleSources";
         private const string LocalSettingsKnownKey = "KnownScrobbleSources";
@@ -36,7 +39,7 @@ namespace FluentScrobbler.Services
             "media_settings.json"
         );
 
-        private static readonly object FileLock = new object();
+        private static readonly Lock FileLock = new();
         private static Dictionary<string, string>? _cache;
         private static readonly Dictionary<string, List<string>> _listCache = new();
         private static readonly ConcurrentDictionary<string, string> _resolvedDisplayNames = new(StringComparer.OrdinalIgnoreCase);
@@ -235,16 +238,14 @@ namespace FluentScrobbler.Services
             SaveSettingsToFile(dict);
         }
 
-        private static readonly Regex AppleMusicArtistAlbumRegex = new(
-            @"^\s*(?<artist>.+?)\s*[—–]\s*(?<album>.+?)\s*$",
-            RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"^\s*(?<artist>.+?)\s*[—–]\s*(?<album>.+?)\s*$")]
+        private static partial Regex AppleMusicArtistAlbumRegex();
 
         public static (string Artist, string Album) SplitAppleMusicArtistAlbum(string appId, string artist, string album)
         {
             if (FormatAppDisplayName(appId) != "Apple Music") return (artist, album);
 
-            var m = AppleMusicArtistAlbumRegex.Match(artist);
+            var m = AppleMusicArtistAlbumRegex().Match(artist);
             if (!m.Success) return (artist, album);
 
             return (m.Groups["artist"].Value, string.IsNullOrWhiteSpace(album) ? m.Groups["album"].Value : album);
@@ -267,29 +268,25 @@ namespace FluentScrobbler.Services
             }
         }
 
-        private static readonly Regex PrimaryArtistRegex = new(
-            @"\s*[\(\[](?:feat\.?|ft\.?|featuring|with|and|e|y|et|&|,)\s+.*[\)\]]|\s+(?:feat\.?|ft\.?|featuring|with|and|e|y|et|&|,|x)\s+.*$|\s*[,;/\\|&].*$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"\s*[\(\[](?:feat\.?|ft\.?|featuring|with|and|e|y|et|&|,)\s+.*[\)\]]|\s+(?:feat\.?|ft\.?|featuring|with|and|e|y|et|&|,|x)\s+.*$|\s*[,;/\\|&].*$", RegexOptions.IgnoreCase)]
+        private static partial Regex PrimaryArtistRegex();
 
         public static string FormatPrimaryArtist(string artist)
         {
             if (string.IsNullOrWhiteSpace(artist)) return artist;
 
-            string cleaned = PrimaryArtistRegex.Replace(artist, string.Empty).Trim();
+            string cleaned = PrimaryArtistRegex().Replace(artist, string.Empty).Trim();
             return string.IsNullOrWhiteSpace(cleaned) ? artist.Trim() : cleaned;
         }
 
-        private static readonly Regex CleanTrackTitleRegex = new(
-            @"\s*[\(\[]\s*(?:(?:\d{4}\s*[-–—/]?\s*)?(?:digital\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?|remaster(?:ed)?(?:\s+\d{4})?|7[""”']*(?:\s*(?:edit|mix|version|single))?|radio\s+(?:edit|mix|version)|single\s+version)\s*[\)\]]|\s*[-–—]\s*(?:(?:\d{4}\s*[-–—/]?\s*)?(?:digital\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?|remaster(?:ed)?(?:\s+\d{4})?|7[""”']*(?:\s*(?:edit|mix|version|single))?|radio\s+(?:edit|mix|version)|single\s+version)\s*$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"\s*[\(\[]\s*(?:(?:\d{4}\s*[-–—/]?\s*)?(?:digital\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?|remaster(?:ed)?(?:\s+\d{4})?|7[""”']*(?:\s*(?:edit|mix|version|single))?|radio\s+(?:edit|mix|version)|single\s+version)\s*[\)\]]|\s*[-–—]\s*(?:(?:\d{4}\s*[-–—/]?\s*)?(?:digital\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))?|remaster(?:ed)?(?:\s+\d{4})?|7[""”']*(?:\s*(?:edit|mix|version|single))?|radio\s+(?:edit|mix|version)|single\s+version)\s*$", RegexOptions.IgnoreCase)]
+        private static partial Regex CleanTrackTitleRegex();
 
         public static string CleanTrackTitle(string title)
         {
             if (string.IsNullOrWhiteSpace(title)) return title;
 
-            string cleaned = CleanTrackTitleRegex.Replace(title, string.Empty).Trim();
+            string cleaned = CleanTrackTitleRegex().Replace(title, string.Empty).Trim();
             return string.IsNullOrWhiteSpace(cleaned) ? title.Trim() : cleaned;
         }
 
@@ -450,50 +447,33 @@ namespace FluentScrobbler.Services
             }
         }
 
+        private static readonly SearchValues<string> BrowserAppIdTokens = SearchValues.Create(
+            [
+                "chrome", "msedge", "microsoftedge", "microsoft.edge",
+                "firefox", "zen", "librewolf", "floorp", "waterfox",
+                "brave", "vivaldi", "opera", "chromium", "thebrowsercompany"
+            ],
+            StringComparison.OrdinalIgnoreCase);
+
+        private static readonly FrozenSet<string> BrowserDisplayNames = FrozenSet.ToFrozenSet<string>(
+            [
+                "zen", "zen browser", "firefox", "mozilla firefox",
+                "chrome", "google chrome", "edge", "microsoft edge",
+                "brave", "brave browser", "vivaldi", "opera", "opera gx",
+                "librewolf", "floorp", "waterfox", "chromium", "arc", "arc browser"
+            ],
+            StringComparer.OrdinalIgnoreCase);
+
         public static bool IsBrowserApp(string appId)
         {
             if (string.IsNullOrWhiteSpace(appId)) return false;
 
-            string lower = appId.ToLowerInvariant();
-            if (lower.Contains("chrome")
-                || lower.Contains("msedge")
-                || lower.Contains("microsoftedge")
-                || lower.Contains("microsoft.edge")
-                || lower.Contains("firefox")
-                || lower.Contains("zen")
-                || lower.Contains("librewolf")
-                || lower.Contains("floorp")
-                || lower.Contains("waterfox")
-                || lower.Contains("brave")
-                || lower.Contains("vivaldi")
-                || lower.Contains("opera")
-                || lower.Contains("chromium")
-                || lower.Contains("thebrowsercompany")
-                || lower.EndsWith("arc.exe"))
+            if (appId.AsSpan().ContainsAny(BrowserAppIdTokens) || appId.EndsWith("arc.exe", StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
 
-            string displayName = FormatAppDisplayName(appId).Trim().ToLowerInvariant();
-            return displayName is "zen"
-                or "zen browser"
-                or "firefox"
-                or "mozilla firefox"
-                or "chrome"
-                or "google chrome"
-                or "edge"
-                or "microsoft edge"
-                or "brave"
-                or "brave browser"
-                or "vivaldi"
-                or "opera"
-                or "opera gx"
-                or "librewolf"
-                or "floorp"
-                or "waterfox"
-                or "chromium"
-                or "arc"
-                or "arc browser";
+            return BrowserDisplayNames.GetAlternateLookup<ReadOnlySpan<char>>().Contains(FormatAppDisplayName(appId).AsSpan().Trim());
         }
 
         public static string FormatAppDisplayName(string appId)

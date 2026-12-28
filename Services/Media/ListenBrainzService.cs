@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace FluentScrobbler.Services.Media
 {
-    public class ListenBrainzService : IMediaMetadataProvider
+    public partial class ListenBrainzService : IMediaMetadataProvider
     {
         private const string VariousArtistsMbid = "89ad4ac3-39f7-470e-963a-56509c546377";
 
@@ -24,16 +25,17 @@ namespace FluentScrobbler.Services.Media
         private static readonly SemaphoreSlim _diskCacheLock = new(1, 1);
         private static long _lastMbRequestTicks;
 
-        private static readonly HashSet<string> DisallowedSecondaryTypes = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "Compilation",
-            "DJ-mix",
-            "Mixtape/Street",
-            "Bootleg",
-            "Interview",
-            "Audio drama",
-            "Spokenword"
-        };
+        private static readonly FrozenSet<string> DisallowedSecondaryTypes = FrozenSet.ToFrozenSet<string>(
+            [
+                "Compilation",
+                "DJ-mix",
+                "Mixtape/Street",
+                "Bootleg",
+                "Interview",
+                "Audio drama",
+                "Spokenword"
+            ],
+            StringComparer.OrdinalIgnoreCase);
 
         private static readonly string DiskCachePath = Path.Combine(
             AppInfoService.AppDataPath,
@@ -575,17 +577,26 @@ namespace FluentScrobbler.Services.Media
                 || string.Equals(artistName.Trim(), "Vários Artistas", StringComparison.OrdinalIgnoreCase);
         }
 
+        [GeneratedRegex(@"\s*[\(\[](remaster|deluxe|bonus|version|edition|mono|stereo|anniversary|feat|ft|single|ep)[\s\S]*?[\)\]]", RegexOptions.IgnoreCase)]
+        private static partial Regex StripExtraParensRegex();
+
+        [GeneratedRegex(@"\s*-\s*(remaster|deluxe|bonus|version|edition|single|ep)[\s\S]*$", RegexOptions.IgnoreCase)]
+        private static partial Regex StripExtraDashRegex();
+
+        [GeneratedRegex(@"([+\-&|!(){}\[\]^""~*?:\\/])")]
+        private static partial Regex EscapeLuceneRegex();
+
         private static string StripExtra(string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;
-            string cleaned = Regex.Replace(value, @"\s*[\(\[](remaster|deluxe|bonus|version|edition|mono|stereo|anniversary|feat|ft|single|ep)[\s\S]*?[\)\]]", "", RegexOptions.IgnoreCase);
-            cleaned = Regex.Replace(cleaned, @"\s*-\s*(remaster|deluxe|bonus|version|edition|single|ep)[\s\S]*$", "", RegexOptions.IgnoreCase);
+            string cleaned = StripExtraParensRegex().Replace(value, string.Empty);
+            cleaned = StripExtraDashRegex().Replace(cleaned, string.Empty);
             return cleaned.Trim();
         }
 
         private static string EscapeLucene(string input)
         {
-            return Regex.Replace(input, @"([+\-&|!(){}\[\]^""~*?:\\/])", @"\$1");
+            return EscapeLuceneRegex().Replace(input, @"\$1");
         }
     }
 }

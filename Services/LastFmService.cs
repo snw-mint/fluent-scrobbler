@@ -123,11 +123,8 @@ namespace FluentScrobbler.Services
 
             builder.Append(apiSecret);
 
-            using var md5 = MD5.Create();
             byte[] inputBytes = Encoding.UTF8.GetBytes(builder.ToString());
-            byte[] hashBytes = md5.ComputeHash(inputBytes);
-
-            return Convert.ToHexString(hashBytes).ToLowerInvariant();
+            return Convert.ToHexStringLower(MD5.HashData(inputBytes));
         }
 
         public bool IsLoggedIn()

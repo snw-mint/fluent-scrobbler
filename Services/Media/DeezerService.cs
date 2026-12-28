@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace FluentScrobbler.Services.Media
 {
-    public class DeezerService : IMediaMetadataProvider
+    public partial class DeezerService : IMediaMetadataProvider
     {
         private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromSeconds(10) };
         private static readonly ProviderCircuitBreaker CircuitBreaker = new();
@@ -30,11 +30,17 @@ namespace FluentScrobbler.Services.Media
             return s.Replace("\"", "").Replace("'", "").Trim();
         }
 
+        [GeneratedRegex(@"\s*[\(\[](remaster|deluxe|bonus|version|edition|mono|stereo|anniversary|feat|ft)[\s\S]*?[\)\]]", RegexOptions.IgnoreCase)]
+        private static partial Regex StripExtraParensRegex();
+
+        [GeneratedRegex(@"\s*-\s*(remaster|deluxe|bonus|version|edition)[\s\S]*$", RegexOptions.IgnoreCase)]
+        private static partial Regex StripExtraDashRegex();
+
         private static string StripExtra(string s)
         {
             if (string.IsNullOrWhiteSpace(s)) return string.Empty;
-            var r = Regex.Replace(s, @"\s*[\(\[](remaster|deluxe|bonus|version|edition|mono|stereo|anniversary|feat|ft)[\s\S]*?[\)\]]", "", RegexOptions.IgnoreCase);
-            r = Regex.Replace(r, @"\s*-\s*(remaster|deluxe|bonus|version|edition)[\s\S]*$", "", RegexOptions.IgnoreCase);
+            var r = StripExtraParensRegex().Replace(s, string.Empty);
+            r = StripExtraDashRegex().Replace(r, string.Empty);
             return r.Trim();
         }
 

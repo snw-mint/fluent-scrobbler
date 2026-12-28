@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace FluentScrobbler.Services.Media
 {
-    public class ItunesService : IMediaMetadataProvider
+    public partial class ItunesService : IMediaMetadataProvider
     {
         private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromSeconds(10) };
         private static readonly ProviderCircuitBreaker CircuitBreaker = new();
@@ -23,11 +23,23 @@ namespace FluentScrobbler.Services.Media
             return value.Replace("\"", "").Replace("'", "").Trim();
         }
 
+        [GeneratedRegex(@"\s*[\(\[](remaster|deluxe|bonus|version|edition|mono|stereo|anniversary|feat|ft|single|ep)[\s\S]*?[\)\]]", RegexOptions.IgnoreCase)]
+        private static partial Regex StripExtraParensRegex();
+
+        [GeneratedRegex(@"\s*-\s*(remaster|deluxe|bonus|version|edition|single|ep)[\s\S]*$", RegexOptions.IgnoreCase)]
+        private static partial Regex StripExtraDashRegex();
+
+        [GeneratedRegex(@"\b(top\s*\d+|summer\s+hits|greatest\s+hits\s+\d{4}|now\s+that'?s\s+what\s+i\s+call|best\s+of\s+\d{4}|hits\s+of\s+\d{4}|party\s+hits|workout\s+hits)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex CompilationTitleRegex();
+
+        [GeneratedRegex(@"/\d+x\d+[^/]*(\.[a-zA-Z0-9]+)$", RegexOptions.IgnoreCase)]
+        private static partial Regex ArtworkSizeRegex();
+
         private static string StripExtra(string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;
-            string cleaned = Regex.Replace(value, @"\s*[\(\[](remaster|deluxe|bonus|version|edition|mono|stereo|anniversary|feat|ft|single|ep)[\s\S]*?[\)\]]", "", RegexOptions.IgnoreCase);
-            cleaned = Regex.Replace(cleaned, @"\s*-\s*(remaster|deluxe|bonus|version|edition|single|ep)[\s\S]*$", "", RegexOptions.IgnoreCase);
+            string cleaned = StripExtraParensRegex().Replace(value, string.Empty);
+            cleaned = StripExtraDashRegex().Replace(cleaned, string.Empty);
             return cleaned.Trim();
         }
 
@@ -39,17 +51,13 @@ namespace FluentScrobbler.Services.Media
 
         private static bool IsCompilationTitle(string collectionName)
         {
-            return Regex.IsMatch(
-                collectionName,
-                @"\b(top\s*\d+|summer\s+hits|greatest\s+hits\s+\d{4}|now\s+that'?s\s+what\s+i\s+call|best\s+of\s+\d{4}|hits\s+of\s+\d{4}|party\s+hits|workout\s+hits)\b",
-                RegexOptions.IgnoreCase
-            );
+            return CompilationTitleRegex().IsMatch(collectionName);
         }
 
         private static string? UpgradeArtworkUrl(string? rawUrl)
         {
             if (string.IsNullOrWhiteSpace(rawUrl)) return null;
-            string upgraded = Regex.Replace(rawUrl, @"/\d+x\d+[^/]*(\.[a-zA-Z0-9]+)$", "/600x600bb$1", RegexOptions.IgnoreCase);
+            string upgraded = ArtworkSizeRegex().Replace(rawUrl, "/600x600bb$1");
             if (!string.Equals(upgraded, rawUrl, StringComparison.Ordinal))
             {
                 return upgraded;

@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 
 namespace FluentScrobbler.Services
 {
@@ -12,7 +13,7 @@ namespace FluentScrobbler.Services
         );
 
         private static readonly string LogFilePath = Path.Combine(LogFolderPath, "app.log");
-        private static readonly object LogLock = new();
+        private static readonly Lock LogLock = new();
 
         static LogService()
         {

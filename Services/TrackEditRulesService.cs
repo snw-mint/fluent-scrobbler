@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 using FluentScrobbler.Models;
 
 namespace FluentScrobbler.Services
@@ -12,7 +13,7 @@ namespace FluentScrobbler.Services
         public static TrackEditRulesService Instance => _lazy.Value;
 
         private static readonly string FilePath = Path.Combine(AppInfoService.AppDataPath, "track_edit_rules.json");
-        private readonly object _lock = new();
+        private readonly Lock _lock = new();
         private readonly List<TrackEditRule> _rules = new();
         private readonly Dictionary<string, TrackEditRule> _lookup = new(StringComparer.OrdinalIgnoreCase);
 

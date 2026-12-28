@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace FluentScrobbler.Services
@@ -55,7 +56,7 @@ namespace FluentScrobbler.Services
 
         private static readonly Dictionary<string, string> _memoryCache = new(StringComparer.Ordinal);
         private static bool _cacheLoaded = false;
-        private static readonly object LockObj = new();
+        private static readonly Lock LockObj = new();
 
         private static Dictionary<string, string> GetSettingsMapLocked()
         {

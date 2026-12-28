@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Timer = System.Timers.Timer;
 using ElapsedEventArgs = System.Timers.ElapsedEventArgs;
@@ -14,7 +15,7 @@ using FluentScrobbler.Models;
 
 namespace FluentScrobbler.Services
 {
-    public class LegacyPlayerWatcher : ILegacyPlayerWatcher
+    public partial class LegacyPlayerWatcher : ILegacyPlayerWatcher
     {
         private static readonly Lazy<LegacyPlayerWatcher> _instance = new(() => new LegacyPlayerWatcher());
         public static LegacyPlayerWatcher Instance => _instance.Value;
@@ -66,42 +67,28 @@ namespace FluentScrobbler.Services
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool ReadProcessMemory(IntPtr hProcess, IntPtr lpBaseAddress, byte[] lpBuffer, int nSize, out IntPtr lpNumberOfBytesRead);
 
-        private static readonly Regex PlayerSuffixRegex = new(
-            @"\s*[-–—]\s*(?:Winamp(?:\s+[\d\.]+)?|AIMP(?:\s+[\d\.]+)?)\s*$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"\s*[-–—]\s*(?:Winamp(?:\s+[\d\.]+)?|AIMP(?:\s+[\d\.]+)?)\s*$", RegexOptions.IgnoreCase)]
+        private static partial Regex PlayerSuffixRegex();
 
-        private static readonly Regex TrackNumberPrefixRegex = new(
-            @"^\s*\d{1,4}\s*[\.\-–—]\s*",
-            RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"^\s*\d{1,4}\s*[\.\-–—]\s*")]
+        private static partial Regex TrackNumberPrefixRegex();
 
-        private static readonly Regex ArtistTrackSeparatorRegex = new(
-            @"\s+[-–—]\s+",
-            RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"\s+[-–—]\s+")]
+        private static partial Regex ArtistTrackSeparatorRegex();
 
-        private static readonly Regex VlcSuffixRegex = new(
-            @"\s*[-–—]\s*[^-–—]*\bVLC\b[^-–—]*$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"\s*[-–—]\s*[^-–—]*\bVLC\b[^-–—]*$", RegexOptions.IgnoreCase)]
+        private static partial Regex VlcSuffixRegex();
 
-        private static readonly Regex VlcOnlyTitleRegex = new(
-            @"^[^-–—]*\bVLC\b[^-–—]*$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"^[^-–—]*\bVLC\b[^-–—]*$", RegexOptions.IgnoreCase)]
+        private static partial Regex VlcOnlyTitleRegex();
 
-        private static readonly Regex VideoExtensionRegex = new(
-            @"\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v|mpg|mpeg|ts|vob|3gp|ogv)$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v|mpg|mpeg|ts|vob|3gp|ogv)$", RegexOptions.IgnoreCase)]
+        private static partial Regex VideoExtensionRegex();
 
-        private static readonly Regex AudioExtensionRegex = new(
-            @"\.(?:mp3|flac|wav|ogg|m4a|aac|wma|opus|alac|aiff|ape|wv)$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled
-        );
+        [GeneratedRegex(@"\.(?:mp3|flac|wav|ogg|m4a|aac|wma|opus|alac|aiff|ape|wv)$", RegexOptions.IgnoreCase)]
+        private static partial Regex AudioExtensionRegex();
 
-        private readonly object _stateLock = new();
+        private readonly Lock _stateLock = new();
         private Timer? _pollingTimer;
         private bool _isRunning;
         private LegacyTrackInfo? _lastTrack;
@@ -417,7 +404,7 @@ namespace FluentScrobbler.Services
                 return (string.Empty, string.Empty);
             }
 
-            MatchCollection matches = ArtistTrackSeparatorRegex.Matches(cleaned);
+            MatchCollection matches = ArtistTrackSeparatorRegex().Matches(cleaned);
             if (matches.Count == 0)
             {
                 return (string.Empty, string.Empty);
@@ -680,24 +667,24 @@ namespace FluentScrobbler.Services
             }
 
             string cleaned = rawTitle.Trim();
-            if (VlcOnlyTitleRegex.IsMatch(cleaned))
+            if (VlcOnlyTitleRegex().IsMatch(cleaned))
             {
                 return (string.Empty, string.Empty);
             }
 
-            cleaned = VlcSuffixRegex.Replace(cleaned, string.Empty).Trim();
-            if (string.IsNullOrWhiteSpace(cleaned) || VideoExtensionRegex.IsMatch(cleaned))
+            cleaned = VlcSuffixRegex().Replace(cleaned, string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(cleaned) || VideoExtensionRegex().IsMatch(cleaned))
             {
                 return (string.Empty, string.Empty);
             }
 
-            cleaned = AudioExtensionRegex.Replace(cleaned, string.Empty).Trim();
+            cleaned = AudioExtensionRegex().Replace(cleaned, string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(cleaned))
             {
                 return (string.Empty, string.Empty);
             }
 
-            var parts = ArtistTrackSeparatorRegex.Split(cleaned);
+            var parts = ArtistTrackSeparatorRegex().Split(cleaned);
             if (parts.Length >= 2)
             {
                 string artist = parts[0].Trim();
@@ -842,7 +829,7 @@ namespace FluentScrobbler.Services
 
             string cleaned = rawTitle.Trim();
 
-            cleaned = PlayerSuffixRegex.Replace(cleaned, string.Empty).Trim();
+            cleaned = PlayerSuffixRegex().Replace(cleaned, string.Empty).Trim();
 
             if (string.Equals(cleaned, "Winamp", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(cleaned, "AIMP", StringComparison.OrdinalIgnoreCase))
@@ -853,7 +840,7 @@ namespace FluentScrobbler.Services
             if (stripTrackNumber)
 
             {
-                cleaned = TrackNumberPrefixRegex.Replace(cleaned, string.Empty).Trim();
+                cleaned = TrackNumberPrefixRegex().Replace(cleaned, string.Empty).Trim();
             }
 
             if (string.IsNullOrWhiteSpace(cleaned))
@@ -861,7 +848,7 @@ namespace FluentScrobbler.Services
                 return (string.Empty, string.Empty);
             }
 
-            var parts = ArtistTrackSeparatorRegex.Split(cleaned);
+            var parts = ArtistTrackSeparatorRegex().Split(cleaned);
             if (parts.Length >= 2)
             {
                 string artist = parts[0].Trim();

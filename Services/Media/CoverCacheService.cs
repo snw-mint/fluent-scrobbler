@@ -85,7 +85,7 @@ namespace FluentScrobbler.Services.Media
             try
             {
                 await _initTask;
-                var hash = Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes(remoteUrl))).ToLowerInvariant();
+                var hash = Convert.ToHexStringLower(MD5.HashData(Encoding.UTF8.GetBytes(remoteUrl)));
                 var path = Path.Combine(_dir, $"{hash}.jpg");
 
                 if (!IsValidImageFile(path))
