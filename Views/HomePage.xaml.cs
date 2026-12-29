@@ -20,20 +20,33 @@ namespace FluentScrobbler.Views
         private readonly MediaArtResolver _mediaArtResolver = new();
         private readonly WindowsMediaService _windowsMediaService = new();
 
+        private sealed class DailyDashboardSnapshot
+        {
+            public DateTime Date { get; init; }
+            public DateTime UpdatedAtLocal { get; init; }
+            public bool IsEmpty { get; init; }
+            public int TrackCount { get; init; }
+            public string ScrobblesValue { get; init; } = string.Empty;
+            public string ScrobblesSubtext { get; init; } = string.Empty;
+            public string TimeValue { get; init; } = string.Empty;
+            public string TimeSubtext { get; init; } = string.Empty;
+            public string TopArtistValue { get; init; } = string.Empty;
+            public string TopArtistSubtext { get; init; } = string.Empty;
+            public string? TopArtistTooltip { get; init; }
+            public string TopAlbumValue { get; init; } = string.Empty;
+            public string TopAlbumSubtext { get; init; } = string.Empty;
+            public string? TopAlbumTooltip { get; init; }
+        }
+
         private static readonly List<ScrobbleItem> _cachedRecentScrobbles = new();
 
-        private static string? _cachedTitle;
-        private static string? _cachedSubtitle;
-        private static string? _cachedScrobblesToday;
-        private static string? _cachedScrobblesTodaySub;
-        private static string? _cachedMinutesToday;
-        private static string? _cachedMinutesTodaySub;
-        private static string? _cachedVibeCardTitle;
-        private static bool _cachedVibeIsArtistMode;
-        private static string? _cachedVibeToday;
-        private static string? _cachedVibeTodaySub;
-        private static string? _cachedTotalScrobbles;
-        private static string? _cachedTotalScrobblesSub;
+        private static string? _cachedGreeting;
+        private static DailyDashboardSnapshot? _dailySnapshot;
+        private static bool _dailySnapshotStaleOnError;
+        private static DateTime _cachedVibeDate = DateTime.MinValue;
+        private static string? _cachedVibePhrase;
+        private static string? _cachedVibeGenreKey;
+        private static string? _cachedVibeSignature;
 
         private static bool _cachedNowPlayingVisible;
         private static string? _cachedNowPlayingTrack;
@@ -50,8 +63,8 @@ namespace FluentScrobbler.Views
         private static bool _isLoadingDashboard;
         private static bool _pendingReload;
         private static bool _pendingForceRefresh;
-        private bool _isRefreshing;
-        private CancellationTokenSource? _refreshCts;
+        private CancellationTokenSource? _vibeCts;
+        private int _vibeGeneration;
         private DispatcherTimer? _networkDebounceTimer;
         private DispatcherTimer? _startupRetryTimer;
         private int _startupRetryAttempts;
@@ -69,10 +82,39 @@ namespace FluentScrobbler.Views
         {
             _dashboardLoaded = false;
             _lastDashboardFetchUtc = DateTime.MinValue;
+            _lastDashboardFetchDate = DateTime.MinValue;
+            _dailySnapshot = null;
+            _dailySnapshotStaleOnError = false;
+            ClearVibeCache();
+        }
+
+        private static void InvalidateExpiredDayCache()
+        {
+            DateTime today = DateTime.Today;
+            if (_dailySnapshot != null && _dailySnapshot.Date != today)
+            {
+                _dailySnapshot = null;
+                _dailySnapshotStaleOnError = false;
+                _dashboardLoaded = false;
+            }
+
+            if (_cachedVibeDate != today)
+            {
+                ClearVibeCache();
+            }
+        }
+
+        private static void ClearVibeCache()
+        {
+            _cachedVibeDate = DateTime.MinValue;
+            _cachedVibePhrase = null;
+            _cachedVibeGenreKey = null;
+            _cachedVibeSignature = null;
         }
 
         private static bool IsDashboardStale()
         {
+            InvalidateExpiredDayCache();
             return !_dashboardLoaded
                 || _lastDashboardFetchDate != DateTime.Today
                 || (DateTime.UtcNow - _lastDashboardFetchUtc) >= DashboardStaleDuration;
@@ -97,8 +139,9 @@ namespace FluentScrobbler.Views
 
         private void ApplyCachedState()
         {
-            if (_cachedTitle != null) DashboardTitleText.Text = _cachedTitle;
-            if (_cachedSubtitle != null) DashboardSubtitleText.Text = _cachedSubtitle;
+            InvalidateExpiredDayCache();
+
+            if (_cachedGreeting != null) DashboardTitleText.Text = _cachedGreeting;
 
             if (_cachedOfflineBannerOpen)
             {
@@ -115,20 +158,36 @@ namespace FluentScrobbler.Views
                 OfflineStatusInfoBar.IsOpen = false;
                 OfflineStatusInfoBar.Visibility = Visibility.Collapsed;
             }
-            if (_cachedScrobblesToday != null) ScrobblesTodayText.Text = _cachedScrobblesToday;
-            if (_cachedScrobblesTodaySub != null) ScrobblesTodaySubtext.Text = _cachedScrobblesTodaySub;
-            if (_cachedMinutesToday != null) MinutesTodayText.Text = _cachedMinutesToday;
-            if (_cachedMinutesTodaySub != null) MinutesTodaySubtext.Text = _cachedMinutesTodaySub;
-            if (_cachedVibeCardTitle != null) VibeCardTitleText.Text = _cachedVibeCardTitle;
-            VibeCardIcon.Symbol = _cachedVibeIsArtistMode ? FluentIcons.Common.Symbol.Person : FluentIcons.Common.Symbol.Sparkle;
-            if (_cachedVibeToday != null)
+
+            if (_dailySnapshot != null)
             {
-                TodayVibeText.Text = _cachedVibeToday;
-                ToolTipService.SetToolTip(TodayVibeText, _cachedVibeToday == "00" ? null : _cachedVibeToday);
+                if (_dailySnapshotStaleOnError)
+                {
+                    RenderFailedWithCache(_dailySnapshot);
+                }
+                else if (_dailySnapshot.IsEmpty)
+                {
+                    RenderEmptyToday();
+                }
+                else
+                {
+                    RenderDailySnapshot(_dailySnapshot);
+                }
+
+                if (!_dailySnapshot.IsEmpty && _cachedVibeDate == DateTime.Today && !string.IsNullOrEmpty(_cachedVibePhrase))
+                {
+                    ShowVibePhrase(_cachedVibePhrase);
+                }
+                else
+                {
+                    HideVibePhrase();
+                }
             }
-            if (_cachedVibeTodaySub != null) TodayVibeSubtext.Text = _cachedVibeTodaySub;
-            if (_cachedTotalScrobbles != null) ScrobblesTotalText.Text = _cachedTotalScrobbles;
-            if (_cachedTotalScrobblesSub != null) ScrobblesTotalSubtext.Text = _cachedTotalScrobblesSub;
+            else
+            {
+                RenderCardsLoading();
+                HideVibePhrase();
+            }
 
             if (_cachedNowPlayingVisible)
             {
@@ -199,20 +258,132 @@ namespace FluentScrobbler.Views
             NowPlayingFallbackIcon.Visibility = Visibility.Collapsed;
         }
 
-        private void CacheCurrentState()
+        private void SetRefreshButtonLoading(bool isLoading)
         {
-            _cachedTitle = DashboardTitleText.Text;
-            _cachedSubtitle = DashboardSubtitleText.Text;
-            _cachedScrobblesToday = ScrobblesTodayText.Text;
-            _cachedScrobblesTodaySub = ScrobblesTodaySubtext.Text;
-            _cachedMinutesToday = MinutesTodayText.Text;
-            _cachedMinutesTodaySub = MinutesTodaySubtext.Text;
-            _cachedVibeCardTitle = VibeCardTitleText.Text;
-            _cachedVibeIsArtistMode = VibeCardIcon.Symbol == FluentIcons.Common.Symbol.Person;
-            _cachedVibeToday = TodayVibeText.Text;
-            _cachedVibeTodaySub = TodayVibeSubtext.Text;
-            _cachedTotalScrobbles = ScrobblesTotalText.Text;
-            _cachedTotalScrobblesSub = ScrobblesTotalSubtext.Text;
+            RefreshButton.IsEnabled = !isLoading;
+            RefreshIcon.Visibility = isLoading ? Visibility.Collapsed : Visibility.Visible;
+            RefreshRing.Visibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
+            RefreshRing.IsActive = isLoading;
+        }
+
+        private void ShowVibePhrase(string phrase)
+        {
+            DashboardSubtitleText.Text = phrase;
+            DashboardSubtitleText.Visibility = Visibility.Visible;
+        }
+
+        private void HideVibePhrase()
+        {
+            DashboardSubtitleText.Text = string.Empty;
+            DashboardSubtitleText.Visibility = Visibility.Collapsed;
+        }
+
+        private void SetCardLoadingRings(bool isLoading)
+        {
+            Visibility ringVisibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
+            Visibility textVisibility = isLoading ? Visibility.Collapsed : Visibility.Visible;
+
+            ScrobblesTodayLoadingRing.IsActive = isLoading;
+            ScrobblesTodayLoadingRing.Visibility = ringVisibility;
+            ScrobblesTodayText.Visibility = textVisibility;
+
+            TimeListenedLoadingRing.IsActive = isLoading;
+            TimeListenedLoadingRing.Visibility = ringVisibility;
+            TimeListenedText.Visibility = textVisibility;
+
+            TopArtistLoadingRing.IsActive = isLoading;
+            TopArtistLoadingRing.Visibility = ringVisibility;
+            TopArtistText.Visibility = textVisibility;
+
+            TopAlbumLoadingRing.IsActive = isLoading;
+            TopAlbumLoadingRing.Visibility = ringVisibility;
+            TopAlbumText.Visibility = textVisibility;
+        }
+
+        private void HideLastUpdatedText()
+        {
+            LastUpdatedText.Text = string.Empty;
+            LastUpdatedText.Visibility = Visibility.Collapsed;
+        }
+
+        private void RenderCardsLoading()
+        {
+            HideLastUpdatedText();
+            SetCardLoadingRings(true);
+            ScrobblesTodaySubtext.Text = string.Empty;
+            TimeListenedSubtext.Text = string.Empty;
+            TopArtistSubtext.Text = string.Empty;
+            TopAlbumSubtext.Text = string.Empty;
+            ToolTipService.SetToolTip(TopArtistText, null);
+            ToolTipService.SetToolTip(TopAlbumText, null);
+        }
+
+        private void RenderDailySnapshot(DailyDashboardSnapshot snapshot)
+        {
+            HideLastUpdatedText();
+            SetCardLoadingRings(false);
+
+            ScrobblesTodayText.Text = snapshot.ScrobblesValue;
+            ScrobblesTodaySubtext.Text = snapshot.ScrobblesSubtext;
+
+            TimeListenedText.Text = snapshot.TimeValue;
+            TimeListenedSubtext.Text = snapshot.TimeSubtext;
+
+            TopArtistText.Text = snapshot.TopArtistValue;
+            TopArtistSubtext.Text = snapshot.TopArtistSubtext;
+            ToolTipService.SetToolTip(TopArtistText, snapshot.TopArtistTooltip);
+
+            TopAlbumText.Text = snapshot.TopAlbumValue;
+            TopAlbumSubtext.Text = snapshot.TopAlbumSubtext;
+            ToolTipService.SetToolTip(TopAlbumText, snapshot.TopAlbumTooltip);
+        }
+
+        private void RenderFailedWithCache(DailyDashboardSnapshot snapshot)
+        {
+            RenderDailySnapshot(snapshot);
+            LastUpdatedText.Text = LocalizationService.Format("Home_UpdatedAt", snapshot.UpdatedAtLocal.ToString("HH:mm"));
+            LastUpdatedText.Visibility = Visibility.Visible;
+        }
+
+        private void RenderFailedNoCache()
+        {
+            HideLastUpdatedText();
+            SetCardLoadingRings(false);
+
+            ScrobblesTodayText.Text = "—";
+            ScrobblesTodaySubtext.Text = string.Empty;
+
+            TimeListenedText.Text = "—";
+            TimeListenedSubtext.Text = string.Empty;
+
+            TopArtistText.Text = "—";
+            TopArtistSubtext.Text = string.Empty;
+            ToolTipService.SetToolTip(TopArtistText, null);
+
+            TopAlbumText.Text = "—";
+            TopAlbumSubtext.Text = string.Empty;
+            ToolTipService.SetToolTip(TopAlbumText, null);
+        }
+
+        private void RenderEmptyToday()
+        {
+            HideLastUpdatedText();
+            SetCardLoadingRings(false);
+            string emptyText = LocalizationService.GetString("Home_EmptyToday");
+
+            ScrobblesTodayText.Text = "0";
+            ScrobblesTodaySubtext.Text = emptyText;
+
+            TimeListenedText.Text = LocalizationService.Format("Home_MinutesOnly", 0);
+            TimeListenedSubtext.Text = emptyText;
+
+            TopArtistText.Text = "—";
+            TopArtistSubtext.Text = emptyText;
+            ToolTipService.SetToolTip(TopArtistText, null);
+
+            TopAlbumText.Text = "—";
+            TopAlbumSubtext.Text = emptyText;
+            ToolTipService.SetToolTip(TopAlbumText, null);
         }
 
         private async void HomePage_Loaded(object sender, RoutedEventArgs e)
@@ -232,7 +403,7 @@ namespace FluentScrobbler.Views
             Windows.Networking.Connectivity.NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged;
 
             ApplyCachedState();
-            if (IsDashboardStale())
+            if (IsDashboardStale() || (_dailySnapshot != null && !_dailySnapshot.IsEmpty && _cachedVibeDate != DateTime.Today))
             {
                 await LoadDashboardDataAsync(forceRefresh: _lastDashboardFetchUtc != DateTime.MinValue);
             }
@@ -281,10 +452,10 @@ namespace FluentScrobbler.Views
             _networkDebounceTimer = null;
             _startupRetryTimer?.Stop();
             _startupRetryTimer = null;
-            _refreshCts?.Cancel();
-            _refreshCts?.Dispose();
-            _refreshCts = null;
-            _isRefreshing = false;
+            _vibeGeneration++;
+            _vibeCts?.Cancel();
+            _vibeCts?.Dispose();
+            _vibeCts = null;
         }
 
         private void OnRecentScrobblesUpdated(object? sender, EventArgs e)
@@ -308,17 +479,7 @@ namespace FluentScrobbler.Views
 
         private async void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isRefreshing) return;
-            _isRefreshing = true;
-            RefreshButton.IsEnabled = false;
-            RefreshIcon.Visibility = Visibility.Collapsed;
-            RefreshRing.Visibility = Visibility.Visible;
-            RefreshRing.IsActive = true;
-
-            _refreshCts?.Cancel();
-            _refreshCts?.Dispose();
-            _refreshCts = new CancellationTokenSource();
-            var ct = _refreshCts.Token;
+            if (_isLoadingDashboard) return;
 
             try
             {
@@ -338,25 +499,6 @@ namespace FluentScrobbler.Views
             catch (Exception ex)
             {
                 LogService.LogError("[HomePage] Refresh failed", ex);
-            }
-            finally
-            {
-                RefreshRing.IsActive = false;
-                RefreshRing.Visibility = Visibility.Collapsed;
-                RefreshIcon.Visibility = Visibility.Visible;
-            }
-
-            try
-            {
-                await Task.Delay(5000, ct);
-            }
-            catch (OperationCanceledException)
-            {
-            }
-            finally
-            {
-                RefreshButton.IsEnabled = true;
-                _isRefreshing = false;
             }
         }
 
@@ -582,6 +724,7 @@ namespace FluentScrobbler.Views
                 return;
             }
             _isLoadingDashboard = true;
+            SetRefreshButtonLoading(true);
 
             try
             {
@@ -592,243 +735,154 @@ namespace FluentScrobbler.Views
                     _pendingForceRefresh = false;
                     forceRefresh = false;
 
-                    string displayName = LocalizationService.GetString("Common_User");
-                    int scrobblesTodayCount = 0;
-                    bool fetchSucceeded = false;
+                    InvalidateExpiredDayCache();
+
+                    if (_dailySnapshot == null)
+                    {
+                        RenderCardsLoading();
+                        HideVibePhrase();
+                    }
 
                     try
                     {
                         bool isLbLoggedIn = _listenBrainzProvider.IsLoggedIn();
-                        bool isLastFmLoggedIn = _lastFmService.IsLoggedIn();
                         bool isLibreFmLoggedIn = _libreFmService.IsLoggedIn();
                         var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
                         var (lfmUsername, _) = _lastFmService.GetUserSession();
                         var (libreUsername, _) = _libreFmService.GetUserSession();
 
-                        string? customDisplayName = SettingsService.GetDisplayName();
-                        if (!string.IsNullOrEmpty(customDisplayName))
+                        string displayName = ResolveDisplayName(lbUsername, lfmUsername, libreUsername);
+                        if (_cachedGreeting == null || currentForceRefresh || _lastDashboardFetchDate != DateTime.Today)
                         {
-                            displayName = customDisplayName;
+                            _cachedGreeting = BuildDashboardGreeting(displayName);
                         }
-                        else if (!string.IsNullOrEmpty(lbUsername))
-                        {
-                            displayName = lbUsername;
-                        }
-                        else if (!string.IsNullOrEmpty(lfmUsername))
-                        {
-                            displayName = lfmUsername;
-                        }
-                        else if (!string.IsNullOrEmpty(libreUsername))
-                        {
-                            displayName = libreUsername;
-                        }
+                        DashboardTitleText.Text = _cachedGreeting;
 
                         DateTime todayMidnight = DateTime.Today;
                         long todayUts = new DateTimeOffset(todayMidnight).ToUnixTimeSeconds();
 
-                        List<ScrobbleTrack> recentHistory = new();
-                        List<ScrobbleTrack> tracksToday = new();
-                        int totalScrobbles = 0;
-                        bool usingListenBrainz = false;
-                        bool usingLibreFm = false;
+                        bool useListenBrainz = isLbLoggedIn && !string.IsNullOrEmpty(lbUsername);
+                        bool useLibreFm = !useListenBrainz && isLibreFmLoggedIn && !string.IsNullOrEmpty(libreUsername);
+                        bool remoteExpected = useListenBrainz || useLibreFm;
 
-                        if (isLbLoggedIn && !string.IsNullOrEmpty(lbUsername))
+                        var localTodayTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(500, todayUts);
+                        var localRecentTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(5);
+                        await Task.WhenAll(localTodayTask, localRecentTask);
+
+                        var localToday = NormalizeTracksForDailyStats(await localTodayTask);
+                        var localRecent = await localRecentTask;
+
+                        if (localToday.Count > 0 && (_dailySnapshot == null || _dailySnapshot.IsEmpty || !remoteExpected || localToday.Count >= _dailySnapshot.TrackCount))
                         {
-                            var countTask = _listenBrainzProvider.GetListenCountAsync(lbUsername, forceRefresh: currentForceRefresh);
-                            var todayTask = _listenBrainzProvider.GetRecentListensAsync(lbUsername, count: 200, minTimestamp: todayUts, forceRefresh: currentForceRefresh);
-                            var recentTask = _listenBrainzProvider.GetRecentListensAsync(lbUsername, count: 5, forceRefresh: currentForceRefresh);
-
-                            await Task.WhenAll(countTask, todayTask, recentTask);
-
-                            var lbCount = await countTask;
-                            var lbToday = await todayTask;
-                            var lbRecent = await recentTask;
-
-                            if (lbCount.HasValue || lbRecent.Count > 0 || lbToday.Count > 0)
-                            {
-                                usingListenBrainz = true;
-                                totalScrobbles = lbCount ?? lbRecent.Count;
-                                tracksToday = lbToday;
-                                recentHistory = lbRecent;
-                            }
+                            var localSnapshot = BuildDailySnapshot(localToday, DateTime.Now);
+                            _dailySnapshot = localSnapshot;
+                            _dailySnapshotStaleOnError = false;
+                            RenderDailySnapshot(localSnapshot);
                         }
 
-                        if (!usingListenBrainz && isLibreFmLoggedIn && !string.IsNullOrEmpty(libreUsername))
+                        if (localRecent.Count > 0 && _cachedRecentScrobbles.Count == 0)
                         {
-                            var countTask = _libreFmService.GetScrobbleCountAsync(libreUsername, forceRefresh: currentForceRefresh);
-                            var todayTask = _libreFmService.GetRecentTracksAsync(libreUsername, count: 200, fromTimestamp: todayUts, forceRefresh: currentForceRefresh);
-                            var recentTask = _libreFmService.GetRecentTracksAsync(libreUsername, count: 5, forceRefresh: currentForceRefresh);
-
-                            await Task.WhenAll(countTask, todayTask, recentTask);
-
-                            var libreCount = await countTask;
-                            var libreToday = await todayTask;
-                            var libreRecent = await recentTask;
-
-                            if (libreCount.HasValue || libreRecent.Count > 0 || libreToday.Count > 0)
-                            {
-                                usingLibreFm = true;
-                                totalScrobbles = libreCount ?? libreRecent.Count;
-                                tracksToday = libreToday;
-                                recentHistory = libreRecent;
-                            }
+                            ApplyRecentScrobbles(localRecent);
                         }
 
-                        bool remoteExpected = (isLbLoggedIn && !string.IsNullOrEmpty(lbUsername))
-                            || (isLibreFmLoggedIn && !string.IsNullOrEmpty(libreUsername));
-                        bool remoteSucceeded = usingListenBrainz || usingLibreFm;
-                        fetchSucceeded = !remoteExpected || remoteSucceeded;
-
-                        if (remoteExpected && !remoteSucceeded)
-                        {
-                            ScheduleStartupRetry();
-                            if (_dashboardLoaded)
-                            {
-                                int pending = await OfflineCacheService.Instance.GetPendingCountAsync();
-                                SetOfflineStatus(OfflineCacheWorker.Instance.OfflineMode, pending);
-                                if (!_pendingReload) return;
-                                continue;
-                            }
-                        }
-                        else
+                        if (!remoteExpected)
                         {
                             _startupRetryAttempts = 0;
                             _startupRetryTimer?.Stop();
                             _startupRetryTimer = null;
-                        }
 
-                        if (!remoteSucceeded)
-                        {
-                            var localTotalTask = LocalHistoryService.Instance.GetTotalCountAsync();
-                            var localTodayTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(200, todayUts);
-                            var localRecentTask = LocalHistoryService.Instance.GetRecentScrobblesAsync(5);
-
-                            await Task.WhenAll(localTotalTask, localTodayTask, localRecentTask);
-
-                            totalScrobbles = await localTotalTask;
-                            tracksToday = await localTodayTask;
-                            recentHistory = await localRecentTask;
-                        }
-
-                        var historyTracks = recentHistory.Where(t => !t.IsNowPlaying).Take(5).ToList();
-                        var historyItems = historyTracks.Select(t =>
-                        {
-                            var (editedTrack, editedArtist, editedAlbum, _) = TrackEditRulesService.Instance.Apply(t.Name, t.Artist, t.Album, string.Empty);
-                            var cached = _cachedRecentScrobbles.FirstOrDefault(c => c.TrackName == editedTrack && c.ArtistName == editedArtist && !string.IsNullOrEmpty(c.CoverUrl));
-                            return new ScrobbleItem
+                            if (localToday.Count == 0)
                             {
-                                TrackName = editedTrack,
-                                ArtistName = editedArtist,
-                                AlbumName = editedAlbum,
-                                CoverUrl = cached?.CoverUrl ?? string.Empty,
-                                Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
-                                IsNowPlaying = false,
-                                IsFavorite = t.IsLoved
-                            };
-                        }).ToList();
-
-                        bool recentChanged = historyItems.Count > 0 && (
-                            ScrobblesPage.CachedScrobbles.Count == 0
-                            || ScrobblesPage.CachedScrobbles[0].TrackName != historyItems[0].TrackName
-                            || ScrobblesPage.CachedScrobbles[0].ArtistName != historyItems[0].ArtistName
-                            || Math.Abs((ScrobblesPage.CachedScrobbles[0].Timestamp - historyItems[0].Timestamp).TotalSeconds) > 5);
-
-                        _cachedRecentScrobbles.Clear();
-                        _cachedRecentScrobbles.AddRange(historyItems);
-                        RenderRecentScrobbles(historyItems);
-                        if (recentChanged)
-                        {
-                            ScrobblesPage.InvalidateCache();
-                        }
-                        if (historyItems.Count > 0)
-                        {
-                            var trackInfos = historyItems.Select((item, idx) =>
-                                (item.ArtistName, (string?)item.AlbumName, item.TrackName, (string?)historyTracks[idx].AlbumArtUrl)).ToList();
-                            LoadArtProgressively(historyItems, trackInfos);
-                        }
-
-                        ScrobblesTotalText.Text = totalScrobbles > 0 ? $"{totalScrobbles:N0}" : "00";
-                        ScrobblesTotalSubtext.Text = LocalizationService.GetString(usingListenBrainz ? "Home_LifetimeListens" : "Home_LocalScrobbles");
-
-                        scrobblesTodayCount = tracksToday.Count;
-                        ScrobblesTodayText.Text = scrobblesTodayCount > 0 ? $"{scrobblesTodayCount:N0}" : "00";
-                        ScrobblesTodaySubtext.Text = scrobblesTodayCount == 1
-                            ? LocalizationService.GetString("Home_TrackScrobbledSingular")
-                            : LocalizationService.Format("Home_TracksScrobbledPlural", $"{scrobblesTodayCount:N0}");
-
-                        int minutesToday = (int)Math.Round(scrobblesTodayCount * 3.5);
-                        if (minutesToday >= 60)
-                        {
-                            int hrs = minutesToday / 60;
-                            int mins = minutesToday % 60;
-                            MinutesTodayText.Text = mins > 0
-                                ? LocalizationService.Format("Home_HoursMinutes", hrs, mins)
-                                : LocalizationService.Format("Home_HoursOnly", hrs);
-                        }
-                        else if (minutesToday > 0)
-                        {
-                            MinutesTodayText.Text = LocalizationService.Format("Home_MinutesOnly", minutesToday);
-                        }
-                        else
-                        {
-                            MinutesTodayText.Text = "00";
-                        }
-                        MinutesTodaySubtext.Text = LocalizationService.GetString("Home_EstimatedListeningTime");
-
-                        if (scrobblesTodayCount == 0)
-                        {
-                            VibeCardTitleText.Text = LocalizationService.GetString(usingListenBrainz ? "Home_VibeTitleText" : "Home_TopArtistTitle");
-                            VibeCardIcon.Symbol = usingListenBrainz ? FluentIcons.Common.Symbol.Sparkle : FluentIcons.Common.Symbol.Person;
-                            TodayVibeText.Text = "00";
-                            ToolTipService.SetToolTip(TodayVibeText, null);
-                            TodayVibeSubtext.Text = LocalizationService.GetString("Home_NoScrobblesToday");
-                        }
-                        else
-                        {
-                            string? topGenre = null;
-                            if (usingListenBrainz)
-                            {
-                                var mbids = tracksToday
-                                    .Where(t => !string.IsNullOrWhiteSpace(t.RecordingMbid))
-                                    .Select(t => t.RecordingMbid!)
-                                    .ToList();
-                                if (mbids.Count > 0)
-                                {
-                                    topGenre = await _listenBrainzProvider.GetTopGenreForRecordingsAsync(mbids);
-                                }
-                            }
-
-                            if (!string.IsNullOrEmpty(topGenre))
-                            {
-                                VibeCardTitleText.Text = LocalizationService.GetString("Home_VibeTitleText");
-                                VibeCardIcon.Symbol = FluentIcons.Common.Symbol.Sparkle;
-                                TodayVibeText.Text = topGenre;
-                                ToolTipService.SetToolTip(TodayVibeText, topGenre);
-                                TodayVibeSubtext.Text = LocalizationService.GetString("Home_TopGenreToday");
+                                _dailySnapshot = BuildEmptySnapshot(DateTime.Now);
+                                _dailySnapshotStaleOnError = false;
+                                ClearVibeCache();
+                                RenderEmptyToday();
+                                HideVibePhrase();
                             }
                             else
                             {
-                                VibeCardTitleText.Text = LocalizationService.GetString("Home_TopArtistTitle");
-                                VibeCardIcon.Symbol = FluentIcons.Common.Symbol.Person;
-                                var topArtist = tracksToday
-                                    .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
-                                    .GroupBy(t => t.Artist, StringComparer.OrdinalIgnoreCase)
-                                    .OrderByDescending(g => g.Count())
-                                    .FirstOrDefault();
+                                StartVibeFetch(localToday, useListenBrainz: false, forceRefresh: currentForceRefresh);
+                            }
 
-                                if (topArtist != null)
+                            ApplyRecentScrobbles(localRecent);
+
+                            _dashboardLoaded = true;
+                            _lastDashboardFetchUtc = DateTime.UtcNow;
+                            _lastDashboardFetchDate = DateTime.Today;
+                        }
+                        else
+                        {
+                            bool todayOk = false;
+                            bool recentOk = false;
+                            List<ScrobbleTrack> remoteToday = new();
+                            List<ScrobbleTrack> remoteRecent = new();
+
+                            if (useListenBrainz)
+                            {
+                                var todayTask = _listenBrainzProvider.TryGetRecentListensAsync(lbUsername!, count: 200, minTimestamp: todayUts, forceRefresh: currentForceRefresh);
+                                var recentTask = _listenBrainzProvider.TryGetRecentListensAsync(lbUsername!, count: 5, forceRefresh: currentForceRefresh);
+                                await Task.WhenAll(todayTask, recentTask);
+
+                                (todayOk, remoteToday) = await todayTask;
+                                (recentOk, remoteRecent) = await recentTask;
+                            }
+                            else if (useLibreFm)
+                            {
+                                var todayTask = _libreFmService.TryGetRecentTracksAsync(libreUsername!, count: 200, fromTimestamp: todayUts, forceRefresh: currentForceRefresh);
+                                var recentTask = _libreFmService.TryGetRecentTracksAsync(libreUsername!, count: 5, forceRefresh: currentForceRefresh);
+                                await Task.WhenAll(todayTask, recentTask);
+
+                                (todayOk, remoteToday) = await todayTask;
+                                (recentOk, remoteRecent) = await recentTask;
+                            }
+
+                            if (todayOk)
+                            {
+                                _startupRetryAttempts = 0;
+                                _startupRetryTimer?.Stop();
+                                _startupRetryTimer = null;
+
+                                var normalizedRemoteToday = NormalizeTracksForDailyStats(remoteToday);
+                                var effectiveToday = normalizedRemoteToday.Count >= localToday.Count
+                                    ? normalizedRemoteToday
+                                    : localToday;
+
+                                if (effectiveToday.Count == 0)
                                 {
-                                    string artistName = topArtist.First().Artist;
-                                    TodayVibeText.Text = artistName;
-                                    ToolTipService.SetToolTip(TodayVibeText, artistName);
-                                    TodayVibeSubtext.Text = LocalizationService.GetString("Home_MostPlayedToday");
+                                    _dailySnapshot = BuildEmptySnapshot(DateTime.Now);
+                                    _dailySnapshotStaleOnError = false;
+                                    ClearVibeCache();
+                                    RenderEmptyToday();
+                                    HideVibePhrase();
                                 }
                                 else
                                 {
-                                    TodayVibeText.Text = "00";
-                                    ToolTipService.SetToolTip(TodayVibeText, null);
-                                    TodayVibeSubtext.Text = LocalizationService.GetString("Home_BasedOnTodayTracks");
+                                    var snapshot = BuildDailySnapshot(effectiveToday, DateTime.Now);
+                                    _dailySnapshot = snapshot;
+                                    _dailySnapshotStaleOnError = false;
+                                    RenderDailySnapshot(snapshot);
+
+                                    var vibeSource = normalizedRemoteToday.Count > 0 ? normalizedRemoteToday : effectiveToday;
+                                    StartVibeFetch(vibeSource, useListenBrainz, forceRefresh: currentForceRefresh);
                                 }
+
+                                if (recentOk && (remoteRecent.Count > 0 || localRecent.Count == 0))
+                                {
+                                    ApplyRecentScrobbles(remoteRecent);
+                                }
+                                else if (localRecent.Count > 0)
+                                {
+                                    ApplyRecentScrobbles(localRecent);
+                                }
+
+                                _dashboardLoaded = true;
+                                _lastDashboardFetchUtc = DateTime.UtcNow;
+                                _lastDashboardFetchDate = DateTime.Today;
+                            }
+                            else
+                            {
+                                ScheduleStartupRetry();
+                                ApplyFailedState();
                             }
                         }
 
@@ -838,25 +892,9 @@ namespace FluentScrobbler.Views
                     catch (Exception ex)
                     {
                         LogService.LogError("[Dashboard Error] Failed to load dashboard data", ex);
+                        ApplyFailedState();
                         int pendingCount = await OfflineCacheService.Instance.GetPendingCountAsync();
                         SetOfflineStatus(isOffline: true, pendingCount);
-                        if (!_pendingReload) return;
-                        continue;
-                    }
-
-                    DashboardTitleText.Text = BuildDashboardGreeting(displayName);
-                    DashboardSubtitleText.Text = scrobblesTodayCount switch
-                    {
-                        0 => LocalizationService.GetString("Home_SubtitleZero"),
-                        1 => LocalizationService.GetString("Home_SubtitleOne"),
-                        _ => LocalizationService.Format("Home_SubtitleMany", $"{scrobblesTodayCount:N0}")
-                    };
-                    if (fetchSucceeded)
-                    {
-                        _dashboardLoaded = true;
-                        _lastDashboardFetchUtc = DateTime.UtcNow;
-                        _lastDashboardFetchDate = DateTime.Today;
-                        CacheCurrentState();
                     }
 
                     if (!_pendingReload) break;
@@ -865,7 +903,427 @@ namespace FluentScrobbler.Views
             finally
             {
                 _isLoadingDashboard = false;
+                SetRefreshButtonLoading(false);
             }
+        }
+
+        private void ApplyFailedState()
+        {
+            InvalidateExpiredDayCache();
+            if (_dailySnapshot != null)
+            {
+                _dailySnapshotStaleOnError = true;
+                RenderFailedWithCache(_dailySnapshot);
+                if (!_dailySnapshot.IsEmpty && _cachedVibeDate == DateTime.Today && !string.IsNullOrEmpty(_cachedVibePhrase))
+                {
+                    ShowVibePhrase(_cachedVibePhrase);
+                }
+                else
+                {
+                    HideVibePhrase();
+                }
+            }
+            else
+            {
+                RenderFailedNoCache();
+                HideVibePhrase();
+            }
+        }
+
+        private static string ResolveDisplayName(string? lbUsername, string? lfmUsername, string? libreUsername)
+        {
+            string? customDisplayName = SettingsService.GetDisplayName();
+            if (!string.IsNullOrEmpty(customDisplayName)) return customDisplayName;
+            if (!string.IsNullOrEmpty(lbUsername)) return lbUsername;
+            if (!string.IsNullOrEmpty(lfmUsername)) return lfmUsername;
+            if (!string.IsNullOrEmpty(libreUsername)) return libreUsername;
+            return LocalizationService.GetString("Common_User");
+        }
+
+        private static List<ScrobbleTrack> NormalizeTracksForDailyStats(List<ScrobbleTrack> rawTracks)
+        {
+            var result = new List<ScrobbleTrack>(rawTracks.Count);
+            foreach (var track in rawTracks)
+            {
+                if (track.IsNowPlaying) continue;
+                var (editedTrack, editedArtist, editedAlbum, _) = TrackEditRulesService.Instance.Apply(track.Name, track.Artist, track.Album, string.Empty);
+                result.Add(new ScrobbleTrack
+                {
+                    Name = editedTrack,
+                    Artist = editedArtist,
+                    Album = editedAlbum,
+                    AlbumArtUrl = track.AlbumArtUrl,
+                    IsLoved = track.IsLoved,
+                    PlayedAt = track.PlayedAt,
+                    RecordingMsid = track.RecordingMsid,
+                    RecordingMbid = track.RecordingMbid
+                });
+            }
+            return result;
+        }
+
+        private static DailyDashboardSnapshot BuildEmptySnapshot(DateTime updatedAtLocal)
+        {
+            string emptyText = LocalizationService.GetString("Home_EmptyToday");
+            return new DailyDashboardSnapshot
+            {
+                Date = DateTime.Today,
+                UpdatedAtLocal = updatedAtLocal,
+                IsEmpty = true,
+                TrackCount = 0,
+                ScrobblesValue = "0",
+                ScrobblesSubtext = emptyText,
+                TimeValue = LocalizationService.Format("Home_MinutesOnly", 0),
+                TimeSubtext = emptyText,
+                TopArtistValue = "—",
+                TopArtistSubtext = emptyText,
+                TopAlbumValue = "—",
+                TopAlbumSubtext = emptyText
+            };
+        }
+
+        private static DailyDashboardSnapshot BuildDailySnapshot(List<ScrobbleTrack> tracksToday, DateTime updatedAtLocal)
+        {
+            var artistGroups = tracksToday
+                .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
+                .GroupBy(t => t.Artist.Trim(), StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Count())
+                .ToList();
+
+            int scrobblesCount = tracksToday.Count;
+            string scrobblesValue = $"{scrobblesCount:N0}";
+            string scrobblesSubtext = artistGroups.Count switch
+            {
+                0 => scrobblesCount == 1
+                    ? LocalizationService.GetString("Home_TrackScrobbledSingular")
+                    : LocalizationService.Format("Home_TracksScrobbledPlural", scrobblesValue),
+                1 => LocalizationService.GetString("Home_DifferentArtistsSingular"),
+                _ => LocalizationService.Format("Home_DifferentArtistsPlural", $"{artistGroups.Count:N0}")
+            };
+
+            int minutesToday = (int)Math.Round(scrobblesCount * 3.5);
+            string timeValue;
+            if (minutesToday >= 60)
+            {
+                int hrs = minutesToday / 60;
+                int mins = minutesToday % 60;
+                timeValue = mins > 0
+                    ? LocalizationService.Format("Home_HoursMinutes", hrs, mins)
+                    : LocalizationService.Format("Home_HoursOnly", hrs);
+            }
+            else
+            {
+                timeValue = LocalizationService.Format("Home_MinutesOnly", minutesToday);
+            }
+            string timeSubtext = LocalizationService.GetString("Home_EstimatedListeningTime");
+
+            string topArtistValue;
+            string topArtistSubtext;
+            string? topArtistTooltip = null;
+
+            if (artistGroups.Count == 0)
+            {
+                topArtistValue = "—";
+                topArtistSubtext = string.Empty;
+            }
+            else if (artistGroups.Count > 1 && artistGroups[0].Count() == 1)
+            {
+                topArtistValue = $"{artistGroups.Count:N0}";
+                topArtistSubtext = LocalizationService.GetString("Home_DistinctArtistsToday");
+            }
+            else
+            {
+                var topArtist = artistGroups[0];
+                string artistName = topArtist.First().Artist.Trim();
+                int plays = topArtist.Count();
+                topArtistValue = artistName;
+                topArtistTooltip = artistName;
+                topArtistSubtext = plays == 1
+                    ? LocalizationService.GetString("Home_PlaysTodaySingular")
+                    : LocalizationService.Format("Home_PlaysTodayPlural", $"{plays:N0}");
+            }
+
+            var albumGroups = tracksToday
+                .Where(t => !string.IsNullOrWhiteSpace(t.Album))
+                .GroupBy(t => t.Album.Trim(), StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Count())
+                .ToList();
+
+            string topAlbumValue;
+            string topAlbumSubtext;
+            string? topAlbumTooltip = null;
+
+            if (albumGroups.Count == 0)
+            {
+                topAlbumValue = "—";
+                topAlbumSubtext = LocalizationService.GetString("Home_NoAlbumMetadataToday");
+            }
+            else if (albumGroups.Count > 1 && albumGroups[0].Count() == 1)
+            {
+                topAlbumValue = $"{albumGroups.Count:N0}";
+                topAlbumSubtext = LocalizationService.GetString("Home_DistinctAlbumsToday");
+            }
+            else
+            {
+                var topAlbum = albumGroups[0];
+                string albumName = topAlbum.First().Album.Trim();
+                int plays = topAlbum.Count();
+                topAlbumValue = albumName;
+                topAlbumTooltip = albumName;
+                topAlbumSubtext = plays == 1
+                    ? LocalizationService.GetString("Home_PlaysTodaySingular")
+                    : LocalizationService.Format("Home_PlaysTodayPlural", $"{plays:N0}");
+            }
+
+            return new DailyDashboardSnapshot
+            {
+                Date = DateTime.Today,
+                UpdatedAtLocal = updatedAtLocal,
+                IsEmpty = false,
+                TrackCount = scrobblesCount,
+                ScrobblesValue = scrobblesValue,
+                ScrobblesSubtext = scrobblesSubtext,
+                TimeValue = timeValue,
+                TimeSubtext = timeSubtext,
+                TopArtistValue = topArtistValue,
+                TopArtistSubtext = topArtistSubtext,
+                TopArtistTooltip = topArtistTooltip,
+                TopAlbumValue = topAlbumValue,
+                TopAlbumSubtext = topAlbumSubtext,
+                TopAlbumTooltip = topAlbumTooltip
+            };
+        }
+
+        private void ApplyRecentScrobbles(List<ScrobbleTrack> recentHistory)
+        {
+            var historyTracks = recentHistory.Where(t => !t.IsNowPlaying).Take(5).ToList();
+            var historyItems = historyTracks.Select(t =>
+            {
+                var (editedTrack, editedArtist, editedAlbum, _) = TrackEditRulesService.Instance.Apply(t.Name, t.Artist, t.Album, string.Empty);
+                var cached = _cachedRecentScrobbles.FirstOrDefault(c => c.TrackName == editedTrack && c.ArtistName == editedArtist && !string.IsNullOrEmpty(c.CoverUrl));
+                return new ScrobbleItem
+                {
+                    TrackName = editedTrack,
+                    ArtistName = editedArtist,
+                    AlbumName = editedAlbum,
+                    CoverUrl = cached?.CoverUrl ?? string.Empty,
+                    Timestamp = t.PlayedAt?.LocalDateTime ?? DateTime.Now,
+                    IsNowPlaying = false,
+                    IsFavorite = t.IsLoved
+                };
+            }).ToList();
+
+            bool recentChanged = historyItems.Count > 0 && (
+                ScrobblesPage.CachedScrobbles.Count == 0
+                || ScrobblesPage.CachedScrobbles[0].TrackName != historyItems[0].TrackName
+                || ScrobblesPage.CachedScrobbles[0].ArtistName != historyItems[0].ArtistName
+                || Math.Abs((ScrobblesPage.CachedScrobbles[0].Timestamp - historyItems[0].Timestamp).TotalSeconds) > 5);
+
+            _cachedRecentScrobbles.Clear();
+            _cachedRecentScrobbles.AddRange(historyItems);
+            RenderRecentScrobbles(historyItems);
+            if (recentChanged)
+            {
+                ScrobblesPage.InvalidateCache();
+            }
+            if (historyItems.Count > 0)
+            {
+                var trackInfos = historyItems.Select((item, idx) =>
+                    (item.ArtistName, (string?)item.AlbumName, item.TrackName, (string?)historyTracks[idx].AlbumArtUrl)).ToList();
+                LoadArtProgressively(historyItems, trackInfos);
+            }
+        }
+
+        private void StartVibeFetch(List<ScrobbleTrack> tracksToday, bool useListenBrainz, bool forceRefresh)
+        {
+            if (tracksToday.Count == 0)
+            {
+                ClearVibeCache();
+                HideVibePhrase();
+                return;
+            }
+
+            string signature = $"{DateTime.Today:yyyyMMdd}|{tracksToday.Count}|{tracksToday[0].Artist}|{tracksToday[0].Name}";
+            if (!forceRefresh
+                && _cachedVibeDate == DateTime.Today
+                && _cachedVibeSignature == signature
+                && !string.IsNullOrEmpty(_cachedVibePhrase))
+            {
+                ShowVibePhrase(_cachedVibePhrase);
+                return;
+            }
+
+            _vibeCts?.Cancel();
+            _vibeCts?.Dispose();
+            _vibeCts = new CancellationTokenSource();
+            var ct = _vibeCts.Token;
+            int generation = ++_vibeGeneration;
+            var tracksSnapshot = tracksToday.ToList();
+            var dq = this.DispatcherQueue;
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var vibe = await ResolveDailyVibeAsync(tracksSnapshot, useListenBrainz, ct);
+                    if (ct.IsCancellationRequested || generation != _vibeGeneration) return;
+
+                    dq?.TryEnqueue(() =>
+                    {
+                        if (ct.IsCancellationRequested || generation != _vibeGeneration) return;
+                        InvalidateExpiredDayCache();
+                        if (_dailySnapshot == null || _dailySnapshot.IsEmpty)
+                        {
+                            HideVibePhrase();
+                            return;
+                        }
+
+                        if (vibe.Kind == DailyVibeKind.None)
+                        {
+                            if (_cachedVibeDate == DateTime.Today && !string.IsNullOrEmpty(_cachedVibePhrase))
+                            {
+                                ShowVibePhrase(_cachedVibePhrase);
+                            }
+                            else
+                            {
+                                HideVibePhrase();
+                            }
+                            return;
+                        }
+
+                        string genreKey = vibe.Kind == DailyVibeKind.Eclectic ? "__eclectic__" : vibe.Genre ?? string.Empty;
+                        string phrase;
+                        if (!forceRefresh
+                            && _cachedVibeDate == DateTime.Today
+                            && string.Equals(_cachedVibeGenreKey, genreKey, StringComparison.OrdinalIgnoreCase)
+                            && !string.IsNullOrEmpty(_cachedVibePhrase))
+                        {
+                            phrase = _cachedVibePhrase;
+                        }
+                        else
+                        {
+                            phrase = BuildVibePhrase(vibe);
+                        }
+
+                        _cachedVibeDate = DateTime.Today;
+                        _cachedVibeGenreKey = genreKey;
+                        _cachedVibeSignature = signature;
+                        _cachedVibePhrase = phrase;
+                        ShowVibePhrase(phrase);
+                    });
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception ex)
+                {
+                    LogService.LogError("[HomePage] Failed to resolve daily vibe", ex);
+                }
+            }, ct);
+        }
+
+        private async Task<DailyVibeResult> ResolveDailyVibeAsync(List<ScrobbleTrack> tracksToday, bool useListenBrainz, CancellationToken cancellationToken)
+        {
+            if (useListenBrainz)
+            {
+                var mbids = tracksToday
+                    .Where(t => !string.IsNullOrWhiteSpace(t.RecordingMbid))
+                    .Select(t => t.RecordingMbid!)
+                    .ToList();
+
+                if (mbids.Count > 0)
+                {
+                    var lbVibe = await _listenBrainzProvider.GetDailyVibeForRecordingsAsync(mbids, cancellationToken);
+                    if (lbVibe.Kind != DailyVibeKind.None)
+                    {
+                        return lbVibe;
+                    }
+                }
+            }
+
+            var topArtists = tracksToday
+                .Where(t => !string.IsNullOrWhiteSpace(t.Artist))
+                .GroupBy(t => t.Artist.Trim(), StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Count())
+                .Take(5)
+                .Select(g => (Artist: g.First().Artist.Trim(), Plays: g.Count(), SampleTrack: g.First().Name))
+                .ToList();
+
+            if (topArtists.Count == 0)
+            {
+                return new DailyVibeResult(DailyVibeKind.None);
+            }
+
+            var tagTasks = topArtists.Select(a => _lastFmService.GetArtistPrimaryTagAsync(a.Artist, cancellationToken)).ToList();
+            var artistTags = await Task.WhenAll(tagTasks);
+
+            var primaryGenreCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < topArtists.Count; i++)
+            {
+                string? tag = artistTags[i];
+                if (!string.IsNullOrWhiteSpace(tag))
+                {
+                    primaryGenreCounts[tag] = primaryGenreCounts.TryGetValue(tag, out int existing)
+                        ? existing + topArtists[i].Plays
+                        : topArtists[i].Plays;
+                }
+            }
+
+            if (primaryGenreCounts.Count > 0)
+            {
+                return ListenBrainzProvider.ClassifyVibeFromGenreCounts(primaryGenreCounts);
+            }
+
+            var lookupCandidates = topArtists
+                .Where(a => !string.IsNullOrWhiteSpace(a.SampleTrack))
+                .Take(4)
+                .ToList();
+
+            if (lookupCandidates.Count > 0)
+            {
+                var lookupTasks = lookupCandidates.Select(c => _listenBrainzProvider.LookupRecordingMbidAsync(c.Artist, c.SampleTrack, cancellationToken)).ToList();
+                var resolvedMbids = await Task.WhenAll(lookupTasks);
+                var weightedMbids = new List<string>();
+                for (int i = 0; i < lookupCandidates.Count; i++)
+                {
+                    string? mbid = resolvedMbids[i];
+                    if (string.IsNullOrWhiteSpace(mbid)) continue;
+                    for (int p = 0; p < lookupCandidates[i].Plays; p++)
+                    {
+                        weightedMbids.Add(mbid);
+                    }
+                }
+
+                if (weightedMbids.Count > 0)
+                {
+                    return await _listenBrainzProvider.GetDailyVibeForRecordingsAsync(weightedMbids, cancellationToken);
+                }
+            }
+
+            return new DailyVibeResult(DailyVibeKind.None);
+        }
+
+        private static string BuildVibePhrase(DailyVibeResult vibe)
+        {
+            if (vibe.Kind == DailyVibeKind.Eclectic)
+            {
+                string[] mixedKeys = new[]
+                {
+                    "Home_VibeMixed1",
+                    "Home_VibeMixed2"
+                };
+                return LocalizationService.GetString(mixedKeys[Random.Shared.Next(mixedKeys.Length)]);
+            }
+
+            string[] tagKeys = new[]
+            {
+                "Home_VibeTag1",
+                "Home_VibeTag2",
+                "Home_VibeTag3",
+                "Home_VibeTag4"
+            };
+            string key = tagKeys[Random.Shared.Next(tagKeys.Length)];
+            return LocalizationService.Format(key, vibe.Genre ?? string.Empty);
         }
 
         private void ScheduleStartupRetry()

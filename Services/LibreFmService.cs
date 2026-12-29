@@ -715,7 +715,30 @@ namespace FluentScrobbler.Services
 
         public async Task<List<ScrobbleTrack>> GetRecentTracksAsync(string username, int count = 50, long? fromTimestamp = null, bool forceRefresh = false)
         {
-            if (string.IsNullOrWhiteSpace(username)) return new List<ScrobbleTrack>();
+            var (success, tracks) = await TryGetRecentTracksAsync(username, count, fromTimestamp, forceRefresh);
+            if (success) return tracks;
+
+            if (fromTimestamp.HasValue
+                && _cachedSinceTracks != null
+                && _cachedSinceTimestamp == fromTimestamp.Value
+                && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase))
+            {
+                return new List<ScrobbleTrack>(_cachedSinceTracks);
+            }
+
+            if (!fromTimestamp.HasValue
+                && _cachedRecentTracks != null
+                && string.Equals(_lastRecentFetchUsername, username, StringComparison.OrdinalIgnoreCase))
+            {
+                return _cachedRecentTracks.Take(count).ToList();
+            }
+
+            return tracks;
+        }
+
+        public async Task<(bool Success, List<ScrobbleTrack> Tracks)> TryGetRecentTracksAsync(string username, int count = 50, long? fromTimestamp = null, bool forceRefresh = false)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return (false, new List<ScrobbleTrack>());
 
             if (!forceRefresh
                 && fromTimestamp.HasValue
@@ -724,7 +747,7 @@ namespace FluentScrobbler.Services
                 && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase)
                 && (DateTime.Now - _lastSinceFetchTime) < CacheDuration)
             {
-                return new List<ScrobbleTrack>(_cachedSinceTracks);
+                return (true, new List<ScrobbleTrack>(_cachedSinceTracks));
             }
 
             if (!forceRefresh
@@ -734,7 +757,7 @@ namespace FluentScrobbler.Services
                 && string.Equals(_lastRecentFetchUsername, username, StringComparison.OrdinalIgnoreCase)
                 && (DateTime.Now - _lastRecentFetchTime) < CacheDuration)
             {
-                return _cachedRecentTracks.Take(count).ToList();
+                return (true, _cachedRecentTracks.Take(count).ToList());
             }
 
             var tracks = new List<ScrobbleTrack>();
@@ -832,22 +855,7 @@ namespace FluentScrobbler.Services
 
             if (!fetchOk)
             {
-                if (fromTimestamp.HasValue
-                    && _cachedSinceTracks != null
-                    && _cachedSinceTimestamp == fromTimestamp.Value
-                    && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase))
-                {
-                    return new List<ScrobbleTrack>(_cachedSinceTracks);
-                }
-
-                if (!fromTimestamp.HasValue
-                    && _cachedRecentTracks != null
-                    && string.Equals(_lastRecentFetchUsername, username, StringComparison.OrdinalIgnoreCase))
-                {
-                    return _cachedRecentTracks.Take(count).ToList();
-                }
-
-                return tracks;
+                return (false, tracks);
             }
 
             if (fromTimestamp.HasValue)
@@ -870,7 +878,7 @@ namespace FluentScrobbler.Services
                 }
             }
 
-            return tracks;
+            return (true, tracks);
         }
 
         public async Task<bool> SubmitLoveAsync(string track, string artist, bool isLoved)

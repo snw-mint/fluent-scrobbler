@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Security.Credentials;
 using FluentScrobbler.Models;
@@ -31,6 +32,14 @@ namespace FluentScrobbler.Services
 
         private static readonly HttpClient _httpClient;
         private static readonly ConcurrentDictionary<string, DateTimeOffset> _lastFmSubmittedScrobbles = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, string?> _artistPrimaryTagCache = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> _ignoredArtistTags = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "seen live", "favourites", "favorites", "spotify", "american", "british",
+            "male vocalists", "female vocalists", "albums i own", "check out",
+            "under 2000 listeners", "awesome", "love", "beautiful", "my favorite",
+            "favorite", "all", "music"
+        };
         private static (string? Username, string? SessionKey)? _cachedSession;
 
         static LastFmService()
@@ -639,6 +648,68 @@ namespace FluentScrobbler.Services
                 LogService.LogError("[Network Error] Batch scrobble failed due to network.", ex);
                 return BatchScrobbleResult.TransientError;
             }
+        }
+        public async Task<string?> GetArtistPrimaryTagAsync(string artist, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(artist)) return null;
+            if (string.IsNullOrWhiteSpace(ApiKey) || ApiKey == "YOUR_API_KEY_HERE") return null;
+
+            string key = artist.Trim();
+            if (_artistPrimaryTagCache.TryGetValue(key, out var cachedTag))
+            {
+                return cachedTag;
+            }
+
+            try
+            {
+                string url = $"{BaseUrl}?method=artist.getTopTags&artist={Uri.EscapeDataString(key)}&autocorrect=1&api_key={Uri.EscapeDataString(ApiKey)}&format=json";
+                using var response = await _httpClient.GetAsync(url, cancellationToken);
+                if (!response.IsSuccessStatusCode) return null;
+
+                string json = await response.Content.ReadAsStringAsync(cancellationToken);
+                if (string.IsNullOrWhiteSpace(json) || json.AsSpan().TrimStart()[0] != '{') return null;
+
+                using var doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("toptags", out var topTags) ||
+                    !topTags.TryGetProperty("tag", out var tagArr) ||
+                    tagArr.ValueKind != JsonValueKind.Array)
+                {
+                    CacheArtistTag(key, null);
+                    return null;
+                }
+
+                foreach (var tagEl in tagArr.EnumerateArray())
+                {
+                    if (!tagEl.TryGetProperty("name", out var nameProp)) continue;
+                    string name = nameProp.GetString()?.Trim() ?? string.Empty;
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+                    if (_ignoredArtistTags.Contains(name)) continue;
+                    if (string.Equals(name, key, StringComparison.OrdinalIgnoreCase)) continue;
+
+                    CacheArtistTag(key, name);
+                    return name;
+                }
+
+                CacheArtistTag(key, null);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or TimeoutException)
+            {
+            }
+            catch (Exception ex)
+            {
+                LogService.LogError("[Last.fm] Failed to fetch artist tags", ex);
+            }
+
+            return null;
+        }
+
+        private static void CacheArtistTag(string artistKey, string? tag)
+        {
+            if (_artistPrimaryTagCache.Count >= 200)
+            {
+                _artistPrimaryTagCache.Clear();
+            }
+            _artistPrimaryTagCache[artistKey] = tag;
         }
     }
 }

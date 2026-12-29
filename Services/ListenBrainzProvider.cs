@@ -8,6 +8,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Security.Credentials;
 using FluentScrobbler.Models;
@@ -576,7 +577,30 @@ namespace FluentScrobbler.Services
 
         public async Task<List<ScrobbleTrack>> GetRecentListensAsync(string username, int count = 50, long? minTimestamp = null, bool forceRefresh = false)
         {
-            if (string.IsNullOrWhiteSpace(username)) return new List<ScrobbleTrack>();
+            var (success, tracks) = await TryGetRecentListensAsync(username, count, minTimestamp, forceRefresh);
+            if (success) return tracks;
+
+            if (minTimestamp.HasValue
+                && _cachedSinceListens != null
+                && _cachedSinceTimestamp == minTimestamp.Value
+                && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase))
+            {
+                return new List<ScrobbleTrack>(_cachedSinceListens);
+            }
+
+            if (!minTimestamp.HasValue
+                && _cachedRecentListens != null
+                && string.Equals(_lastListensFetchUsername, username, StringComparison.OrdinalIgnoreCase))
+            {
+                return _cachedRecentListens.Take(count).ToList();
+            }
+
+            return tracks;
+        }
+
+        public async Task<(bool Success, List<ScrobbleTrack> Tracks)> TryGetRecentListensAsync(string username, int count = 50, long? minTimestamp = null, bool forceRefresh = false)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return (false, new List<ScrobbleTrack>());
 
             if (!forceRefresh
                 && minTimestamp.HasValue
@@ -585,7 +609,7 @@ namespace FluentScrobbler.Services
                 && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase)
                 && (DateTime.Now - _lastSinceFetchTime) < CacheDuration)
             {
-                return new List<ScrobbleTrack>(_cachedSinceListens);
+                return (true, new List<ScrobbleTrack>(_cachedSinceListens));
             }
 
             if (!forceRefresh
@@ -595,7 +619,7 @@ namespace FluentScrobbler.Services
                 && string.Equals(_lastListensFetchUsername, username, StringComparison.OrdinalIgnoreCase)
                 && (DateTime.Now - _lastListensFetchTime) < CacheDuration)
             {
-                return _cachedRecentListens.Take(count).ToList();
+                return (true, _cachedRecentListens.Take(count).ToList());
             }
 
             var tracks = new List<ScrobbleTrack>();
@@ -683,22 +707,7 @@ namespace FluentScrobbler.Services
 
             if (!fetchOk)
             {
-                if (minTimestamp.HasValue
-                    && _cachedSinceListens != null
-                    && _cachedSinceTimestamp == minTimestamp.Value
-                    && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase))
-                {
-                    return new List<ScrobbleTrack>(_cachedSinceListens);
-                }
-
-                if (!minTimestamp.HasValue
-                    && _cachedRecentListens != null
-                    && string.Equals(_lastListensFetchUsername, username, StringComparison.OrdinalIgnoreCase))
-                {
-                    return _cachedRecentListens.Take(count).ToList();
-                }
-
-                return tracks;
+                return (false, tracks);
             }
 
             if (tracks.Count > 0)
@@ -726,7 +735,7 @@ namespace FluentScrobbler.Services
                 }
             }
 
-            return tracks;
+            return (true, tracks);
         }
 
         private static string CreateLoveCacheKey(string track, string artist) =>
@@ -914,17 +923,17 @@ namespace FluentScrobbler.Services
             }
         }
 
-        public async Task<string?> LookupRecordingMbidAsync(string artist, string track)
+        public async Task<string?> LookupRecordingMbidAsync(string artist, string track, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(artist) || string.IsNullOrWhiteSpace(track)) return null;
 
             try
             {
                 string url = $"{BaseUrl}metadata/lookup/?artist_name={Uri.EscapeDataString(artist)}&recording_name={Uri.EscapeDataString(track)}";
-                using var response = await _httpClient.GetAsync(url);
+                using var response = await _httpClient.GetAsync(url, cancellationToken);
                 if (response.IsSuccessStatusCode)
                 {
-                    string json = await response.Content.ReadAsStringAsync();
+                    string json = await response.Content.ReadAsStringAsync(cancellationToken);
                     string? contentType = response.Content.Headers.ContentType?.MediaType;
                     if (string.IsNullOrWhiteSpace(json) || json.AsSpan().TrimStart()[0] != '{')
                     {
@@ -1037,39 +1046,51 @@ namespace FluentScrobbler.Services
             }
         }
 
-        public async Task<string?> GetTopGenreForRecordingsAsync(IEnumerable<string> recordingMbids)
+        public async Task<DailyVibeResult> GetDailyVibeForRecordingsAsync(IEnumerable<string> recordingMbids, CancellationToken cancellationToken = default)
         {
-            var distinctMbids = recordingMbids
-                .Where(m => !string.IsNullOrWhiteSpace(m))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Take(25)
-                .ToList();
+            var mbidWeights = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var rawMbid in recordingMbids)
+            {
+                if (string.IsNullOrWhiteSpace(rawMbid)) continue;
+                string mbid = rawMbid.Trim();
+                mbidWeights[mbid] = mbidWeights.TryGetValue(mbid, out int existing) ? existing + 1 : 1;
+            }
 
-            if (distinctMbids.Count == 0) return null;
+            if (mbidWeights.Count == 0) return new DailyVibeResult(DailyVibeKind.None);
+
+            var topMbids = mbidWeights
+                .OrderByDescending(kv => kv.Value)
+                .Take(25)
+                .Select(kv => kv.Key)
+                .ToList();
 
             var ignoredTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "seen live", "favourites", "favorites", "spotify", "american", "british",
-                "male vocalists", "female vocalists", "albums i own", "check out"
+                "male vocalists", "female vocalists", "albums i own", "check out",
+                "under 2000 listeners", "awesome", "love", "beautiful", "my favorite",
+                "favorite", "all", "music"
             };
 
-            var tagScores = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var primaryGenreCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
             try
             {
-                string mbidList = string.Join(",", distinctMbids);
+                string mbidList = string.Join(",", topMbids);
                 string url = $"{BaseUrl}metadata/recording/?recording_mbids={Uri.EscapeDataString(mbidList)}&inc=tag";
-                using var response = await _httpClient.GetAsync(url);
-                if (!response.IsSuccessStatusCode) return null;
+                using var response = await _httpClient.GetAsync(url, cancellationToken);
+                if (!response.IsSuccessStatusCode) return new DailyVibeResult(DailyVibeKind.None);
 
-                string json = await response.Content.ReadAsStringAsync();
+                string json = await response.Content.ReadAsStringAsync(cancellationToken);
                 using var doc = JsonDocument.Parse(json);
-                if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return new DailyVibeResult(DailyVibeKind.None);
 
                 foreach (var entry in doc.RootElement.EnumerateObject())
                 {
                     if (!entry.Value.TryGetProperty("tag", out var tagObj) || tagObj.ValueKind != JsonValueKind.Object)
                         continue;
+
+                    var recordingTags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
                     void CollectTags(string sectionName, int weight)
                     {
@@ -1083,19 +1104,24 @@ namespace FluentScrobbler.Services
                             if (string.IsNullOrWhiteSpace(name) || ignoredTags.Contains(name)) continue;
 
                             int count = tagEl.TryGetProperty("count", out var cntProp) && cntProp.TryGetInt32(out int c) ? Math.Max(1, c) : 1;
-                            tagScores[name] = tagScores.TryGetValue(name, out int existing) ? existing + (count * weight) : (count * weight);
+                            recordingTags[name] = recordingTags.TryGetValue(name, out int existing) ? existing + (count * weight) : (count * weight);
                         }
                     }
 
                     CollectTags("recording", 2);
                     CollectTags("artist", 1);
+
+                    var primaryTag = recordingTags.OrderByDescending(kv => kv.Value).FirstOrDefault();
+                    if (!string.IsNullOrEmpty(primaryTag.Key))
+                    {
+                        int playWeight = mbidWeights.TryGetValue(entry.Name, out int w) ? w : 1;
+                        primaryGenreCounts[primaryTag.Key] = primaryGenreCounts.TryGetValue(primaryTag.Key, out int cur)
+                            ? cur + playWeight
+                            : playWeight;
+                    }
                 }
 
-                var topTag = tagScores.OrderByDescending(kv => kv.Value).FirstOrDefault();
-                if (!string.IsNullOrEmpty(topTag.Key))
-                {
-                    return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(topTag.Key);
-                }
+                return ClassifyVibeFromGenreCounts(primaryGenreCounts);
             }
             catch (Exception ex)
             {
@@ -1105,7 +1131,37 @@ namespace FluentScrobbler.Services
                 }
             }
 
-            return null;
+            return new DailyVibeResult(DailyVibeKind.None);
+        }
+
+        public static DailyVibeResult ClassifyVibeFromGenreCounts(IReadOnlyDictionary<string, int> primaryGenreCounts)
+        {
+            if (primaryGenreCounts.Count == 0)
+            {
+                return new DailyVibeResult(DailyVibeKind.None);
+            }
+
+            var ordered = primaryGenreCounts.OrderByDescending(kv => kv.Value).ToList();
+            int totalPlays = ordered.Sum(kv => kv.Value);
+            var top = ordered[0];
+
+            if ((ordered.Count >= 3 && (double)top.Value / totalPlays < 0.5)
+                || (ordered.Count == 2 && totalPlays == 2))
+            {
+                return new DailyVibeResult(DailyVibeKind.Eclectic);
+            }
+
+            return new DailyVibeResult(DailyVibeKind.DominantGenre, FormatGenreTag(top.Key));
+        }
+
+        public static string FormatGenreTag(string rawTag)
+        {
+            string trimmed = rawTag.Trim();
+            if (trimmed.Length <= 4 && trimmed.All(c => !char.IsLetter(c) || char.IsUpper(c)))
+            {
+                return trimmed;
+            }
+            return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(trimmed);
         }
     }
 }

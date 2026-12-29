@@ -298,9 +298,6 @@
   <data name="Home_Title.Text" xml:space="preserve">
     <value>仪表盘</value>
   </data>
-  <data name="Home_Subtitle.Text" xml:space="preserve">
-    <value>欢迎回来！以下是今天的活动摘要。</value>
-  </data>
   <data name="Home_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>刷新仪表盘</value>
   </data>
@@ -325,26 +322,14 @@
   <data name="Home_ScrobblesTodayTitle.Text" xml:space="preserve">
     <value>今日记录</value>
   </data>
-  <data name="Home_ScrobblesTodaySub.Text" xml:space="preserve">
-    <value>今日已记录</value>
+  <data name="Home_TimeListenedTitle.Text" xml:space="preserve">
+    <value>收听时长</value>
   </data>
-  <data name="Home_MinutesTodayTitle.Text" xml:space="preserve">
-    <value>今日分钟数</value>
+  <data name="Home_TopArtistTitle.Text" xml:space="preserve">
+    <value>热门艺人</value>
   </data>
-  <data name="Home_MinutesTodaySub.Text" xml:space="preserve">
-    <value>预计收听时间</value>
-  </data>
-  <data name="Home_VibeTitle.Text" xml:space="preserve">
-    <value>今日氛围</value>
-  </data>
-  <data name="Home_VibeSub.Text" xml:space="preserve">
-    <value>今日主要流派</value>
-  </data>
-  <data name="Home_TotalScrobblesTitle.Text" xml:space="preserve">
-    <value>总记录数</value>
-  </data>
-  <data name="Home_TotalScrobblesSub.Text" xml:space="preserve">
-    <value>历史累计记录</value>
+  <data name="Home_TopAlbumTitle.Text" xml:space="preserve">
+    <value>热门专辑</value>
   </data>
   <data name="Home_NowPlayingCard.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>在收听记录中查看</value>
@@ -364,17 +349,17 @@
   <data name="Home_NewSourceDetectedSingle" xml:space="preserve">
     <value>检测到新的媒体应用 ({0})。请在来源筛选中启用它以开始记录。</value>
   </data>
-  <data name="Home_LifetimeListens" xml:space="preserve">
-    <value>累计收听</value>
-  </data>
-  <data name="Home_LocalScrobbles" xml:space="preserve">
-    <value>本地记录</value>
-  </data>
   <data name="Home_TrackScrobbledSingular" xml:space="preserve">
     <value>已记录 1 首曲目</value>
   </data>
   <data name="Home_TracksScrobbledPlural" xml:space="preserve">
     <value>已记录 {0} 首曲目</value>
+  </data>
+  <data name="Home_DifferentArtistsSingular" xml:space="preserve">
+    <value>今日 1 位艺人</value>
+  </data>
+  <data name="Home_DifferentArtistsPlural" xml:space="preserve">
+    <value>今日 {0} 位不同艺人</value>
   </data>
   <data name="Home_HoursMinutes" xml:space="preserve">
     <value>{0}小时 {1}分钟</value>
@@ -388,32 +373,44 @@
   <data name="Home_EstimatedListeningTime" xml:space="preserve">
     <value>预计收听时间</value>
   </data>
-  <data name="Home_VibeTitleText" xml:space="preserve">
-    <value>今日氛围</value>
+  <data name="Home_PlaysTodaySingular" xml:space="preserve">
+    <value>今日播放 1 次</value>
   </data>
-  <data name="Home_TopArtistTitle" xml:space="preserve">
-    <value>头号艺人</value>
+  <data name="Home_PlaysTodayPlural" xml:space="preserve">
+    <value>今日播放 {0} 次</value>
   </data>
-  <data name="Home_NoScrobblesToday" xml:space="preserve">
-    <value>今日暂无记录</value>
+  <data name="Home_DistinctArtistsToday" xml:space="preserve">
+    <value>今日不同艺人</value>
   </data>
-  <data name="Home_TopGenreToday" xml:space="preserve">
-    <value>今日主要流派</value>
+  <data name="Home_DistinctAlbumsToday" xml:space="preserve">
+    <value>今日不同专辑</value>
   </data>
-  <data name="Home_MostPlayedToday" xml:space="preserve">
-    <value>今日播放最多</value>
+  <data name="Home_NoAlbumMetadataToday" xml:space="preserve">
+    <value>今日无专辑信息</value>
   </data>
-  <data name="Home_BasedOnTodayTracks" xml:space="preserve">
-    <value>基于今日曲目</value>
+  <data name="Home_EmptyToday" xml:space="preserve">
+    <value>今日尚未播放任何内容</value>
   </data>
-  <data name="Home_SubtitleZero" xml:space="preserve">
-    <value>今日尚无记录。按下播放即可开始。</value>
+  <data name="Home_UpdatedAt" xml:space="preserve">
+    <value>更新于 {0}</value>
   </data>
-  <data name="Home_SubtitleOne" xml:space="preserve">
-    <value>今日已记录 1 首曲目。</value>
+  <data name="Home_VibeTag1" xml:space="preserve">
+    <value>今日氛围：{0}。</value>
   </data>
-  <data name="Home_SubtitleMany" xml:space="preserve">
-    <value>今日已记录 {0} 首曲目。</value>
+  <data name="Home_VibeTag2" xml:space="preserve">
+    <value>今天的配乐充满 {0} 的气息。</value>
+  </data>
+  <data name="Home_VibeTag3" xml:space="preserve">
+    <value>今天在这里听了不少 {0}。</value>
+  </data>
+  <data name="Home_VibeTag4" xml:space="preserve">
+    <value>今天的听歌节奏偏向 {0}。</value>
+  </data>
+  <data name="Home_VibeMixed1" xml:space="preserve">
+    <value>今天什么风格都听了一点。</value>
+  </data>
+  <data name="Home_VibeMixed2" xml:space="preserve">
+    <value>今天在不同风格和氛围之间自由切换。</value>
   </data>
   <data name="Home_GreetingMorning1" xml:space="preserve">
     <value>早上好，{0}</value>

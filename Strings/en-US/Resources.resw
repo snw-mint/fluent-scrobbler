@@ -298,9 +298,6 @@
   <data name="Home_Title.Text" xml:space="preserve">
     <value>Dashboard</value>
   </data>
-  <data name="Home_Subtitle.Text" xml:space="preserve">
-    <value>Welcome back! Here is a summary of your activity today.</value>
-  </data>
   <data name="Home_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Refresh dashboard</value>
   </data>
@@ -325,26 +322,14 @@
   <data name="Home_ScrobblesTodayTitle.Text" xml:space="preserve">
     <value>Scrobbles Today</value>
   </data>
-  <data name="Home_ScrobblesTodaySub.Text" xml:space="preserve">
-    <value>Scrobbled today</value>
+  <data name="Home_TimeListenedTitle.Text" xml:space="preserve">
+    <value>Time Listened</value>
   </data>
-  <data name="Home_MinutesTodayTitle.Text" xml:space="preserve">
-    <value>Minutes Today</value>
+  <data name="Home_TopArtistTitle.Text" xml:space="preserve">
+    <value>Top Artist</value>
   </data>
-  <data name="Home_MinutesTodaySub.Text" xml:space="preserve">
-    <value>Estimated listening time</value>
-  </data>
-  <data name="Home_VibeTitle.Text" xml:space="preserve">
-    <value>Today's Vibe</value>
-  </data>
-  <data name="Home_VibeSub.Text" xml:space="preserve">
-    <value>Top genre today</value>
-  </data>
-  <data name="Home_TotalScrobblesTitle.Text" xml:space="preserve">
-    <value>Total Scrobbles</value>
-  </data>
-  <data name="Home_TotalScrobblesSub.Text" xml:space="preserve">
-    <value>Lifetime scrobbles</value>
+  <data name="Home_TopAlbumTitle.Text" xml:space="preserve">
+    <value>Top Album</value>
   </data>
   <data name="Home_NowPlayingCard.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>View in Scrobbles</value>
@@ -364,17 +349,17 @@
   <data name="Home_NewSourceDetectedSingle" xml:space="preserve">
     <value>A new media app ({0}) was detected. Enable it in Source Filtering to start scrobbling.</value>
   </data>
-  <data name="Home_LifetimeListens" xml:space="preserve">
-    <value>Lifetime listens</value>
-  </data>
-  <data name="Home_LocalScrobbles" xml:space="preserve">
-    <value>Local scrobbles</value>
-  </data>
   <data name="Home_TrackScrobbledSingular" xml:space="preserve">
     <value>1 track scrobbled</value>
   </data>
   <data name="Home_TracksScrobbledPlural" xml:space="preserve">
     <value>{0} tracks scrobbled</value>
+  </data>
+  <data name="Home_DifferentArtistsSingular" xml:space="preserve">
+    <value>1 artist today</value>
+  </data>
+  <data name="Home_DifferentArtistsPlural" xml:space="preserve">
+    <value>{0} different artists today</value>
   </data>
   <data name="Home_HoursMinutes" xml:space="preserve">
     <value>{0}h {1}m</value>
@@ -388,32 +373,44 @@
   <data name="Home_EstimatedListeningTime" xml:space="preserve">
     <value>Estimated listening time</value>
   </data>
-  <data name="Home_VibeTitleText" xml:space="preserve">
-    <value>Today's Vibe</value>
+  <data name="Home_PlaysTodaySingular" xml:space="preserve">
+    <value>1 play today</value>
   </data>
-  <data name="Home_TopArtistTitle" xml:space="preserve">
-    <value>Top Artist</value>
+  <data name="Home_PlaysTodayPlural" xml:space="preserve">
+    <value>{0} plays today</value>
   </data>
-  <data name="Home_NoScrobblesToday" xml:space="preserve">
-    <value>No scrobbles yet today</value>
+  <data name="Home_DistinctArtistsToday" xml:space="preserve">
+    <value>Distinct artists today</value>
   </data>
-  <data name="Home_TopGenreToday" xml:space="preserve">
-    <value>Top genre today</value>
+  <data name="Home_DistinctAlbumsToday" xml:space="preserve">
+    <value>Distinct albums today</value>
   </data>
-  <data name="Home_MostPlayedToday" xml:space="preserve">
-    <value>Most played today</value>
+  <data name="Home_NoAlbumMetadataToday" xml:space="preserve">
+    <value>No album info today</value>
   </data>
-  <data name="Home_BasedOnTodayTracks" xml:space="preserve">
-    <value>Based on today's tracks</value>
+  <data name="Home_EmptyToday" xml:space="preserve">
+    <value>Nothing played today yet</value>
   </data>
-  <data name="Home_SubtitleZero" xml:space="preserve">
-    <value>Nothing scrobbled yet today. Hit play to get started.</value>
+  <data name="Home_UpdatedAt" xml:space="preserve">
+    <value>Updated at {0}</value>
   </data>
-  <data name="Home_SubtitleOne" xml:space="preserve">
-    <value>1 track scrobbled so far today.</value>
+  <data name="Home_VibeTag1" xml:space="preserve">
+    <value>Today's vibe: {0}.</value>
   </data>
-  <data name="Home_SubtitleMany" xml:space="preserve">
-    <value>{0} tracks scrobbled so far today.</value>
+  <data name="Home_VibeTag2" xml:space="preserve">
+    <value>Today's soundtrack is all about {0}.</value>
+  </data>
+  <data name="Home_VibeTag3" xml:space="preserve">
+    <value>Plenty of {0} spinning around here today.</value>
+  </data>
+  <data name="Home_VibeTag4" xml:space="preserve">
+    <value>Leaning into {0} for today's listening session.</value>
+  </data>
+  <data name="Home_VibeMixed1" xml:space="preserve">
+    <value>A little bit of everything around here today.</value>
+  </data>
+  <data name="Home_VibeMixed2" xml:space="preserve">
+    <value>Mixing different moods and genres throughout the day.</value>
   </data>
   <data name="Home_GreetingMorning1" xml:space="preserve">
     <value>Good morning, {0}</value>
