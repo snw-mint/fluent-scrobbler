@@ -918,27 +918,6 @@ namespace FluentScrobbler.Views
             return LocalizationService.Format(key, displayName);
         }
 
-        private void QuickAction_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button button && button.Tag is string tag)
-            {
-                Type? pageType = tag switch
-                {
-                    "HomePage" => typeof(HomePage),
-                    "ScrobblesPage" => typeof(ScrobblesPage),
-                    "SettingsPage" => typeof(SettingsPage),
-                    "AccountPage" => typeof(AccountPage),
-                    "AboutPage" => typeof(AboutPage),
-                    _ => null
-                };
-
-                if (pageType != null && Frame != null)
-                {
-                    Frame.Navigate(pageType);
-                }
-            }
-        }
-
         private void ExternalLink_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button button && button.Tag is string url && !string.IsNullOrEmpty(url))
