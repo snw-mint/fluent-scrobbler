@@ -24,7 +24,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Spacing="4">
                     <TextBlock x:Uid="Scrobbles_Title" Text="Scrobbles" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
-                    <TextBlock x:Uid="Scrobbles_Subtitle" Text="Your recent listening history and current playing track" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ScrobblesSubtitleText" Visibility="Collapsed" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
                 <Button x:Name="RefreshButton"
                         x:Uid="Scrobbles_RefreshButton"

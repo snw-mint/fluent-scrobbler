@@ -478,8 +478,20 @@
   <data name="Scrobbles_Title.Text" xml:space="preserve">
     <value>Scrobbles</value>
   </data>
-  <data name="Scrobbles_Subtitle.Text" xml:space="preserve">
-    <value>Seu histórico recente e a faixa tocando agora</value>
+  <data name="Scrobbles_SubtitleGlobal" xml:space="preserve">
+    <value>{0} scrobbles no total em sua conta</value>
+  </data>
+  <data name="Scrobbles_SubtitleGlobalSingular" xml:space="preserve">
+    <value>1 scrobble no total em sua conta</value>
+  </data>
+  <data name="Scrobbles_SubtitleLocal" xml:space="preserve">
+    <value>{0} scrobbles salvos localmente neste computador</value>
+  </data>
+  <data name="Scrobbles_SubtitleLocalSingular" xml:space="preserve">
+    <value>1 scrobble salvo localmente neste computador</value>
+  </data>
+  <data name="Scrobbles_SubtitleEmpty" xml:space="preserve">
+    <value>Nenhum scrobble registrado ainda.</value>
   </data>
   <data name="Scrobbles_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Atualizar scrobbles</value>

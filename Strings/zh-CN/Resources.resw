@@ -478,8 +478,20 @@
   <data name="Scrobbles_Title.Text" xml:space="preserve">
     <value>收听记录</value>
   </data>
-  <data name="Scrobbles_Subtitle.Text" xml:space="preserve">
-    <value>最近的收听历史与当前播放曲目</value>
+  <data name="Scrobbles_SubtitleGlobal" xml:space="preserve">
+    <value>账户累计 {0} 条收听记录</value>
+  </data>
+  <data name="Scrobbles_SubtitleGlobalSingular" xml:space="preserve">
+    <value>账户累计 1 条收听记录</value>
+  </data>
+  <data name="Scrobbles_SubtitleLocal" xml:space="preserve">
+    <value>此设备本地已保存 {0} 条收听记录</value>
+  </data>
+  <data name="Scrobbles_SubtitleLocalSingular" xml:space="preserve">
+    <value>此设备本地已保存 1 条收听记录</value>
+  </data>
+  <data name="Scrobbles_SubtitleEmpty" xml:space="preserve">
+    <value>暂无收听记录。</value>
   </data>
   <data name="Scrobbles_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>刷新记录</value>

@@ -32,6 +32,7 @@ namespace FluentScrobbler.Views
 
         private static readonly SemaphoreSlim _artLoadSemaphore = new(3, 3);
         private static readonly List<ScrobbleItem> _cachedScrobbles = new();
+        private static string? _cachedSubtitle;
         private static DateTime _lastScrobblesFetchUtc = DateTime.MinValue;
         private static bool _cacheInvalidated;
         private static readonly TimeSpan ScrobblesStaleDuration = TimeSpan.FromMinutes(1);
@@ -84,6 +85,12 @@ namespace FluentScrobbler.Views
             ScrobblerBackgroundService.Instance.NowPlayingChanged += OnNowPlayingChanged;
             ScrobblerBackgroundService.Instance.CurrentTrackIgnoredChanged += OnCurrentTrackIgnoredChanged;
             ScrobblerBackgroundService.Instance.StatusChanged += OnScrobbleStatusChanged;
+
+            if (!string.IsNullOrEmpty(_cachedSubtitle))
+            {
+                ScrobblesSubtitleText.Text = _cachedSubtitle;
+                ScrobblesSubtitleText.Visibility = Visibility.Visible;
+            }
 
             if (Scrobbles.Count == 0 && _cachedScrobbles.Count > 0)
             {
@@ -305,19 +312,27 @@ namespace FluentScrobbler.Views
             }
 
             List<ScrobbleTrack> recentTracks = new();
-            if (_listenBrainzProvider.IsLoggedIn())
+            bool useListenBrainz = _listenBrainzProvider.IsLoggedIn();
+            bool useLibreFm = !useListenBrainz && _libreFmService.IsLoggedIn();
+
+            Task<int?>? globalCountTask = null;
+            var localCountTask = LocalHistoryService.Instance.GetTotalCountAsync();
+
+            if (useListenBrainz)
             {
                 var (lbUsername, _) = _listenBrainzProvider.GetUserSession();
                 if (!string.IsNullOrEmpty(lbUsername))
                 {
+                    globalCountTask = _listenBrainzProvider.GetListenCountAsync(lbUsername, forceRefresh: forceRefresh);
                     recentTracks = await _listenBrainzProvider.GetRecentListensAsync(lbUsername, count: 25, forceRefresh: forceRefresh);
                 }
             }
-            else if (_libreFmService.IsLoggedIn())
+            else if (useLibreFm)
             {
                 var (libreUsername, _) = _libreFmService.GetUserSession();
                 if (!string.IsNullOrEmpty(libreUsername))
                 {
+                    globalCountTask = _libreFmService.GetScrobbleCountAsync(libreUsername, forceRefresh: forceRefresh);
                     recentTracks = await _libreFmService.GetRecentTracksAsync(libreUsername, count: 25, forceRefresh: forceRefresh);
                 }
             }
@@ -325,6 +340,17 @@ namespace FluentScrobbler.Views
             if (recentTracks.Count == 0)
             {
                 recentTracks = await LocalHistoryService.Instance.GetRecentScrobblesAsync(25);
+            }
+
+            int? globalCount = globalCountTask != null ? await globalCountTask : null;
+            int localCount = await localCountTask;
+
+            if (!ct.IsCancellationRequested)
+            {
+                string subtitle = FormatTotalScrobblesSubtitle(globalCount, localCount);
+                _cachedSubtitle = subtitle;
+                ScrobblesSubtitleText.Text = subtitle;
+                ScrobblesSubtitleText.Visibility = Visibility.Visible;
             }
 
             if (showLoading)
@@ -375,6 +401,25 @@ namespace FluentScrobbler.Views
                     (item.ArtistName, (string?)item.AlbumName, item.TrackName, (string?)historyTracks[idx].AlbumArtUrl)).ToList();
                 _ = LoadArtProgressivelyAsync(historyItems, trackInfos, ct);
             }
+        }
+
+        private static string FormatTotalScrobblesSubtitle(int? globalCount, int localCount)
+        {
+            if (globalCount.HasValue && globalCount.Value > 0)
+            {
+                return globalCount.Value == 1
+                    ? LocalizationService.GetString("Scrobbles_SubtitleGlobalSingular")
+                    : LocalizationService.Format("Scrobbles_SubtitleGlobal", $"{globalCount.Value:N0}");
+            }
+
+            if (localCount > 0)
+            {
+                return localCount == 1
+                    ? LocalizationService.GetString("Scrobbles_SubtitleLocalSingular")
+                    : LocalizationService.Format("Scrobbles_SubtitleLocal", $"{localCount:N0}");
+            }
+
+            return LocalizationService.GetString("Scrobbles_SubtitleEmpty");
         }
 
         private void RenderScrobblesList()
