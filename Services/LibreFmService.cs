@@ -32,6 +32,10 @@ namespace FluentScrobbler.Services
         private static int _cachedRecentTracksRequestedCount;
         private static DateTime _lastRecentFetchTime = DateTime.MinValue;
         private static string _lastRecentFetchUsername = string.Empty;
+        private static List<ScrobbleTrack>? _cachedSinceTracks;
+        private static long? _cachedSinceTimestamp;
+        private static string _cachedSinceUsername = string.Empty;
+        private static DateTime _lastSinceFetchTime = DateTime.MinValue;
         private static int? _cachedScrobbleCount;
         private static string? _cachedScrobbleCountUsername;
         private static DateTime _lastScrobbleCountFetchTime = DateTime.MinValue;
@@ -194,6 +198,10 @@ namespace FluentScrobbler.Services
             _cachedRecentTracksRequestedCount = 0;
             _lastRecentFetchTime = DateTime.MinValue;
             _lastRecentFetchUsername = string.Empty;
+            _cachedSinceTracks = null;
+            _cachedSinceTimestamp = null;
+            _cachedSinceUsername = string.Empty;
+            _lastSinceFetchTime = DateTime.MinValue;
             _cachedScrobbleCount = null;
             _cachedScrobbleCountUsername = null;
             _lastScrobbleCountFetchTime = DateTime.MinValue;
@@ -201,6 +209,10 @@ namespace FluentScrobbler.Services
             _cachedRecentTracksRequestedCount = 0;
             _lastRecentFetchTime = DateTime.MinValue;
             _lastRecentFetchUsername = string.Empty;
+            _cachedSinceTracks = null;
+            _cachedSinceTimestamp = null;
+            _cachedSinceUsername = string.Empty;
+            _lastSinceFetchTime = DateTime.MinValue;
             _cachedScrobbleCount = null;
             _cachedScrobbleCountUsername = null;
             _lastScrobbleCountFetchTime = DateTime.MinValue;
@@ -231,6 +243,10 @@ namespace FluentScrobbler.Services
             _cachedRecentTracksRequestedCount = 0;
             _lastRecentFetchTime = DateTime.MinValue;
             _lastRecentFetchUsername = string.Empty;
+            _cachedSinceTracks = null;
+            _cachedSinceTimestamp = null;
+            _cachedSinceUsername = string.Empty;
+            _lastSinceFetchTime = DateTime.MinValue;
             _cachedScrobbleCount = null;
             _cachedScrobbleCountUsername = null;
             _lastScrobbleCountFetchTime = DateTime.MinValue;
@@ -524,6 +540,7 @@ namespace FluentScrobbler.Services
                         }
 
                         _lastRecentFetchTime = DateTime.MinValue;
+                        _lastSinceFetchTime = DateTime.MinValue;
                         _lastScrobbleCountFetchTime = DateTime.MinValue;
                         _submittedScrobbles[dedupeKey] = DateTimeOffset.UtcNow;
                         if (_submittedScrobbles.Count > 100)
@@ -612,6 +629,7 @@ namespace FluentScrobbler.Services
                         LogService.LogWarning($"[Libre.fm] track.scrobble batch: {accepted}/{entries.Count} accepted");
                     }
                     _lastRecentFetchTime = DateTime.MinValue;
+                    _lastSinceFetchTime = DateTime.MinValue;
                     _lastScrobbleCountFetchTime = DateTime.MinValue;
                     return BatchScrobbleResult.Success;
                 }
@@ -662,20 +680,27 @@ namespace FluentScrobbler.Services
                 if (response.IsSuccessStatusCode)
                 {
                     string json = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(json);
-                    if (doc.RootElement.TryGetProperty("user", out var userProp) &&
-                        userProp.TryGetProperty("playcount", out var playcountProp))
+                    if (string.IsNullOrWhiteSpace(json) || json.AsSpan().TrimStart()[0] != '{')
                     {
-                        int count = playcountProp.ValueKind == JsonValueKind.Number
-                            ? playcountProp.GetInt32()
-                            : int.TryParse(playcountProp.GetString(), out int parsed) ? parsed : -1;
-
-                        if (count >= 0)
+                        LogService.LogWarning($"[Libre.fm] user.getInfo returned non-JSON: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
+                    }
+                    else
+                    {
+                        using var doc = JsonDocument.Parse(json);
+                        if (doc.RootElement.TryGetProperty("user", out var userProp) &&
+                            userProp.TryGetProperty("playcount", out var playcountProp))
                         {
-                            _cachedScrobbleCount = count;
-                            _cachedScrobbleCountUsername = username;
-                            _lastScrobbleCountFetchTime = DateTime.Now;
-                            return count;
+                            int count = playcountProp.ValueKind == JsonValueKind.Number
+                                ? playcountProp.GetInt32()
+                                : int.TryParse(playcountProp.GetString(), out int parsed) ? parsed : -1;
+
+                            if (count >= 0)
+                            {
+                                _cachedScrobbleCount = count;
+                                _cachedScrobbleCountUsername = username;
+                                _lastScrobbleCountFetchTime = DateTime.Now;
+                                return count;
+                            }
                         }
                     }
                 }
@@ -693,6 +718,16 @@ namespace FluentScrobbler.Services
             if (string.IsNullOrWhiteSpace(username)) return new List<ScrobbleTrack>();
 
             if (!forceRefresh
+                && fromTimestamp.HasValue
+                && _cachedSinceTracks != null
+                && _cachedSinceTimestamp == fromTimestamp.Value
+                && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase)
+                && (DateTime.Now - _lastSinceFetchTime) < CacheDuration)
+            {
+                return new List<ScrobbleTrack>(_cachedSinceTracks);
+            }
+
+            if (!forceRefresh
                 && !fromTimestamp.HasValue
                 && _cachedRecentTracks != null
                 && _cachedRecentTracksRequestedCount >= count
@@ -703,6 +738,7 @@ namespace FluentScrobbler.Services
             }
 
             var tracks = new List<ScrobbleTrack>();
+            bool fetchOk = false;
             try
             {
                 string url = $"{BaseUrl}?method=user.getRecentTracks&user={Uri.EscapeDataString(username)}&api_key={Uri.EscapeDataString(ApiKey)}&limit={count}&format=json";
@@ -715,66 +751,76 @@ namespace FluentScrobbler.Services
                 if (response.IsSuccessStatusCode)
                 {
                     string json = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(json);
-                    if (doc.RootElement.TryGetProperty("recenttracks", out var recentProp) &&
-                        recentProp.TryGetProperty("track", out var trackArr) &&
-                        trackArr.ValueKind == JsonValueKind.Array)
+                    if (string.IsNullOrWhiteSpace(json) || json.AsSpan().TrimStart()[0] != '{')
                     {
-                        foreach (var item in trackArr.EnumerateArray())
+                        LogService.LogWarning($"[Libre.fm] user.getRecentTracks returned non-JSON: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
+                    }
+                    else
+                    {
+                        using var doc = JsonDocument.Parse(json);
+                        if (doc.RootElement.TryGetProperty("recenttracks", out var recentProp))
                         {
-                            string trackName = item.TryGetProperty("name", out var nameProp) ? nameProp.GetString() ?? string.Empty : string.Empty;
-                            string artistName = string.Empty;
-                            if (item.TryGetProperty("artist", out var artistProp))
+                            fetchOk = true;
+                            if (recentProp.TryGetProperty("track", out var trackArr) &&
+                                trackArr.ValueKind == JsonValueKind.Array)
                             {
-                                if (artistProp.ValueKind == JsonValueKind.Object && artistProp.TryGetProperty("#text", out var artistText))
+                                foreach (var item in trackArr.EnumerateArray())
                                 {
-                                    artistName = artistText.GetString() ?? string.Empty;
+                                    string trackName = item.TryGetProperty("name", out var nameProp) ? nameProp.GetString() ?? string.Empty : string.Empty;
+                                    string artistName = string.Empty;
+                                    if (item.TryGetProperty("artist", out var artistProp))
+                                    {
+                                        if (artistProp.ValueKind == JsonValueKind.Object && artistProp.TryGetProperty("#text", out var artistText))
+                                        {
+                                            artistName = artistText.GetString() ?? string.Empty;
+                                        }
+                                        else if (artistProp.ValueKind == JsonValueKind.String)
+                                        {
+                                            artistName = artistProp.GetString() ?? string.Empty;
+                                        }
+                                    }
+
+                                    string albumName = string.Empty;
+                                    if (item.TryGetProperty("album", out var albumProp) &&
+                                        albumProp.ValueKind == JsonValueKind.Object &&
+                                        albumProp.TryGetProperty("#text", out var albumText))
+                                    {
+                                        albumName = albumText.GetString() ?? string.Empty;
+                                    }
+
+                                    if (string.IsNullOrWhiteSpace(trackName) && string.IsNullOrWhiteSpace(artistName))
+                                        continue;
+
+                                    var track = new ScrobbleTrack
+                                    {
+                                        Name = trackName,
+                                        Artist = artistName,
+                                        Album = albumName,
+                                        IsLoved = LocalHistoryService.Instance.GetCachedLove(trackName, artistName)
+                                    };
+
+                                    if (item.TryGetProperty("date", out var dateProp) &&
+                                        dateProp.ValueKind == JsonValueKind.Object &&
+                                        dateProp.TryGetProperty("uts", out var utsProp))
+                                    {
+                                        long uts = utsProp.ValueKind == JsonValueKind.Number
+                                            ? utsProp.GetInt64()
+                                            : long.TryParse(utsProp.GetString(), out long parsedUts) ? parsedUts : 0;
+                                        if (uts > 0)
+                                        {
+                                            track.PlayedAt = DateTimeOffset.FromUnixTimeSeconds(uts);
+                                        }
+                                    }
+
+                                    if (item.TryGetProperty("loved", out var lovedProp))
+                                    {
+                                        string? lovedVal = lovedProp.ValueKind == JsonValueKind.String ? lovedProp.GetString() : lovedProp.ToString();
+                                        if (lovedVal == "1") track.IsLoved = true;
+                                    }
+
+                                    tracks.Add(track);
                                 }
-                                else if (artistProp.ValueKind == JsonValueKind.String)
-                                {
-                                    artistName = artistProp.GetString() ?? string.Empty;
-                                }
                             }
-
-                            string albumName = string.Empty;
-                            if (item.TryGetProperty("album", out var albumProp) &&
-                                albumProp.ValueKind == JsonValueKind.Object &&
-                                albumProp.TryGetProperty("#text", out var albumText))
-                            {
-                                albumName = albumText.GetString() ?? string.Empty;
-                            }
-
-                            if (string.IsNullOrWhiteSpace(trackName) && string.IsNullOrWhiteSpace(artistName))
-                                continue;
-
-                            var track = new ScrobbleTrack
-                            {
-                                Name = trackName,
-                                Artist = artistName,
-                                Album = albumName,
-                                IsLoved = LocalHistoryService.Instance.GetCachedLove(trackName, artistName)
-                            };
-
-                            if (item.TryGetProperty("date", out var dateProp) &&
-                                dateProp.ValueKind == JsonValueKind.Object &&
-                                dateProp.TryGetProperty("uts", out var utsProp))
-                            {
-                                long uts = utsProp.ValueKind == JsonValueKind.Number
-                                    ? utsProp.GetInt64()
-                                    : long.TryParse(utsProp.GetString(), out long parsedUts) ? parsedUts : 0;
-                                if (uts > 0)
-                                {
-                                    track.PlayedAt = DateTimeOffset.FromUnixTimeSeconds(uts);
-                                }
-                            }
-
-                            if (item.TryGetProperty("loved", out var lovedProp))
-                            {
-                                string? lovedVal = lovedProp.ValueKind == JsonValueKind.String ? lovedProp.GetString() : lovedProp.ToString();
-                                if (lovedVal == "1") track.IsLoved = true;
-                            }
-
-                            tracks.Add(track);
                         }
                     }
                 }
@@ -784,7 +830,34 @@ namespace FluentScrobbler.Services
                 LogService.LogError("[Libre.fm] Failed to fetch recent tracks", ex);
             }
 
-            if (!fromTimestamp.HasValue && tracks.Count > 0)
+            if (!fetchOk)
+            {
+                if (fromTimestamp.HasValue
+                    && _cachedSinceTracks != null
+                    && _cachedSinceTimestamp == fromTimestamp.Value
+                    && string.Equals(_cachedSinceUsername, username, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new List<ScrobbleTrack>(_cachedSinceTracks);
+                }
+
+                if (!fromTimestamp.HasValue
+                    && _cachedRecentTracks != null
+                    && string.Equals(_lastRecentFetchUsername, username, StringComparison.OrdinalIgnoreCase))
+                {
+                    return _cachedRecentTracks.Take(count).ToList();
+                }
+
+                return tracks;
+            }
+
+            if (fromTimestamp.HasValue)
+            {
+                _cachedSinceTracks = tracks;
+                _cachedSinceTimestamp = fromTimestamp.Value;
+                _cachedSinceUsername = username;
+                _lastSinceFetchTime = DateTime.Now;
+            }
+            else if (tracks.Count > 0)
             {
                 bool cacheExpired = (DateTime.Now - _lastRecentFetchTime) >= CacheDuration;
                 bool sameUser = string.Equals(_lastRecentFetchUsername, username, StringComparison.OrdinalIgnoreCase);
@@ -795,10 +868,6 @@ namespace FluentScrobbler.Services
                     _lastRecentFetchTime = DateTime.Now;
                     _lastRecentFetchUsername = username;
                 }
-            }
-            else if (!fromTimestamp.HasValue && _cachedRecentTracks != null && string.Equals(_lastRecentFetchUsername, username, StringComparison.OrdinalIgnoreCase))
-            {
-                return _cachedRecentTracks.Take(count).ToList();
             }
 
             return tracks;
