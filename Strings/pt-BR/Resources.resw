@@ -355,27 +355,6 @@
   <data name="Home_SeeAll.Text" xml:space="preserve">
     <value>Ver tudo</value>
   </data>
-  <data name="Home_QuickActions.Text" xml:space="preserve">
-    <value>Ações rápidas</value>
-  </data>
-  <data name="Home_QuickScrobblesTitle.Text" xml:space="preserve">
-    <value>Scrobbles recentes</value>
-  </data>
-  <data name="Home_QuickScrobblesDesc.Text" xml:space="preserve">
-    <value>Ver histórico e scrobbles</value>
-  </data>
-  <data name="Home_QuickSettingsTitle.Text" xml:space="preserve">
-    <value>Configurações gerais</value>
-  </data>
-  <data name="Home_QuickSettingsDesc.Text" xml:space="preserve">
-    <value>Preferências de scrobbling e sistema</value>
-  </data>
-  <data name="Home_QuickAboutTitle.Text" xml:space="preserve">
-    <value>Sobre</value>
-  </data>
-  <data name="Home_QuickAboutDesc.Text" xml:space="preserve">
-    <value>Informações e versão do app</value>
-  </data>
   <data name="Home_NewSourcesSingle" xml:space="preserve">
     <value>Novo aplicativo de mídia ({0}) detectado. Ative em Filtragem de fontes para fazer scrobble.</value>
   </data>

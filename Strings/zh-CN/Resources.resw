@@ -355,27 +355,6 @@
   <data name="Home_SeeAll.Text" xml:space="preserve">
     <value>查看全部</value>
   </data>
-  <data name="Home_QuickActions.Text" xml:space="preserve">
-    <value>快速操作</value>
-  </data>
-  <data name="Home_QuickScrobblesTitle.Text" xml:space="preserve">
-    <value>最近记录</value>
-  </data>
-  <data name="Home_QuickScrobblesDesc.Text" xml:space="preserve">
-    <value>查看历史与记录</value>
-  </data>
-  <data name="Home_QuickSettingsTitle.Text" xml:space="preserve">
-    <value>常规设置</value>
-  </data>
-  <data name="Home_QuickSettingsDesc.Text" xml:space="preserve">
-    <value>记录与系统偏好设置</value>
-  </data>
-  <data name="Home_QuickAboutTitle.Text" xml:space="preserve">
-    <value>关于</value>
-  </data>
-  <data name="Home_QuickAboutDesc.Text" xml:space="preserve">
-    <value>应用信息与版本</value>
-  </data>
   <data name="Home_NewSourcesSingle" xml:space="preserve">
     <value>检测到新媒体应用 ({0})。请在来源筛选中启用后开始记录。</value>
   </data>

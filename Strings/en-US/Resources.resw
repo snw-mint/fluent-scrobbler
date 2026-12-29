@@ -355,27 +355,6 @@
   <data name="Home_SeeAll.Text" xml:space="preserve">
     <value>See all</value>
   </data>
-  <data name="Home_QuickActions.Text" xml:space="preserve">
-    <value>Quick Actions</value>
-  </data>
-  <data name="Home_QuickScrobblesTitle.Text" xml:space="preserve">
-    <value>Recent Scrobbles</value>
-  </data>
-  <data name="Home_QuickScrobblesDesc.Text" xml:space="preserve">
-    <value>Check history &amp; scrobbles</value>
-  </data>
-  <data name="Home_QuickSettingsTitle.Text" xml:space="preserve">
-    <value>General Settings</value>
-  </data>
-  <data name="Home_QuickSettingsDesc.Text" xml:space="preserve">
-    <value>Scrobbling &amp; system preferences</value>
-  </data>
-  <data name="Home_QuickAboutTitle.Text" xml:space="preserve">
-    <value>About</value>
-  </data>
-  <data name="Home_QuickAboutDesc.Text" xml:space="preserve">
-    <value>Application info &amp; version</value>
-  </data>
   <data name="Home_NewSourcesSingle" xml:space="preserve">
     <value>New media app ({0}) detected. Enable in Source Filtering to scrobble.</value>
   </data>
