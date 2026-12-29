@@ -8,119 +8,197 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,24">
-        <StackPanel Spacing="24" MaxWidth="600" HorizontalAlignment="Center">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollMode="Disabled"
+                  HorizontalScrollBarVisibility="Disabled"
+                  HorizontalContentAlignment="Stretch"
+                  Padding="32,24">
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Top">
+            <StackPanel Spacing="24"
+                        MaxWidth="600"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Top">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-                <Button x:Name="BackButton"
-                        Click="BackButton_Click"
-                        Padding="8"
-                        VerticalAlignment="Center"
-                        Margin="0,0,16,0">
-                    <ic:SymbolIcon Symbol="ArrowLeft" FontSize="16" />
-                </Button>
+                    <Button x:Name="BackButton"
+                            Grid.Column="0"
+                            Style="{ThemeResource SubtleButtonStyle}"
+                            Click="BackButton_Click"
+                            Padding="8"
+                            VerticalAlignment="Center">
+                        <ic:SymbolIcon Symbol="ArrowLeft" FontSize="16" />
+                    </Button>
 
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock x:Uid="Licenses_Title" Text="Open Source Licenses" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" />
-                    <TextBlock x:Uid="Licenses_Subtitle" Text="Third-party open-source libraries and components used in Fluent Scrobbler." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                </StackPanel>
-            </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock x:Uid="Licenses_Title" Text="Open Source Licenses" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Licenses_Subtitle" Text="Third-party open-source libraries and components used in Fluent Scrobbler." Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
 
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
-                <StackPanel Spacing="12">
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="Fluent Scrobbler" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="GPL-3.0 License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/snw-mint/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Fluent Scrobbler" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="GPL-3.0 License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/snw-mint/fluent-scrobbler" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="Windows App SDK &amp; WinUI 3" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/microsoft/WindowsAppSDK" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Windows App SDK &amp; WinUI 3" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/microsoft/WindowsAppSDK" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="FluentIcons.WinUI" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/davidxuang/FluentIcons" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Fluent UI System Icons" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/microsoft/fluentui-system-icons" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="H.NotifyIcon" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/HavenDV/H.NotifyIcon" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="FluentIcons.WinUI" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/davidxuang/FluentIcons" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="sqlite-net" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Apache-2.0 License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/praeclarum/sqlite-net" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="H.NotifyIcon" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/HavenDV/H.NotifyIcon" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="System.Security.Cryptography.ProtectedData" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/dotnet/runtime" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="sqlite-net" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="Apache-2.0 License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/praeclarum/sqlite-net" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="Microsoft.Windows.SDK.BuildTools" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Microsoft Software License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="NuGet" NavigateUri="https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="System.Security.Cryptography.ProtectedData" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/dotnet/runtime" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="Microsoft.Windows.SDK.BuildTools.WinApp" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="Microsoft Software License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="NuGet" NavigateUri="https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools.WinApp" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Microsoft.Windows.SDK.BuildTools" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="Microsoft Software License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="NuGet" NavigateUri="https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
 
-                    <MenuFlyoutSeparator />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                    <Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text=".NET Runtime &amp; Libraries" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/dotnet/runtime" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </StackPanel>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Microsoft.Windows.SDK.BuildTools.WinApp" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="Microsoft Software License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="NuGet" NavigateUri="https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools.WinApp" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text=".NET Runtime &amp; Libraries" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/dotnet/runtime" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="DiceBear" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="MIT / CC0-1.0 License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="GitHub" NavigateUri="https://github.com/dicebear/dicebear" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>
