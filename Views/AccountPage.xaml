@@ -24,11 +24,28 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <PersonPicture x:Name="UserAvatarPicture"
-                                   Grid.Column="0"
+                    <Border Grid.Column="0"
+                            Width="80"
+                            Height="80"
+                            CornerRadius="12"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+                        <Grid>
+                            <ic:SymbolIcon x:Name="UserAvatarFallbackIcon"
+                                           Symbol="Person"
+                                           FontSize="32"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            <Image x:Name="UserAvatarImage"
                                    Width="80"
                                    Height="80"
-                                   VerticalAlignment="Center" />
+                                   Stretch="UniformToFill"
+                                   Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" Margin="0,0,16,0">
                         <StackPanel Orientation="Horizontal"

@@ -16,7 +16,9 @@ namespace FluentScrobbler.Views
     public sealed partial class AccountPage : Page
     {
         private static readonly HttpClient _avatarHttpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
-        private static readonly string UserAvatarCachePath = Path.Combine(AppInfoService.AppDataPath, "Data", "user_avatar.png");
+        private static readonly string UserAvatarCachePath = Path.Combine(AppInfoService.AppDataPath, "Data", "user_avatar_grid.png");
+        private static readonly string LegacyUserAvatarPngPath = Path.Combine(AppInfoService.AppDataPath, "Data", "user_avatar.png");
+        private static readonly string LegacyUserAvatarSvgPath = Path.Combine(AppInfoService.AppDataPath, "Data", "user_avatar.svg");
 
         private readonly LastFmService _lastFmService = new();
         private readonly ListenBrainzProvider _listenBrainzProvider = new();
@@ -265,7 +267,6 @@ namespace FluentScrobbler.Views
                 EditDisplayNameButton.Opacity = 0;
                 EditDisplayNameButton.IsHitTestVisible = false;
 
-                UserAvatarPicture.DisplayName = AccountTitleText.Text;
                 _ = LoadOrFetchUserAvatarAsync();
 
                 ConnectDropDownButton.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
@@ -283,8 +284,9 @@ namespace FluentScrobbler.Views
                 EditDisplayNameButton.Opacity = 0;
                 EditDisplayNameButton.IsHitTestVisible = false;
 
-                UserAvatarPicture.ProfilePicture = null;
-                UserAvatarPicture.DisplayName = string.Empty;
+                UserAvatarImage.Source = null;
+                UserAvatarImage.Visibility = Visibility.Collapsed;
+                UserAvatarFallbackIcon.Visibility = Visibility.Visible;
                 DeleteCachedUserAvatar();
 
                 ConnectDropDownButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
@@ -341,7 +343,7 @@ namespace FluentScrobbler.Views
                 }
 
                 string seed = Guid.NewGuid().ToString("N");
-                string url = $"https://api.dicebear.com/11.x/slice/png?seed={seed}&size=160";
+                string url = $"https://api.dicebear.com/11.x/shape-grid/png?seed={seed}&size=160";
                 using var response = await _avatarHttpClient.GetAsync(url);
                 if (!response.IsSuccessStatusCode) return;
 
@@ -374,7 +376,9 @@ namespace FluentScrobbler.Views
                     CreateOptions = BitmapCreateOptions.IgnoreImageCache,
                     UriSource = new Uri(UserAvatarCachePath)
                 };
-                UserAvatarPicture.ProfilePicture = bmp;
+                UserAvatarImage.Source = bmp;
+                UserAvatarImage.Visibility = Visibility.Visible;
+                UserAvatarFallbackIcon.Visibility = Visibility.Collapsed;
             }
             catch (Exception ex)
             {
@@ -389,6 +393,14 @@ namespace FluentScrobbler.Views
                 if (File.Exists(UserAvatarCachePath))
                 {
                     File.Delete(UserAvatarCachePath);
+                }
+                if (File.Exists(LegacyUserAvatarPngPath))
+                {
+                    File.Delete(LegacyUserAvatarPngPath);
+                }
+                if (File.Exists(LegacyUserAvatarSvgPath))
+                {
+                    File.Delete(LegacyUserAvatarSvgPath);
                 }
             }
             catch
@@ -436,7 +448,6 @@ namespace FluentScrobbler.Views
                 SettingsService.SetDisplayName(nameBox.Text);
                 string resolvedName = SettingsService.GetDisplayName() ?? defaultUsername;
                 AccountTitleText.Text = resolvedName;
-                UserAvatarPicture.DisplayName = resolvedName;
             }
         }
 
