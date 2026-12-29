@@ -65,6 +65,7 @@ namespace FluentScrobbler.Views
             {
                 "en-US" => 1,
                 "pt-BR" => 2,
+                "zh-CN" => 3,
                 _ => 0
             };
             LanguageComboBox.SelectionChanged += LanguageComboBox_SelectionChanged;

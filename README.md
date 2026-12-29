@@ -73,7 +73,13 @@ Other SMTC apps like Spotify desktop, Tidal, Deezer, and Amazon Music should wor
 
 ## Translations
 
-Translations are handled on [Crowdin](https://crowdin.com/project/fluent-scrobbler). Right now the app is available in English (US) and Portuguese (BR). If you'd like to help translate or add a language, check [TRANSLATING.md](TRANSLATING.md).
+Translations are handled on [Crowdin](https://crowdin.com/project/fluent-scrobbler). If you'd like to help translate or add a language, check [TRANSLATING.md](TRANSLATING.md).
+
+| Language | Code | Contributors |
+| :--- | :--- | :--- |
+| English (US) | `en-US` | Source |
+| Português (BR) | `pt-BR` | [snw-mint](https://github.com/snw-mint) |
+| 简体中文 (Simplified Chinese) | `zh-CN` | [idenpa ](https://github.com/idenpa) |
 
 ## License
 

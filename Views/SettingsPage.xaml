@@ -65,6 +65,7 @@
                                 <ComboBoxItem x:Uid="Settings_LanguageSystem" Content="System Default" Tag="system" />
                                 <ComboBoxItem Content="English (US)" Tag="en-US" />
                                 <ComboBoxItem Content="Português (BR)" Tag="pt-BR" />
+                                <ComboBoxItem Content="简体中文" Tag="zh-CN" />
                             </ComboBox>
                         </Grid>
 

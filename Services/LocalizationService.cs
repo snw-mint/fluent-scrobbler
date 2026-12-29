@@ -14,7 +14,8 @@ namespace FluentScrobbler.Services
         {
             (SystemLanguageCode, "System Default"),
             ("en-US", "English (US)"),
-            ("pt-BR", "Português (BR)")
+            ("pt-BR", "Português (BR)"),
+            ("zh-CN", "简体中文")
         };
 
         private static ResourceLoader? _resourceLoader;
