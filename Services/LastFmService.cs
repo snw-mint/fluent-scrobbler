@@ -382,7 +382,7 @@ namespace FluentScrobbler.Services
                 }
                 catch { }
 
-                LogService.LogError($"[Auth Error] auth.getSession failed: HTTP {(int)response.StatusCode} - {json}");
+                LogService.LogError($"[Auth Error] auth.getSession failed: HTTP {(int)response.StatusCode} - {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
             }
             catch (Exception ex)
             {
@@ -437,7 +437,7 @@ namespace FluentScrobbler.Services
                         }
                         if (!success)
                         {
-                            LogService.LogError($"[API Error] track.updateNowPlaying returned error response: {json}");
+                            LogService.LogError($"[API Error] track.updateNowPlaying returned error response: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
                         }
                         return success;
                     }
@@ -517,7 +517,7 @@ namespace FluentScrobbler.Services
                     {
                         if (accepted == 0)
                         {
-                            LogService.LogWarning($"[API Warning] track.scrobble ignored by Last.fm: {json}");
+                            LogService.LogWarning($"[API Warning] track.scrobble ignored by Last.fm: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
                             return true;
                         }
 
@@ -548,7 +548,7 @@ namespace FluentScrobbler.Services
                         continue;
                     }
 
-                    LogService.LogError($"[API Error] track.scrobble HTTP {(int)response.StatusCode} - {response.ReasonPhrase}: {json}");
+                    LogService.LogError($"[API Error] track.scrobble HTTP {(int)response.StatusCode} - {response.ReasonPhrase}: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
                     if (!response.IsSuccessStatusCode && errorCode == 0)
                     {
                         throw new HttpRequestException($"HTTP Error {(int)response.StatusCode}");
@@ -609,7 +609,7 @@ namespace FluentScrobbler.Services
                 {
                     if (accepted < entries.Count)
                     {
-                        LogService.LogWarning($"[API Warning] track.scrobble batch: {accepted}/{entries.Count} accepted, rest ignored by Last.fm: {json}");
+                        LogService.LogWarning($"[API Warning] track.scrobble batch: {accepted}/{entries.Count} accepted, rest ignored by Last.fm: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
                     }
                     return BatchScrobbleResult.Success;
                 }
@@ -620,7 +620,7 @@ namespace FluentScrobbler.Services
                     return BatchScrobbleResult.TransientError;
                 }
 
-                LogService.LogError($"[API Error] track.scrobble batch HTTP {(int)response.StatusCode} - {response.ReasonPhrase}: {json}");
+                LogService.LogError($"[API Error] track.scrobble batch HTTP {(int)response.StatusCode} - {response.ReasonPhrase}: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
 
                 if (errorCode == 11 || errorCode == 16 || errorCode == 29 || ((int)response.StatusCode >= 500 && (int)response.StatusCode <= 599))
                 {

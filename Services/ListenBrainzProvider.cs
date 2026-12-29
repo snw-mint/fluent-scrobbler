@@ -491,7 +491,7 @@ namespace FluentScrobbler.Services
                     }
 
                     string err = await response.Content.ReadAsStringAsync();
-                    LogService.LogError($"[ListenBrainz] submit-listens HTTP {(int)response.StatusCode}: {err}");
+                    LogService.LogError($"[ListenBrainz] submit-listens HTTP {(int)response.StatusCode}: {LogService.SummarizeResponseBody(err, response.Content.Headers.ContentType?.MediaType)}");
                     return false;
                 }
                 catch (Exception ex) when (attempt == 0 && ex is (HttpRequestException or TaskCanceledException or TimeoutException))
@@ -860,6 +860,12 @@ namespace FluentScrobbler.Services
                 if (response.IsSuccessStatusCode)
                 {
                     string json = await response.Content.ReadAsStringAsync();
+                    string? contentType = response.Content.Headers.ContentType?.MediaType;
+                    if (string.IsNullOrWhiteSpace(json) || json.AsSpan().TrimStart()[0] != '{')
+                    {
+                        LogService.LogWarning($"[ListenBrainz] Metadata lookup returned non-JSON: {LogService.SummarizeResponseBody(json, contentType)}");
+                        return null;
+                    }
                     using var doc = JsonDocument.Parse(json);
                     if (doc.RootElement.TryGetProperty("recording_mbid", out var mbidProp))
                     {
@@ -941,7 +947,7 @@ namespace FluentScrobbler.Services
                 if (!response.IsSuccessStatusCode)
                 {
                     string errBody = await response.Content.ReadAsStringAsync();
-                    LogService.LogError($"[ListenBrainz] Feedback submission failed ({(int)response.StatusCode}): {errBody}");
+                    LogService.LogError($"[ListenBrainz] Feedback submission failed ({(int)response.StatusCode}): {LogService.SummarizeResponseBody(errBody, response.Content.Headers.ContentType?.MediaType)}");
                     return false;
                 }
 

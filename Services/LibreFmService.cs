@@ -394,7 +394,7 @@ namespace FluentScrobbler.Services
                 }
                 catch { }
 
-                LogService.LogError($"[Libre.fm] auth.getSession failed: HTTP {(int)response.StatusCode} - {json}");
+                LogService.LogError($"[Libre.fm] auth.getSession failed: HTTP {(int)response.StatusCode} - {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
             }
             catch (Exception ex)
             {
@@ -444,7 +444,7 @@ namespace FluentScrobbler.Services
                         }
                         if (!success)
                         {
-                            LogService.LogError($"[Libre.fm] track.updateNowPlaying error: {json}");
+                            LogService.LogError($"[Libre.fm] track.updateNowPlaying error: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
                         }
                         return success;
                     }
@@ -519,7 +519,7 @@ namespace FluentScrobbler.Services
                     {
                         if (accepted == 0)
                         {
-                            LogService.LogWarning($"[Libre.fm] track.scrobble ignored: {json}");
+                            LogService.LogWarning($"[Libre.fm] track.scrobble ignored: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
                             return true;
                         }
 
@@ -552,7 +552,7 @@ namespace FluentScrobbler.Services
                         continue;
                     }
 
-                    LogService.LogError($"[Libre.fm] track.scrobble HTTP {(int)response.StatusCode}: {json}");
+                    LogService.LogError($"[Libre.fm] track.scrobble HTTP {(int)response.StatusCode}: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
                     if (!response.IsSuccessStatusCode && errorCode == 0)
                     {
                         throw new HttpRequestException($"HTTP Error {(int)response.StatusCode}");
@@ -622,7 +622,7 @@ namespace FluentScrobbler.Services
                     return BatchScrobbleResult.TransientError;
                 }
 
-                LogService.LogError($"[Libre.fm] track.scrobble batch HTTP {(int)response.StatusCode}: {json}");
+                LogService.LogError($"[Libre.fm] track.scrobble batch HTTP {(int)response.StatusCode}: {LogService.SummarizeResponseBody(json, response.Content.Headers.ContentType?.MediaType)}");
 
                 if (errorCode == 11 || errorCode == 16 || errorCode == 29 || ((int)response.StatusCode >= 500 && (int)response.StatusCode <= 599))
                 {

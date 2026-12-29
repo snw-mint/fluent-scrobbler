@@ -29,6 +29,19 @@ namespace FluentScrobbler.Services
         public static string GetLogFilePath() => LogFilePath;
         public static string GetLogFolderPath() => LogFolderPath;
 
+        public static string SummarizeResponseBody(string? body, string? contentType = null)
+        {
+            if (string.IsNullOrWhiteSpace(body)) return "<empty>";
+            var trimmed = body.AsSpan().TrimStart();
+            if (trimmed.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("<html", StringComparison.OrdinalIgnoreCase)
+                || (contentType != null && contentType.Contains("text/html", StringComparison.OrdinalIgnoreCase)))
+            {
+                return contentType != null ? $"<HTML response ({contentType})>" : "<HTML response>";
+            }
+            return body.Length > 300 ? $"{body[..300]}..." : body;
+        }
+
         public static void LogInfo(string message)
         {
             Log("INFO", message);
