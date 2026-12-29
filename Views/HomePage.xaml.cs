@@ -742,7 +742,9 @@ namespace FluentScrobbler.Views
                         }
                         if (historyItems.Count > 0)
                         {
-                            LoadArtProgressively(historyItems, historyTracks.Select(t => (t.Artist, (string?)t.Album, t.Name, (string?)t.AlbumArtUrl)).ToList());
+                            var trackInfos = historyItems.Select((item, idx) =>
+                                (item.ArtistName, (string?)item.AlbumName, item.TrackName, (string?)historyTracks[idx].AlbumArtUrl)).ToList();
+                            LoadArtProgressively(historyItems, trackInfos);
                         }
 
                         ScrobblesTotalText.Text = totalScrobbles > 0 ? $"{totalScrobbles:N0}" : "00";

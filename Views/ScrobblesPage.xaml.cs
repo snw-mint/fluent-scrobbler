@@ -371,7 +371,9 @@ namespace FluentScrobbler.Views
             RenderScrobblesList();
             if (historyItems.Count > 0)
             {
-                _ = LoadArtProgressivelyAsync(historyItems, historyTracks.Select(t => (t.Artist, (string?)t.Album, t.Name, (string?)t.AlbumArtUrl)).ToList(), ct);
+                var trackInfos = historyItems.Select((item, idx) =>
+                    (item.ArtistName, (string?)item.AlbumName, item.TrackName, (string?)historyTracks[idx].AlbumArtUrl)).ToList();
+                _ = LoadArtProgressivelyAsync(historyItems, trackInfos, ct);
             }
         }
 
@@ -1089,6 +1091,7 @@ namespace FluentScrobbler.Views
 
         private void ApplyHistoryEditInMemory(string originalTrack, string originalArtist, string newTrack, string newArtist, string newAlbum)
         {
+            var updatedItems = new List<ScrobbleItem>();
             bool changed = false;
             foreach (var scrobble in Scrobbles)
             {
@@ -1098,6 +1101,8 @@ namespace FluentScrobbler.Views
                     scrobble.TrackName = newTrack;
                     scrobble.ArtistName = newArtist;
                     scrobble.AlbumName = newAlbum;
+                    scrobble.CoverUrl = string.Empty;
+                    updatedItems.Add(scrobble);
                     changed = true;
                 }
             }
@@ -1110,6 +1115,7 @@ namespace FluentScrobbler.Views
                     scrobble.TrackName = newTrack;
                     scrobble.ArtistName = newArtist;
                     scrobble.AlbumName = newAlbum;
+                    scrobble.CoverUrl = string.Empty;
                     changed = true;
                 }
             }
@@ -1118,6 +1124,13 @@ namespace FluentScrobbler.Views
             {
                 RenderScrobblesList();
                 RecentScrobblesUpdated?.Invoke(null, EventArgs.Empty);
+
+                if (updatedItems.Count > 0 && _cts != null && !_cts.IsCancellationRequested)
+                {
+                    var trackInfos = updatedItems.Select(item =>
+                        (item.ArtistName, (string?)item.AlbumName, item.TrackName, (string?)null)).ToList();
+                    _ = LoadArtProgressivelyAsync(updatedItems, trackInfos, _cts.Token);
+                }
             }
         }
 
