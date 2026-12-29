@@ -1,0 +1,1189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Nav_Dashboard.Content" xml:space="preserve">
+    <value>仪表盘</value>
+  </data>
+  <data name="Nav_Scrobbles.Content" xml:space="preserve">
+    <value>收听记录</value>
+  </data>
+  <data name="Nav_Settings.Content" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Nav_Account.Content" xml:space="preserve">
+    <value>账户</value>
+  </data>
+  <data name="Nav_Contribute.Content" xml:space="preserve">
+    <value>贡献</value>
+  </data>
+  <data name="Nav_About.Content" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Status_Idle" xml:space="preserve">
+    <value>空闲</value>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>正在聆听</value>
+  </data>
+  <data name="Status_Sent" xml:space="preserve">
+    <value>已记录</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>出错</value>
+  </data>
+  <data name="Status_Blocked" xml:space="preserve">
+    <value>已屏蔽</value>
+  </data>
+  <data name="Status_Ignored" xml:space="preserve">
+    <value>已忽略</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>离线</value>
+  </data>
+  <data name="Common_On" xml:space="preserve">
+    <value>开启</value>
+  </data>
+  <data name="Common_Off" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Common_Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Common_NewBadge.Text" xml:space="preserve">
+    <value>新</value>
+  </data>
+  <data name="Common_Refresh.Text" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Common_NowPlaying.Text" xml:space="preserve">
+    <value>正在播放</value>
+  </data>
+  <data name="Common_EmptyTitle.Text" xml:space="preserve">
+    <value>暂无收听记录</value>
+  </data>
+  <data name="Common_EmptySubtitle.Text" xml:space="preserve">
+    <value>开始聆听后，最近的收听记录会显示在这里。</value>
+  </data>
+  <data name="Common_User" xml:space="preserve">
+    <value>用户</value>
+  </data>
+  <data name="Common_OneScrobble" xml:space="preserve">
+    <value>1 条记录</value>
+  </data>
+  <data name="Common_ManyScrobbles" xml:space="preserve">
+    <value>{0} 条记录</value>
+  </data>
+  <data name="Common_SyncNow" xml:space="preserve">
+    <value>立即同步</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Common_Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="Common_Continue" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Common_Loading.Text" xml:space="preserve">
+    <value>加载中…</value>
+  </data>
+  <data name="Common_OpenInBrowser.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>在浏览器中打开</value>
+  </data>
+  <data name="Time_ScrobblingNow" xml:space="preserve">
+    <value>正在记录...</value>
+  </data>
+  <data name="Time_JustNow" xml:space="preserve">
+    <value>刚刚</value>
+  </data>
+  <data name="Time_MinutesAgo" xml:space="preserve">
+    <value>{0}分钟前</value>
+  </data>
+  <data name="Time_HoursAgo" xml:space="preserve">
+    <value>{0}小时前</value>
+  </data>
+  <data name="Tray_TooltipFormat" xml:space="preserve">
+    <value>Fluent Scrobbler - {0}</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>打开 Fluent Scrobbler</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Tray_PendingOffline" xml:space="preserve">
+    <value>{0} 条待同步记录 (离线)</value>
+  </data>
+  <data name="TrayFlyout_LikeTrack.Text" xml:space="preserve">
+    <value>喜欢曲目</value>
+  </data>
+  <data name="TrayFlyout_IgnoreTrack.Text" xml:space="preserve">
+    <value>忽略曲目</value>
+  </data>
+  <data name="TrayFlyout_BlockTrack.Text" xml:space="preserve">
+    <value>屏蔽曲目</value>
+  </data>
+  <data name="TrayFlyout_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="TrayFlyout_UnknownArtist" xml:space="preserve">
+    <value>未知艺人</value>
+  </data>
+  <data name="TrayFlyout_NoTrack" xml:space="preserve">
+    <value>未在播放</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>有可用更新</value>
+  </data>
+  <data name="Update_ChannelStandalone" xml:space="preserve">
+    <value>独立安装包</value>
+  </data>
+  <data name="Update_AvailableMessage" xml:space="preserve">
+    <value>Fluent Scrobbler {0} 现已推出 ({1})。</value>
+  </data>
+  <data name="Update_DescriptionStore" xml:space="preserve">
+    <value>Microsoft Store 版由商店自动管理更新。可打开商店页面立即更新。</value>
+  </data>
+  <data name="Update_DescriptionWinGet" xml:space="preserve">
+    <value>需要时请暂停播放。WinGet 安装更新期间，Fluent Scrobbler 会短暂关闭。本地收听记录历史与设置将保留。</value>
+  </data>
+  <data name="Update_DescriptionStandalone" xml:space="preserve">
+    <value>需要时请暂停播放。Fluent Scrobbler 会下载安装包并短暂关闭以应用更新。本地收听记录历史与设置将保留。</value>
+  </data>
+  <data name="Update_OpenStore" xml:space="preserve">
+    <value>打开 Microsoft Store</value>
+  </data>
+  <data name="Update_ViaWinGet" xml:space="preserve">
+    <value>通过 WinGet 更新</value>
+  </data>
+  <data name="Update_DownloadInstall" xml:space="preserve">
+    <value>下载并安装</value>
+  </data>
+  <data name="Update_OpenReleases" xml:space="preserve">
+    <value>打开发布页</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>稍后</value>
+  </data>
+  <data name="Update_WinGetFailed" xml:space="preserve">
+    <value>无法启动 WinGet。改为打开发布页。</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>正在下载更新...</value>
+  </data>
+  <data name="Update_DownloadingPercent" xml:space="preserve">
+    <value>正在下载更新... {0}%</value>
+  </data>
+  <data name="Update_LaunchingInstaller" xml:space="preserve">
+    <value>正在启动安装程序...</value>
+  </data>
+  <data name="Update_DownloadFailed" xml:space="preserve">
+    <value>下载失败。请重试，或从 GitHub 发布页手动下载。</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>更新失败：{0}</value>
+  </data>
+  <data name="Update_StatusTooltip" xml:space="preserve">
+    <value>有可用更新：{0}</value>
+  </data>
+  <data name="Notification_AuthSuccessTitle" xml:space="preserve">
+    <value>认证成功</value>
+  </data>
+  <data name="Notification_AuthSuccessBody" xml:space="preserve">
+    <value>已连接为 {0}。</value>
+  </data>
+  <data name="Notification_NewInstanceTitle" xml:space="preserve">
+    <value>检测到新实例</value>
+  </data>
+  <data name="Notification_NewInstanceBody" xml:space="preserve">
+    <value>是否记录来自 {0} 的播放？</value>
+  </data>
+  <data name="Notification_NewInstancePath" xml:space="preserve">
+    <value>设置 &gt; 来源与曲目筛选 &gt; 来源筛选</value>
+  </data>
+  <data name="Notification_UpdateTitle" xml:space="preserve">
+    <value>有可用更新</value>
+  </data>
+  <data name="Notification_UpdateBody" xml:space="preserve">
+    <value>Fluent Scrobbler {0} 已准备好安装。</value>
+  </data>
+  <data name="Ignore_TooltipBlocked" xml:space="preserve">
+    <value>已屏蔽曲目无法忽略</value>
+  </data>
+  <data name="Ignore_TooltipAlreadyScrobbled" xml:space="preserve">
+    <value>已记录过</value>
+  </data>
+  <data name="Ignore_TooltipUndo" xml:space="preserve">
+    <value>撤销忽略</value>
+  </data>
+  <data name="Ignore_TooltipIgnore" xml:space="preserve">
+    <value>忽略此条记录</value>
+  </data>
+  <data name="Badge_Blocked" xml:space="preserve">
+    <value>已屏蔽</value>
+  </data>
+  <data name="Badge_Ignored" xml:space="preserve">
+    <value>已忽略</value>
+  </data>
+  <data name="Badge_Sent" xml:space="preserve">
+    <value>已记录</value>
+  </data>
+  <data name="Badge_Listening" xml:space="preserve">
+    <value>聆听中</value>
+  </data>
+  <data name="Home_Title.Text" xml:space="preserve">
+    <value>仪表盘</value>
+  </data>
+  <data name="Home_Subtitle.Text" xml:space="preserve">
+    <value>欢迎回来！以下是今天的活动摘要。</value>
+  </data>
+  <data name="Home_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>刷新仪表盘</value>
+  </data>
+  <data name="Home_OfflineBanner.Title" xml:space="preserve">
+    <value>离线运行中</value>
+  </data>
+  <data name="Home_OfflineBanner.Message" xml:space="preserve">
+    <value>连接已断开。收听记录将保存在本地，恢复联网后会自动同步。</value>
+  </data>
+  <data name="Home_ForceSyncButton.Content" xml:space="preserve">
+    <value>强制同步</value>
+  </data>
+  <data name="Home_NewSourceBanner.Title" xml:space="preserve">
+    <value>检测到新来源</value>
+  </data>
+  <data name="Home_NewSourceBanner.Message" xml:space="preserve">
+    <value>检测到新的媒体应用。请在来源筛选中启用后开始记录。</value>
+  </data>
+  <data name="Home_ConfigureButton.Content" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="Home_ScrobblesTodayTitle.Text" xml:space="preserve">
+    <value>今日记录</value>
+  </data>
+  <data name="Home_ScrobblesTodaySub.Text" xml:space="preserve">
+    <value>今日已记录</value>
+  </data>
+  <data name="Home_MinutesTodayTitle.Text" xml:space="preserve">
+    <value>今日分钟数</value>
+  </data>
+  <data name="Home_MinutesTodaySub.Text" xml:space="preserve">
+    <value>预计收听时间</value>
+  </data>
+  <data name="Home_VibeTitle.Text" xml:space="preserve">
+    <value>今日氛围</value>
+  </data>
+  <data name="Home_VibeSub.Text" xml:space="preserve">
+    <value>今日主要流派</value>
+  </data>
+  <data name="Home_TotalScrobblesTitle.Text" xml:space="preserve">
+    <value>总记录数</value>
+  </data>
+  <data name="Home_TotalScrobblesSub.Text" xml:space="preserve">
+    <value>历史累计记录</value>
+  </data>
+  <data name="Home_NowPlayingCard.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>在收听记录中查看</value>
+  </data>
+  <data name="Home_RecentScrobbles.Text" xml:space="preserve">
+    <value>最近记录</value>
+  </data>
+  <data name="Home_SeeAll.Text" xml:space="preserve">
+    <value>查看全部</value>
+  </data>
+  <data name="Home_QuickActions.Text" xml:space="preserve">
+    <value>快速操作</value>
+  </data>
+  <data name="Home_QuickScrobblesTitle.Text" xml:space="preserve">
+    <value>最近记录</value>
+  </data>
+  <data name="Home_QuickScrobblesDesc.Text" xml:space="preserve">
+    <value>查看历史与记录</value>
+  </data>
+  <data name="Home_QuickSettingsTitle.Text" xml:space="preserve">
+    <value>常规设置</value>
+  </data>
+  <data name="Home_QuickSettingsDesc.Text" xml:space="preserve">
+    <value>记录与系统偏好设置</value>
+  </data>
+  <data name="Home_QuickAboutTitle.Text" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Home_QuickAboutDesc.Text" xml:space="preserve">
+    <value>应用信息与版本</value>
+  </data>
+  <data name="Home_NewSourcesSingle" xml:space="preserve">
+    <value>检测到新媒体应用 ({0})。请在来源筛选中启用后开始记录。</value>
+  </data>
+  <data name="Home_NewSourcesMultiple" xml:space="preserve">
+    <value>检测到多个新媒体应用 ({0})。请在来源筛选中启用后开始记录。</value>
+  </data>
+  <data name="Home_NewSourceDetectedSingle" xml:space="preserve">
+    <value>检测到新的媒体应用 ({0})。请在来源筛选中启用它以开始记录。</value>
+  </data>
+  <data name="Home_LifetimeListens" xml:space="preserve">
+    <value>累计收听</value>
+  </data>
+  <data name="Home_LocalScrobbles" xml:space="preserve">
+    <value>本地记录</value>
+  </data>
+  <data name="Home_TrackScrobbledSingular" xml:space="preserve">
+    <value>已记录 1 首曲目</value>
+  </data>
+  <data name="Home_TracksScrobbledPlural" xml:space="preserve">
+    <value>已记录 {0} 首曲目</value>
+  </data>
+  <data name="Home_HoursMinutes" xml:space="preserve">
+    <value>{0}小时 {1}分钟</value>
+  </data>
+  <data name="Home_HoursOnly" xml:space="preserve">
+    <value>{0}小时</value>
+  </data>
+  <data name="Home_MinutesOnly" xml:space="preserve">
+    <value>{0}分钟</value>
+  </data>
+  <data name="Home_EstimatedListeningTime" xml:space="preserve">
+    <value>预计收听时间</value>
+  </data>
+  <data name="Home_VibeTitleText" xml:space="preserve">
+    <value>今日氛围</value>
+  </data>
+  <data name="Home_TopArtistTitle" xml:space="preserve">
+    <value>头号艺人</value>
+  </data>
+  <data name="Home_NoScrobblesToday" xml:space="preserve">
+    <value>今日暂无记录</value>
+  </data>
+  <data name="Home_TopGenreToday" xml:space="preserve">
+    <value>今日主要流派</value>
+  </data>
+  <data name="Home_MostPlayedToday" xml:space="preserve">
+    <value>今日播放最多</value>
+  </data>
+  <data name="Home_BasedOnTodayTracks" xml:space="preserve">
+    <value>基于今日曲目</value>
+  </data>
+  <data name="Home_SubtitleZero" xml:space="preserve">
+    <value>今日尚无记录。按下播放即可开始。</value>
+  </data>
+  <data name="Home_SubtitleOne" xml:space="preserve">
+    <value>今日已记录 1 首曲目。</value>
+  </data>
+  <data name="Home_SubtitleMany" xml:space="preserve">
+    <value>今日已记录 {0} 首曲目。</value>
+  </data>
+  <data name="Home_GreetingMorning1" xml:space="preserve">
+    <value>早上好，{0}</value>
+  </data>
+  <data name="Home_GreetingMorning2" xml:space="preserve">
+    <value>早安，{0}</value>
+  </data>
+  <data name="Home_GreetingMorning3" xml:space="preserve">
+    <value>准备好来点晨间音乐了吗，{0}？</value>
+  </data>
+  <data name="Home_GreetingAfternoon1" xml:space="preserve">
+    <value>下午好，{0}</value>
+  </data>
+  <data name="Home_GreetingAfternoon2" xml:space="preserve">
+    <value>嗨，{0}</value>
+  </data>
+  <data name="Home_GreetingAfternoon3" xml:space="preserve">
+    <value>在听什么好歌吗，{0}？</value>
+  </data>
+  <data name="Home_GreetingEvening1" xml:space="preserve">
+    <value>晚上好, {0}</value>
+  </data>
+  <data name="Home_GreetingEvening2" xml:space="preserve">
+    <value>晚上好，{0}</value>
+  </data>
+  <data name="Home_GreetingEvening3" xml:space="preserve">
+    <value>听歌放松一下，{0}？</value>
+  </data>
+  <data name="Home_GreetingNight1" xml:space="preserve">
+    <value>深夜听歌，{0}</value>
+  </data>
+  <data name="Home_GreetingNight2" xml:space="preserve">
+    <value>还没睡吗，{0}？</value>
+  </data>
+  <data name="Home_GreetingNight3" xml:space="preserve">
+    <value>夜猫子时间，{0}</value>
+  </data>
+  <data name="Home_AuthErrorTitle" xml:space="preserve">
+    <value>认证出错</value>
+  </data>
+  <data name="Home_AuthErrorMessage" xml:space="preserve">
+    <value>无法提交记录。你的 Last.fm 会话可能已过期，请重新认证账户。</value>
+  </data>
+  <data name="Home_GoToAccount" xml:space="preserve">
+    <value>前往账户</value>
+  </data>
+  <data name="Home_UnsavedTitle" xml:space="preserve">
+    <value>未保存记录</value>
+  </data>
+  <data name="Home_UnsavedMessage" xml:space="preserve">
+    <value>离线缓存中存有 {0} 条记录。点击下方立即尝试发送。</value>
+  </data>
+  <data name="Home_OfflineTitle" xml:space="preserve">
+    <value>离线运行中</value>
+  </data>
+  <data name="Home_OfflineMessage" xml:space="preserve">
+    <value>连接已断开。收听记录将保存在本地，恢复联网后会自动同步。</value>
+  </data>
+  <data name="Home_ForceSync" xml:space="preserve">
+    <value>强制同步</value>
+  </data>
+  <data name="Home_ViewInScrobbles" xml:space="preserve">
+    <value>在收听记录中查看</value>
+  </data>
+  <data name="Scrobbles_Title.Text" xml:space="preserve">
+    <value>收听记录</value>
+  </data>
+  <data name="Scrobbles_Subtitle.Text" xml:space="preserve">
+    <value>最近的收听历史与当前播放曲目</value>
+  </data>
+  <data name="Scrobbles_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>刷新记录</value>
+  </data>
+  <data name="Scrobbles_BlockButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>屏蔽</value>
+  </data>
+  <data name="Scrobbles_BlockTrack.Text" xml:space="preserve">
+    <value>屏蔽曲目</value>
+  </data>
+  <data name="Scrobbles_BlockArtist.Text" xml:space="preserve">
+    <value>屏蔽艺人</value>
+  </data>
+  <data name="Scrobbles_IgnoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>忽略此条记录</value>
+  </data>
+  <data name="Scrobbles_LikeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>喜欢曲目</value>
+  </data>
+  <data name="Scrobbles_RecentHistory.Text" xml:space="preserve">
+    <value>最近历史</value>
+  </data>
+  <data name="Scrobbles_Loading.Text" xml:space="preserve">
+    <value>正在加载记录...</value>
+  </data>
+  <data name="Scrobbles_LoveTrack" xml:space="preserve">
+    <value>喜欢曲目</value>
+  </data>
+  <data name="Scrobbles_UnblockTrack" xml:space="preserve">
+    <value>取消屏蔽曲目</value>
+  </data>
+  <data name="Scrobbles_BlockTrackText" xml:space="preserve">
+    <value>屏蔽曲目</value>
+  </data>
+  <data name="Scrobbles_UnblockArtist" xml:space="preserve">
+    <value>取消屏蔽艺人</value>
+  </data>
+  <data name="Scrobbles_BlockArtistText" xml:space="preserve">
+    <value>屏蔽艺人</value>
+  </data>
+  <data name="Scrobbles_BlockTooltip" xml:space="preserve">
+    <value>屏蔽</value>
+  </data>
+  <data name="Scrobbles_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>更多选项</value>
+  </data>
+  <data name="Scrobbles_MoreTooltip" xml:space="preserve">
+    <value>更多选项</value>
+  </data>
+  <data name="Scrobbles_Edit.Text" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Scrobbles_EditText" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Scrobbles_IgnoreMenu.Text" xml:space="preserve">
+    <value>忽略此条记录</value>
+  </data>
+  <data name="Scrobbles_EditDialogTitle" xml:space="preserve">
+    <value>编辑记录</value>
+  </data>
+  <data name="Scrobbles_EditFutureOnlyHint" xml:space="preserve">
+    <value>仅对后续记录生效。Last.fm 和 ListenBrainz 上的已有记录无法编辑。</value>
+  </data>
+  <data name="Scrobbles_EditFieldTrack" xml:space="preserve">
+    <value>曲目</value>
+  </data>
+  <data name="Scrobbles_EditFieldArtist" xml:space="preserve">
+    <value>艺人</value>
+  </data>
+  <data name="Scrobbles_EditFieldAlbum" xml:space="preserve">
+    <value>专辑</value>
+  </data>
+  <data name="Scrobbles_EditFieldAlbumArtist" xml:space="preserve">
+    <value>专辑艺人</value>
+  </data>
+  <data name="Scrobbles_EditSaveFutureRule" xml:space="preserve">
+    <value>保存规则用于后续记录</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Settings_Subtitle.Text" xml:space="preserve">
+    <value>自定义应用外观、主题与偏好设置</value>
+  </data>
+  <data name="Settings_SectionAppearance.Text" xml:space="preserve">
+    <value>主题与外观</value>
+  </data>
+  <data name="Settings_AppThemeTitle.Text" xml:space="preserve">
+    <value>应用主题</value>
+  </data>
+  <data name="Settings_AppThemeDesc.Text" xml:space="preserve">
+    <value>选择浅色、深色或跟随系统主题模式</value>
+  </data>
+  <data name="Settings_ThemeLight.Content" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Settings_ThemeDark.Content" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Settings_ThemeSystem.Content" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings_LanguageTitle.Text" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Settings_LanguageDesc.Text" xml:space="preserve">
+    <value>选择 Fluent Scrobbler 的显示语言</value>
+  </data>
+  <data name="Settings_LanguageSystem.Content" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings_LanguageRestartInfo.Message" xml:space="preserve">
+    <value>重启 Fluent Scrobbler 以应用新语言。</value>
+  </data>
+  <data name="Settings_SectionPlayback.Text" xml:space="preserve">
+    <value>播放与记录</value>
+  </data>
+  <data name="Settings_SendNowPlayingTitle.Text" xml:space="preserve">
+    <value>发送正在播放状态</value>
+  </data>
+  <data name="Settings_SendNowPlayingDesc.Text" xml:space="preserve">
+    <value>向已连接的记录服务提交实时播放状态。</value>
+  </data>
+  <data name="Settings_ScrobbleDelayTitle.Text" xml:space="preserve">
+    <value>记录触发百分比</value>
+  </data>
+  <data name="Settings_ScrobbleDelayDesc.Text" xml:space="preserve">
+    <value>播放曲目达到总时长的指定百分比后进行记录。</value>
+  </data>
+  <data name="Settings_MaxWaitTitle.Text" xml:space="preserve">
+    <value>最长等待时间</value>
+  </data>
+  <data name="Settings_MaxWaitDesc.Text" xml:space="preserve">
+    <value>提交记录的时间上限，长曲目同样适用。</value>
+  </data>
+  <data name="Settings_MaxWaitWarning.Message" xml:space="preserve">
+    <value>过快记录曲目可能导致 Last.fm 临时限流你的账户，未提交的曲目会保存到离线队列。</value>
+  </data>
+  <data name="Settings_SectionFiltering.Text" xml:space="preserve">
+    <value>来源与曲目筛选</value>
+  </data>
+  <data name="Settings_SourceFilteringTitle.Text" xml:space="preserve">
+    <value>来源筛选</value>
+  </data>
+  <data name="Settings_SourceFilteringDesc.Text" xml:space="preserve">
+    <value>仅记录来自明确允许的应用</value>
+  </data>
+  <data name="Settings_DetectedAppsHeader.Text" xml:space="preserve">
+    <value>检测到的应用</value>
+  </data>
+  <data name="Settings_SourcesEmpty" xml:space="preserve">
+    <value>尚未检测到媒体应用。在任意应用中播放媒体后会显示在这里。</value>
+  </data>
+  <data name="Settings_BlockedItemsTitle.Text" xml:space="preserve">
+    <value>屏蔽项</value>
+  </data>
+  <data name="Settings_BlockedItemsDesc.Text" xml:space="preserve">
+    <value>阻止特定曲目或艺人被记录</value>
+  </data>
+  <data name="Settings_BlockedItemsHeader.Text" xml:space="preserve">
+    <value>已屏蔽曲目与艺人</value>
+  </data>
+  <data name="Settings_BlockedEmpty" xml:space="preserve">
+    <value>当前未屏蔽任何曲目或艺人。</value>
+  </data>
+  <data name="Settings_RuleTrack" xml:space="preserve">
+    <value>曲目</value>
+  </data>
+  <data name="Settings_RuleArtist" xml:space="preserve">
+    <value>艺人</value>
+  </data>
+  <data name="Settings_UnblockTooltip" xml:space="preserve">
+    <value>取消屏蔽</value>
+  </data>
+  <data name="Settings_EditRulesTitle.Text" xml:space="preserve">
+    <value>已编辑曲目</value>
+  </data>
+  <data name="Settings_EditRulesDesc.Text" xml:space="preserve">
+    <value>管理应用于后续记录的已保存元数据规则</value>
+  </data>
+  <data name="Settings_EditRulesHeader.Text" xml:space="preserve">
+    <value>已保存的编辑规则</value>
+  </data>
+  <data name="Settings_EditRulesEmpty" xml:space="preserve">
+    <value>尚未保存曲目编辑规则。</value>
+  </data>
+  <data name="Settings_PrimaryArtistTitle.Text" xml:space="preserve">
+    <value>仅使用主要艺人</value>
+  </data>
+  <data name="Settings_PrimaryArtistDesc.Text" xml:space="preserve">
+    <value>记录时忽略合作艺人，仅提交主要艺人。</value>
+  </data>
+  <data name="Settings_CleanTitlesTitle.Text" xml:space="preserve">
+    <value>清理曲目标题</value>
+  </data>
+  <data name="Settings_CleanTitlesDesc.Text" xml:space="preserve">
+    <value>移除“Radio Edit”、“Single Version”、“Remastered”等标签及格式混音（例如 7" Version）。</value>
+  </data>
+  <data name="Settings_SectionIntegrations.Text" xml:space="preserve">
+    <value>集成</value>
+  </data>
+  <data name="Settings_DiscordTitle.Text" xml:space="preserve">
+    <value>Discord 活动状态</value>
+  </data>
+  <data name="Settings_DiscordDesc.Text" xml:space="preserve">
+    <value>在你的 Discord 个人资料中显示当前播放曲目。</value>
+  </data>
+  <data name="Settings_DiscordDisplayTypeTitle.Text" xml:space="preserve">
+    <value>正在收听</value>
+  </data>
+  <data name="Settings_DiscordDisplayTypeDesc.Text" xml:space="preserve">
+    <value>选择在 Discord 中“正在收听”旁显示的内容。</value>
+  </data>
+  <data name="Settings_DiscordDisplayApp.Content" xml:space="preserve">
+    <value>应用名称</value>
+  </data>
+  <data name="Settings_DiscordDisplayLine1.Content" xml:space="preserve">
+    <value>第 1 行</value>
+  </data>
+  <data name="Settings_DiscordDisplayLine2.Content" xml:space="preserve">
+    <value>第 2 行</value>
+  </data>
+  <data name="Settings_DiscordLine1Title.Text" xml:space="preserve">
+    <value>第 1 行</value>
+  </data>
+  <data name="Settings_DiscordLine2Title.Text" xml:space="preserve">
+    <value>第 2 行</value>
+  </data>
+  <data name="Settings_DiscordLine3Title.Text" xml:space="preserve">
+    <value>第 3 行</value>
+  </data>
+  <data name="Settings_DiscordPlaceholdersHint.Text" xml:space="preserve">
+    <value>占位符：$title, $artist, $albumArtist, $album, $mediaPlayer</value>
+  </data>
+  <data name="Settings_DiscordButtonUrlTitle.Text" xml:space="preserve">
+    <value>个人资料按钮</value>
+  </data>
+  <data name="Settings_DiscordButtonUrlDesc.Text" xml:space="preserve">
+    <value>选择在 Discord 中显示哪个个人资料链接按钮。</value>
+  </data>
+  <data name="Settings_DiscordButtonHide.Content" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="Settings_DiscordButtonLastFm.Content" xml:space="preserve">
+    <value>Last.fm 个人资料</value>
+  </data>
+  <data name="Settings_DiscordButtonListenBrainz.Content" xml:space="preserve">
+    <value>ListenBrainz 个人资料</value>
+  </data>
+  <data name="Settings_DiscordButtonLibreFm.Content" xml:space="preserve">
+    <value>Libre.fm 个人资料</value>
+  </data>
+  <data name="Settings_DiscordResetButton.Content" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="Discord_ButtonLastFm" xml:space="preserve">
+    <value>Last.fm 个人资料</value>
+  </data>
+  <data name="Discord_ButtonListenBrainz" xml:space="preserve">
+    <value>ListenBrainz 个人资料</value>
+  </data>
+  <data name="Discord_ButtonLibreFm" xml:space="preserve">
+    <value>Libre.fm 个人资料</value>
+  </data>
+  <data name="Settings_LegacyPlayersTitle.Text" xml:space="preserve">
+    <value>直接检测播放器</value>
+  </data>
+  <data name="Settings_LegacyPlayersDesc.Text" xml:space="preserve">
+    <value>为 Qobuz、iTunes、VLC、Winamp、AIMP 及其他非 SMTC 媒体播放器启用记录。</value>
+  </data>
+  <data name="Settings_SectionSystem.Text" xml:space="preserve">
+    <value>系统与行为</value>
+  </data>
+  <data name="Settings_TrayFlyoutTitle.Text" xml:space="preserve">
+    <value>启用托盘快捷弹出</value>
+  </data>
+  <data name="Settings_TrayFlyoutDesc.Text" xml:space="preserve">
+    <value>点击托盘图标时显示带快捷操作的迷你弹窗，而不是打开主窗口。</value>
+  </data>
+  <data name="Settings_StartupTitle.Text" xml:space="preserve">
+    <value>随 Windows 启动</value>
+  </data>
+  <data name="Settings_StartupDesc.Text" xml:space="preserve">
+    <value>登录 Windows 时自动启动 Fluent Scrobbler。</value>
+  </data>
+  <data name="Settings_StartMinimizedTitle.Text" xml:space="preserve">
+    <value>启动时最小化到托盘</value>
+  </data>
+  <data name="Settings_StartMinimizedDesc.Text" xml:space="preserve">
+    <value>随 Windows 启动时隐藏运行于系统托盘，不打开主窗口。</value>
+  </data>
+  <data name="Account_Title.Text" xml:space="preserve">
+    <value>账户</value>
+  </data>
+  <data name="Account_Subtitle.Text" xml:space="preserve">
+    <value>管理你的个人资料设置与记录集成</value>
+  </data>
+  <data name="Account_ConnectTitle.Text" xml:space="preserve">
+    <value>连接账户</value>
+  </data>
+  <data name="Account_NotConnected.Text" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Account_Connect.Text" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Account_ConnectListenBrainz.Text" xml:space="preserve">
+    <value>连接 ListenBrainz</value>
+  </data>
+  <data name="Account_ConnectLastFm.Text" xml:space="preserve">
+    <value>连接 Last.fm</value>
+  </data>
+  <data name="Account_SectionLocalData.Text" xml:space="preserve">
+    <value>本地数据与配置</value>
+  </data>
+  <data name="Account_OfflineCacheTitle.Text" xml:space="preserve">
+    <value>离线缓存状态</value>
+  </data>
+  <data name="Account_OfflineCacheEmpty.Text" xml:space="preserve">
+    <value>离线缓存中暂无待处理记录。</value>
+  </data>
+  <data name="Account_SyncNowButton.Content" xml:space="preserve">
+    <value>立即同步</value>
+  </data>
+  <data name="Account_ClearCacheTitle.Text" xml:space="preserve">
+    <value>清除离线缓存</value>
+  </data>
+  <data name="Account_ClearCacheDesc.Text" xml:space="preserve">
+    <value>永久移除所有本地缓存的记录，且不会提交至 Last.fm。</value>
+  </data>
+  <data name="Account_ClearCacheButton.Content" xml:space="preserve">
+    <value>清除缓存</value>
+  </data>
+  <data name="Account_AppSettingsTitle.Text" xml:space="preserve">
+    <value>应用设置</value>
+  </data>
+  <data name="Account_BackupDescDisconnected.Text" xml:space="preserve">
+    <value>登录账户以导出或导入应用设置。</value>
+  </data>
+  <data name="Account_ExportButton.Content" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="Account_ImportButton.Content" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Account_SectionPrivacy.Text" xml:space="preserve">
+    <value>隐私与条款</value>
+  </data>
+  <data name="Account_PrivacyTitle.Text" xml:space="preserve">
+    <value>隐私政策</value>
+  </data>
+  <data name="Account_PrivacyDesc.Text" xml:space="preserve">
+    <value>了解你的凭据和收听历史如何在本地处理。</value>
+  </data>
+  <data name="Account_TermsTitle.Text" xml:space="preserve">
+    <value>服务条款</value>
+  </data>
+  <data name="Account_TermsDesc.Text" xml:space="preserve">
+    <value>阅读我们的使用条款与开源政策。</value>
+  </data>
+  <data name="Account_WaitingLastFmAuth" xml:space="preserve">
+    <value>正在浏览器中等待 Last.fm 授权...</value>
+  </data>
+  <data name="Account_ConnectText" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Account_ConnectedUser" xml:space="preserve">
+    <value>已连接用户</value>
+  </data>
+  <data name="Account_ConnectedTo" xml:space="preserve">
+    <value>已连接到 {0}</value>
+  </data>
+  <data name="Account_AccountsButton" xml:space="preserve">
+    <value>账户</value>
+  </data>
+  <data name="Account_ConnectTitleText" xml:space="preserve">
+    <value>连接账户</value>
+  </data>
+  <data name="Account_NotConnectedText" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Account_DisconnectListenBrainz" xml:space="preserve">
+    <value>断开 ListenBrainz ({0})</value>
+  </data>
+  <data name="Account_ConnectListenBrainzText" xml:space="preserve">
+    <value>连接 ListenBrainz</value>
+  </data>
+  <data name="Account_DisconnectLastFm" xml:space="preserve">
+    <value>断开 Last.fm ({0})</value>
+  </data>
+  <data name="Account_ConnectLastFmText" xml:space="preserve">
+    <value>连接 Last.fm</value>
+  </data>
+  <data name="Account_CompleteLastFmLogin" xml:space="preserve">
+    <value>完成 Last.fm 登录</value>
+  </data>
+  <data name="Account_BackupDescConnected" xml:space="preserve">
+    <value>将设置导出为 JSON 文件，或导入现有偏好设置。</value>
+  </data>
+  <data name="Account_BackupDescDisconnectedText" xml:space="preserve">
+    <value>连接账户以导出或导入应用设置。</value>
+  </data>
+  <data name="Account_TokenHeader" xml:space="preserve">
+    <value>用户令牌</value>
+  </data>
+  <data name="Account_TokenPlaceholder" xml:space="preserve">
+    <value>粘贴你的 ListenBrainz 用户令牌 (Token)</value>
+  </data>
+  <data name="Account_GetTokenLink" xml:space="preserve">
+    <value>在 ListenBrainz 上获取用户令牌 (Token)</value>
+  </data>
+  <data name="Account_ListenBrainzDialogDesc" xml:space="preserve">
+    <value>输入你的 ListenBrainz 用户令牌 (Token)，以记录并加载收听历史。</value>
+  </data>
+  <data name="Account_InvalidToken" xml:space="preserve">
+    <value>用户令牌无效。</value>
+  </data>
+  <data name="Account_TokenEmpty" xml:space="preserve">
+    <value>用户令牌不能为空。</value>
+  </data>
+  <data name="Account_TokenNetworkError" xml:space="preserve">
+    <value>验证令牌时出现网络错误，请重试。</value>
+  </data>
+  <data name="Account_AuthorizeLastFmBrowser" xml:space="preserve">
+    <value>在浏览器中授权 Last.fm...</value>
+  </data>
+  <data name="Account_LastFmTokenFailed" xml:space="preserve">
+    <value>请求 Last.fm 令牌失败，请重试。</value>
+  </data>
+  <data name="Account_RetryLastFmLogin" xml:space="preserve">
+    <value>重试 Last.fm 登录</value>
+  </data>
+  <data name="Account_ConnectLibreFm.Text" xml:space="preserve">
+    <value>连接 Libre.fm</value>
+  </data>
+  <data name="Account_WaitingLibreFmAuth" xml:space="preserve">
+    <value>正在浏览器中等待 Libre.fm 授权...</value>
+  </data>
+  <data name="Account_DisconnectLibreFm" xml:space="preserve">
+    <value>断开 Libre.fm ({0})</value>
+  </data>
+  <data name="Account_ConnectLibreFmText" xml:space="preserve">
+    <value>连接 Libre.fm</value>
+  </data>
+  <data name="Account_CompleteLibreFmLogin" xml:space="preserve">
+    <value>完成 Libre.fm 登录</value>
+  </data>
+  <data name="Account_AuthorizeLibreFmBrowser" xml:space="preserve">
+    <value>在浏览器中授权 Libre.fm...</value>
+  </data>
+  <data name="Account_LibreFmTokenFailed" xml:space="preserve">
+    <value>请求 Libre.fm 令牌失败，请重试。</value>
+  </data>
+  <data name="Account_RetryLibreFmLogin" xml:space="preserve">
+    <value>重试 Libre.fm 登录</value>
+  </data>
+  <data name="Account_EditDisplayNameButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>编辑显示名称</value>
+  </data>
+  <data name="Account_EditDisplayNameTitle" xml:space="preserve">
+    <value>编辑显示名称</value>
+  </data>
+  <data name="Account_EditDisplayNameDesc" xml:space="preserve">
+    <value>选择在应用中显示的本地名称。留空则使用你的账户用户名。</value>
+  </data>
+  <data name="Account_OfflineCacheEmptyText" xml:space="preserve">
+    <value>离线缓存中暂无待处理记录。</value>
+  </data>
+  <data name="Account_OfflineCachePending" xml:space="preserve">
+    <value>{0} 已保存在本地，等待联网。</value>
+  </data>
+  <data name="Account_ClearCacheDialogTitle" xml:space="preserve">
+    <value>清除离线缓存？</value>
+  </data>
+  <data name="Account_ClearCacheDialogContent" xml:space="preserve">
+    <value>确定要永久删除所有保存在本地的记录吗？</value>
+  </data>
+  <data name="Account_OneLocalScrobble" xml:space="preserve">
+    <value>1 条本地记录</value>
+  </data>
+  <data name="Account_ManyLocalScrobbles" xml:space="preserve">
+    <value>{0} 条本地记录</value>
+  </data>
+  <data name="Account_IncludeLocalHistory" xml:space="preserve">
+    <value>包含本地记录历史与喜欢的曲目 ({0})</value>
+  </data>
+  <data name="Account_ExportDialogDesc" xml:space="preserve">
+    <value>将你的设置、媒体来源筛选和屏蔽规则导出为备份 JSON 文件。</value>
+  </data>
+  <data name="Account_ExportDialogTitle" xml:space="preserve">
+    <value>导出备份</value>
+  </data>
+  <data name="Account_JsonFileType" xml:space="preserve">
+    <value>JSON 文件</value>
+  </data>
+  <data name="Account_ExportSuccessTitle" xml:space="preserve">
+    <value>备份已导出</value>
+  </data>
+  <data name="Account_ExportSuccessContent" xml:space="preserve">
+    <value>你的备份已成功导出至：{0}</value>
+  </data>
+  <data name="Account_ExportFailedTitle" xml:space="preserve">
+    <value>导出失败</value>
+  </data>
+  <data name="Account_ExportFailedContent" xml:space="preserve">
+    <value>无法导出设置：{0}</value>
+  </data>
+  <data name="Account_ImportConfirmTitle" xml:space="preserve">
+    <value>导入设置？</value>
+  </data>
+  <data name="Account_ImportConfirmContent" xml:space="preserve">
+    <value>导入设置将覆盖你当前的应用偏好设置。是否继续？</value>
+  </data>
+  <data name="Account_ImportText" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Account_ImportSuccessTitle" xml:space="preserve">
+    <value>设置已导入</value>
+  </data>
+  <data name="Account_ImportSuccessContent" xml:space="preserve">
+    <value>设置导入成功！你可能需要重启应用，以使所有更改完全生效。</value>
+  </data>
+  <data name="Account_ImportFailedTitle" xml:space="preserve">
+    <value>导入失败</value>
+  </data>
+  <data name="Account_ImportInvalidFile" xml:space="preserve">
+    <value>所选文件不是有效的 Fluent Scrobbler 设置备份，或文件已损坏。</value>
+  </data>
+  <data name="Account_ImportFailedContent" xml:space="preserve">
+    <value>无法导入设置：{0}</value>
+  </data>
+  <data name="Contribute_Title.Text" xml:space="preserve">
+    <value>为 Fluent Scrobbler 做贡献</value>
+  </data>
+  <data name="Contribute_Subtitle.Text" xml:space="preserve">
+    <value>Fluent Scrobbler 是免费开源软件。无论你翻译应用、报告问题、分享想法、贡献代码，还是请我喝杯咖啡，每一份支持都能助力持续开发。</value>
+  </data>
+  <data name="Contribute_SectionDirect.Text" xml:space="preserve">
+    <value>直接支持</value>
+  </data>
+  <data name="Contribute_CoffeeTitle.Text" xml:space="preserve">
+    <value>请我喝杯咖啡</value>
+  </data>
+  <data name="Contribute_CoffeeDesc.Text" xml:space="preserve">
+    <value>通过小额捐赠支持持续开发。</value>
+  </data>
+  <data name="Contribute_CoffeeLink.Content" xml:space="preserve">
+    <value>buymeacoffee.com/snw.mint</value>
+  </data>
+  <data name="Contribute_SectionCommunity.Text" xml:space="preserve">
+    <value>社区贡献</value>
+  </data>
+  <data name="Contribute_TranslateTitle.Text" xml:space="preserve">
+    <value>在 Crowdin 上翻译</value>
+  </data>
+  <data name="Contribute_TranslateDesc.Text" xml:space="preserve">
+    <value>帮助 Fluent Scrobbler 支持更多语言。</value>
+  </data>
+  <data name="Contribute_TranslateLink.Content" xml:space="preserve">
+    <value>打开 Crowdin</value>
+  </data>
+  <data name="Contribute_BugTitle.Text" xml:space="preserve">
+    <value>报告问题</value>
+  </data>
+  <data name="Contribute_BugDesc.Text" xml:space="preserve">
+    <value>遇到故障或崩溃？请在 GitHub 上提交 Issue。</value>
+  </data>
+  <data name="Contribute_BugLink.Content" xml:space="preserve">
+    <value>提交 Issue</value>
+  </data>
+  <data name="Contribute_FeatureTitle.Text" xml:space="preserve">
+    <value>功能建议</value>
+  </data>
+  <data name="Contribute_FeatureDesc.Text" xml:space="preserve">
+    <value>与社区分享你对未来版本的想法。</value>
+  </data>
+  <data name="Contribute_FeatureLink.Content" xml:space="preserve">
+    <value>提交请求</value>
+  </data>
+  <data name="Contribute_RepoTitle.Text" xml:space="preserve">
+    <value>GitHub 仓库</value>
+  </data>
+  <data name="Contribute_RepoDesc.Text" xml:space="preserve">
+    <value>为项目加星标、查看代码，或提交 Pull Request。</value>
+  </data>
+  <data name="About_Description.Text" xml:space="preserve">
+    <value>一款轻量、现代的 Windows 音乐记录工具，支持 Last.fm 和 ListenBrainz，基于 WinUI 3 与 Fluent Design 构建。</value>
+  </data>
+  <data name="About_SectionAppInfo.Text" xml:space="preserve">
+    <value>应用信息</value>
+  </data>
+  <data name="About_AppVersion.Text" xml:space="preserve">
+    <value>应用版本</value>
+  </data>
+  <data name="About_CheckNowButton.Content" xml:space="preserve">
+    <value>立即检查</value>
+  </data>
+  <data name="About_UpdateNowButton.Content" xml:space="preserve">
+    <value>立即更新</value>
+  </data>
+  <data name="About_InstallMethod.Text" xml:space="preserve">
+    <value>安装方式</value>
+  </data>
+  <data name="About_InstallStore" xml:space="preserve">
+    <value>Microsoft Store</value>
+  </data>
+  <data name="About_InstallStandalone" xml:space="preserve">
+    <value>独立版 (GitHub)</value>
+  </data>
+  <data name="About_Logs.Text" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="About_OpenLogs.Text" xml:space="preserve">
+    <value>打开日志</value>
+  </data>
+  <data name="About_SectionDeveloper.Text" xml:space="preserve">
+    <value>开发者与项目</value>
+  </data>
+  <data name="About_Developer.Text" xml:space="preserve">
+    <value>开发者</value>
+  </data>
+  <data name="About_Contact.Text" xml:space="preserve">
+    <value>联系与持续支持</value>
+  </data>
+  <data name="About_Repository.Text" xml:space="preserve">
+    <value>代码仓库</value>
+  </data>
+  <data name="About_ReportIssue.Text" xml:space="preserve">
+    <value>报告问题</value>
+  </data>
+  <data name="About_ReportIssueLink.Content" xml:space="preserve">
+    <value>GitHub Issues</value>
+  </data>
+  <data name="About_License.Text" xml:space="preserve">
+    <value>许可证</value>
+  </data>
+  <data name="About_LicenseValue.Text" xml:space="preserve">
+    <value>GPL-3.0 许可证</value>
+  </data>
+  <data name="About_OpenLicenses.Text" xml:space="preserve">
+    <value>开源许可证</value>
+  </data>
+  <data name="About_SectionDiagnostics.Text" xml:space="preserve">
+    <value>系统诊断</value>
+  </data>
+  <data name="About_OsVersion.Text" xml:space="preserve">
+    <value>操作系统版本</value>
+  </data>
+  <data name="About_Architecture.Text" xml:space="preserve">
+    <value>架构</value>
+  </data>
+  <data name="About_DotNetFramework.Text" xml:space="preserve">
+    <value>.NET 运行时</value>
+  </data>
+  <data name="About_WindowsAppSdk.Text" xml:space="preserve">
+    <value>Windows App SDK</value>
+  </data>
+  <data name="About_CopySystemInfo.Text" xml:space="preserve">
+    <value>复制系统信息（用于问题报告）</value>
+  </data>
+  <data name="About_ArchitectureValue" xml:space="preserve">
+    <value>{0} (进程: {1})</value>
+  </data>
+  <data name="About_CheckNowText" xml:space="preserve">
+    <value>立即检查</value>
+  </data>
+  <data name="About_Checking" xml:space="preserve">
+    <value>正在检查...</value>
+  </data>
+  <data name="About_Copied" xml:space="preserve">
+    <value>已复制到剪贴板！</value>
+  </data>
+  <data name="About_CopySystemInfoText" xml:space="preserve">
+    <value>复制系统信息（用于问题报告）</value>
+  </data>
+  <data name="Licenses_Title.Text" xml:space="preserve">
+    <value>开源许可证</value>
+  </data>
+  <data name="Licenses_Subtitle.Text" xml:space="preserve">
+    <value>Fluent Scrobbler 使用的第三方开源库与组件。</value>
+  </data>
+</root>
