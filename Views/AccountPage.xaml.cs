@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Windows.Storage.Pickers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using FluentScrobbler.Services;
@@ -261,6 +262,8 @@ namespace FluentScrobbler.Views
                 AccountSubtitleText.Text = LocalizationService.Format("Account_ConnectedTo", string.Join(" • ", connectedNames));
                 AccountDetailsText.Visibility = Visibility.Collapsed;
                 EditDisplayNameButton.Visibility = Visibility.Visible;
+                EditDisplayNameButton.Opacity = 0;
+                EditDisplayNameButton.IsHitTestVisible = false;
 
                 UserAvatarPicture.DisplayName = AccountTitleText.Text;
                 _ = LoadOrFetchUserAvatarAsync();
@@ -277,6 +280,8 @@ namespace FluentScrobbler.Views
                 AccountSubtitleText.Text = LocalizationService.GetString("Account_NotConnectedText");
                 AccountDetailsText.Visibility = Visibility.Collapsed;
                 EditDisplayNameButton.Visibility = Visibility.Collapsed;
+                EditDisplayNameButton.Opacity = 0;
+                EditDisplayNameButton.IsHitTestVisible = false;
 
                 UserAvatarPicture.ProfilePicture = null;
                 UserAvatarPicture.DisplayName = string.Empty;
@@ -310,6 +315,19 @@ namespace FluentScrobbler.Views
             }
 
             return Task.CompletedTask;
+        }
+
+        private void DisplayNameArea_PointerEntered(object sender, PointerRoutedEventArgs e)
+        {
+            if (EditDisplayNameButton.Visibility != Visibility.Visible) return;
+            EditDisplayNameButton.Opacity = 1;
+            EditDisplayNameButton.IsHitTestVisible = true;
+        }
+
+        private void DisplayNameArea_PointerExited(object sender, PointerRoutedEventArgs e)
+        {
+            EditDisplayNameButton.Opacity = 0;
+            EditDisplayNameButton.IsHitTestVisible = false;
         }
 
         private async Task LoadOrFetchUserAvatarAsync()

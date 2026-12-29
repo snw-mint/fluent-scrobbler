@@ -31,7 +31,11 @@
                                    VerticalAlignment="Center" />
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" Margin="0,0,16,0">
-                        <StackPanel Orientation="Horizontal" Spacing="2">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="2"
+                                    Background="Transparent"
+                                    PointerEntered="DisplayNameArea_PointerEntered"
+                                    PointerExited="DisplayNameArea_PointerExited">
                             <TextBlock x:Name="AccountTitleText" x:Uid="Account_ConnectTitle" Text="Connect an Account" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             <Button x:Name="EditDisplayNameButton"
                                     x:Uid="Account_EditDisplayNameButton"
@@ -40,6 +44,8 @@
                                     Margin="0,0,0,2"
                                     VerticalAlignment="Bottom"
                                     Visibility="Collapsed"
+                                    Opacity="0"
+                                    IsHitTestVisible="False"
                                     Click="EditDisplayNameButton_Click"
                                     ToolTipService.ToolTip="Edit display name">
                                 <ic:SymbolIcon Symbol="Edit" FontSize="15" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
