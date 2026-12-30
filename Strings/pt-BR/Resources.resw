@@ -181,8 +181,20 @@
   <data name="TrayFlyout_LikeTrack.Text" xml:space="preserve">
     <value>Curtir faixa</value>
   </data>
+  <data name="TrayFlyout_LikeTrackText" xml:space="preserve">
+    <value>Curtir faixa</value>
+  </data>
+  <data name="TrayFlyout_UnlikeTrackText" xml:space="preserve">
+    <value>Descurtir faixa</value>
+  </data>
   <data name="TrayFlyout_IgnoreTrack.Text" xml:space="preserve">
     <value>Ignorar faixa</value>
+  </data>
+  <data name="TrayFlyout_IgnoreTrackText" xml:space="preserve">
+    <value>Ignorar faixa</value>
+  </data>
+  <data name="TrayFlyout_UnignoreTrackText" xml:space="preserve">
+    <value>Desfazer ignorar</value>
   </data>
   <data name="TrayFlyout_BlockTrack.Text" xml:space="preserve">
     <value>Bloquear faixa</value>

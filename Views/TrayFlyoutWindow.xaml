@@ -21,18 +21,27 @@
                         <SolidColorBrush x:Key="FlyoutDividerBrush" Color="#12FFFFFF" />
                         <SolidColorBrush x:Key="FlyoutBodyBackgroundBrush" Color="Transparent" />
                         <SolidColorBrush x:Key="FlyoutFooterBackgroundBrush" Color="#1E000000" />
+                        <SolidColorBrush x:Key="FlyoutStatusIgnoredBrush" Color="#F2C94C" />
+                        <SolidColorBrush x:Key="FlyoutStatusBlockedBrush" Color="#F15B6C" />
+                        <SolidColorBrush x:Key="FlyoutStatusSentBrush" Color="#4CD964" />
                     </ResourceDictionary>
                     <ResourceDictionary x:Key="Dark">
                         <SolidColorBrush x:Key="FlyoutOuterBorderBrush" Color="#15FFFFFF" />
                         <SolidColorBrush x:Key="FlyoutDividerBrush" Color="#12FFFFFF" />
                         <SolidColorBrush x:Key="FlyoutBodyBackgroundBrush" Color="Transparent" />
                         <SolidColorBrush x:Key="FlyoutFooterBackgroundBrush" Color="#1E000000" />
+                        <SolidColorBrush x:Key="FlyoutStatusIgnoredBrush" Color="#F2C94C" />
+                        <SolidColorBrush x:Key="FlyoutStatusBlockedBrush" Color="#F15B6C" />
+                        <SolidColorBrush x:Key="FlyoutStatusSentBrush" Color="#4CD964" />
                     </ResourceDictionary>
                     <ResourceDictionary x:Key="Light">
                         <SolidColorBrush x:Key="FlyoutOuterBorderBrush" Color="#0F000000" />
                         <SolidColorBrush x:Key="FlyoutDividerBrush" Color="#0F000000" />
                         <SolidColorBrush x:Key="FlyoutBodyBackgroundBrush" Color="Transparent" />
                         <SolidColorBrush x:Key="FlyoutFooterBackgroundBrush" Color="#08000000" />
+                        <SolidColorBrush x:Key="FlyoutStatusIgnoredBrush" Color="#D49B00" />
+                        <SolidColorBrush x:Key="FlyoutStatusBlockedBrush" Color="#E35D6A" />
+                        <SolidColorBrush x:Key="FlyoutStatusSentBrush" Color="#34A853" />
                     </ResourceDictionary>
                 </ResourceDictionary.ThemeDictionaries>
             </ResourceDictionary>
@@ -87,6 +96,7 @@
                                    Text="Listening"
                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                    FontSize="11"
+                                   Margin="0,6,0,0"
                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                    TextTrimming="CharacterEllipsis"
                                    MaxLines="1" />
@@ -111,7 +121,8 @@
                                                    FontSize="15"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    VerticalAlignment="Center" />
-                                    <TextBlock x:Uid="TrayFlyout_LikeTrack"
+                                    <TextBlock x:Name="LikeTrackText"
+                                               x:Uid="TrayFlyout_LikeTrack"
                                                Text="Like track"
                                                Style="{ThemeResource BodyTextBlockStyle}"
                                                FontSize="12.5"
@@ -133,7 +144,8 @@
                                                    FontSize="15"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    VerticalAlignment="Center" />
-                                    <TextBlock x:Uid="TrayFlyout_IgnoreTrack"
+                                    <TextBlock x:Name="IgnoreTrackText"
+                                               x:Uid="TrayFlyout_IgnoreTrack"
                                                Text="Ignore track"
                                                Style="{ThemeResource BodyTextBlockStyle}"
                                                FontSize="12.5"

@@ -131,6 +131,7 @@ namespace FluentScrobbler.Views
         private DateTimeOffset _lastToggleTime = DateTimeOffset.MinValue;
         private bool _isClosing;
         private bool _isLiking;
+        private bool _anchorBottom = true;
         private string _lastRemoteLoveCheckKey = string.Empty;
         private ScrobbleStatus _lastScrobbleStatus = ScrobbleStatus.Idle;
 
@@ -248,6 +249,7 @@ namespace FluentScrobbler.Views
                 root.RequestedTheme = targetTheme;
             }
             UpdateAcrylicTheme(targetTheme);
+            RefreshTrackData();
         }
 
         private void SubscribeEvents()
@@ -302,7 +304,7 @@ namespace FluentScrobbler.Views
                     string.Equals(current.Track, e.Track, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(current.Artist, e.Artist, StringComparison.OrdinalIgnoreCase))
                 {
-                    HeartUiHelper.SetHeartVisual(LikeTrackIcon, e.IsLoved);
+                    UpdateLikeActionVisual(e.IsLoved);
                 }
             });
         }
@@ -327,6 +329,7 @@ namespace FluentScrobbler.Views
             if (current != null && !string.IsNullOrWhiteSpace(current.Track))
             {
                 ActionsContainer.Visibility = Visibility.Visible;
+                StatusText.Visibility = Visibility.Visible;
                 SetTrackTitle(current.Track);
                 ArtistNameText.Text = !string.IsNullOrWhiteSpace(current.Artist)
                     ? current.Artist
@@ -336,7 +339,7 @@ namespace FluentScrobbler.Views
                 bool canLike = isLbLoggedIn || _libreFmService.IsLoggedIn();
                 LikeTrackButton.Visibility = canLike ? Visibility.Visible : Visibility.Collapsed;
                 bool isLoved = LocalHistoryService.Instance.GetCachedLove(current.Track, current.Artist ?? string.Empty);
-                HeartUiHelper.SetHeartVisual(LikeTrackIcon, isLoved);
+                UpdateLikeActionVisual(isLoved);
                 if (isLbLoggedIn && !string.IsNullOrWhiteSpace(current.Artist))
                 {
                     string loveKey = $"{current.Artist}|{current.Track}";
@@ -347,12 +350,17 @@ namespace FluentScrobbler.Views
                     }
                 }
                 IgnoreUiHelper.SetIgnoreVisual(IgnoreTrackButton, IgnoreTrackIcon, null, null, isIgnored, hasScrobbled, isBlocked);
+                IgnoreTrackText.Text = LocalizationService.GetString(isIgnored ? "TrayFlyout_UnignoreTrackText" : "TrayFlyout_IgnoreTrackText");
+                if (isIgnored && !isBlocked && !hasScrobbled)
+                {
+                    IgnoreTrackIcon.Foreground = GetFlyoutThemeBrush("FlyoutStatusIgnoredBrush");
+                }
 
                 bool isTrackBlocked = BlockedRulesService.Instance.IsTrackBlocked(current.Track);
                 if (isTrackBlocked)
                 {
                     BlockTrackText.Text = LocalizationService.GetString("Scrobbles_UnblockTrack");
-                    BlockTrackIcon.Foreground = IgnoreUiHelper.IgnoreRedBrush;
+                    BlockTrackIcon.Foreground = GetFlyoutThemeBrush("FlyoutStatusBlockedBrush");
                 }
                 else
                 {
@@ -363,12 +371,12 @@ namespace FluentScrobbler.Views
                 if (isBlocked || _lastScrobbleStatus == ScrobbleStatus.Blocked)
                 {
                     StatusText.Text = LocalizationService.GetString("Status_Blocked");
-                    StatusText.Foreground = IgnoreUiHelper.IgnoreRedBrush;
+                    StatusText.Foreground = GetFlyoutThemeBrush("FlyoutStatusBlockedBrush");
                 }
                 else if (isIgnored)
                 {
                     StatusText.Text = LocalizationService.GetString("Status_Ignored");
-                    StatusText.Foreground = IgnoreUiHelper.IgnoreRedBrush;
+                    StatusText.Foreground = GetFlyoutThemeBrush("FlyoutStatusIgnoredBrush");
                 }
                 else if (OfflineCacheWorker.Instance.OfflineMode)
                 {
@@ -378,12 +386,12 @@ namespace FluentScrobbler.Views
                 else if (hasScrobbled || _lastScrobbleStatus == ScrobbleStatus.Sent)
                 {
                     StatusText.Text = LocalizationService.GetString("Status_Sent");
-                    ApplySecondaryStatusBrush();
+                    StatusText.Foreground = GetFlyoutThemeBrush("FlyoutStatusSentBrush");
                 }
                 else if (_lastScrobbleStatus == ScrobbleStatus.Error)
                 {
                     StatusText.Text = LocalizationService.GetString("Status_Error");
-                    StatusText.Foreground = IgnoreUiHelper.IgnoreRedBrush;
+                    StatusText.Foreground = GetFlyoutThemeBrush("FlyoutStatusBlockedBrush");
                 }
                 else
                 {
@@ -395,24 +403,14 @@ namespace FluentScrobbler.Views
             {
                 _lastRemoteLoveCheckKey = string.Empty;
                 ActionsContainer.Visibility = Visibility.Collapsed;
+                StatusText.Visibility = Visibility.Collapsed;
                 SetTrackTitle(LocalizationService.GetString("TrayFlyout_NoTrack"));
                 ArtistNameText.Text = "Fluent Scrobbler";
-
-                if (OfflineCacheWorker.Instance.OfflineMode)
-                {
-                    StatusText.Text = LocalizationService.GetString("Status_Offline");
-                    ApplySecondaryStatusBrush();
-                }
-                else
-                {
-                    StatusText.Text = LocalizationService.GetString("Status_Idle");
-                    ApplySecondaryStatusBrush();
-                }
             }
 
             if (this.AppWindow.IsVisible)
             {
-                UpdatePositionAndSize();
+                UpdatePositionAndSize(repositionToCursor: false);
             }
         }
 
@@ -428,9 +426,31 @@ namespace FluentScrobbler.Views
                     string.Equals(current.Track, track, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(current.Artist, artist, StringComparison.OrdinalIgnoreCase))
                 {
-                    HeartUiHelper.SetHeartVisual(LikeTrackIcon, remoteLoved.Value);
+                    UpdateLikeActionVisual(remoteLoved.Value);
                 }
             });
+        }
+
+        private void UpdateLikeActionVisual(bool isLoved)
+        {
+            HeartUiHelper.SetHeartVisual(LikeTrackIcon, isLoved);
+            LikeTrackText.Text = LocalizationService.GetString(isLoved ? "TrayFlyout_UnlikeTrackText" : "TrayFlyout_LikeTrackText");
+        }
+
+        private Brush GetFlyoutThemeBrush(string key)
+        {
+            ElementTheme effectiveTheme = RootGrid.RequestedTheme != ElementTheme.Default
+                ? RootGrid.RequestedTheme
+                : RootGrid.ActualTheme;
+            string themeKey = effectiveTheme == ElementTheme.Light ? "Light" : "Dark";
+            if (RootGrid.Resources.ThemeDictionaries.TryGetValue(themeKey, out var dictObj) &&
+                dictObj is ResourceDictionary dict &&
+                dict.TryGetValue(key, out var brushObj) &&
+                brushObj is Brush brush)
+            {
+                return brush;
+            }
+            return IgnoreUiHelper.IgnoreRedBrush;
         }
 
         private void ApplySecondaryStatusBrush()
@@ -547,7 +567,7 @@ namespace FluentScrobbler.Views
             }
 
             RefreshTrackData();
-            UpdatePositionAndSize();
+            UpdatePositionAndSize(repositionToCursor: true);
 
             var visual = ElementCompositionPreview.GetElementVisual(FlyoutContainer);
             visual.Opacity = 0f;
@@ -562,7 +582,7 @@ namespace FluentScrobbler.Views
             UpdateMarquee();
         }
 
-        private void UpdatePositionAndSize()
+        private void UpdatePositionAndSize(bool repositionToCursor = true)
         {
             uint dpi = GetDpiForWindow(_hWnd);
             double scale = dpi > 0 ? dpi / 96.0 : 1.0;
@@ -581,6 +601,34 @@ namespace FluentScrobbler.Views
             int widthPx = (int)Math.Round(FlyoutWidthDip * scale);
             int heightPx = (int)Math.Round(heightDip * scale);
             int marginPx = (int)Math.Round(ScreenMarginDip * scale);
+
+            if (!repositionToCursor)
+            {
+                var currentPos = this.AppWindow.Position;
+                var currentSize = this.AppWindow.Size;
+                if (currentSize.Width == widthPx && currentSize.Height == heightPx)
+                {
+                    return;
+                }
+
+                int keptX = currentPos.X;
+                int keptY = _anchorBottom
+                    ? currentPos.Y + currentSize.Height - heightPx
+                    : currentPos.Y;
+
+                IntPtr currentMonitor = MonitorFromPoint(new POINT { X = keptX + (widthPx / 2), Y = keptY + (heightPx / 2) }, MONITOR_DEFAULTTONEAREST);
+                var currentMi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+                if (GetMonitorInfo(currentMonitor, ref currentMi))
+                {
+                    RECT work = currentMi.rcWork;
+                    keptX = Math.Clamp(keptX, work.Left + marginPx, Math.Max(work.Left + marginPx, work.Right - widthPx - marginPx));
+                    keptY = Math.Clamp(keptY, work.Top + marginPx, Math.Max(work.Top + marginPx, work.Bottom - heightPx - marginPx));
+                }
+
+                this.AppWindow.MoveAndResize(new RectInt32(keptX, keptY, widthPx, heightPx));
+                return;
+            }
+
             int trayZoneThresholdPx = (int)Math.Round(240 * scale);
 
             GetCursorPos(out POINT cursor);
@@ -589,6 +637,7 @@ namespace FluentScrobbler.Views
             var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
             int targetX = cursor.X - (widthPx / 2);
             int targetY = cursor.Y - heightPx - marginPx;
+            _anchorBottom = true;
 
             if (GetMonitorInfo(hMonitor, ref mi))
             {
@@ -605,6 +654,7 @@ namespace FluentScrobbler.Views
 
                 if (work.Top > mon.Top)
                 {
+                    _anchorBottom = false;
                     targetX = (cursorNearTrayEdge && cursorOnTraySideHorizontally)
                         ? Math.Clamp(cursor.X - (widthPx / 2), work.Left + marginPx, work.Right - widthPx - marginPx)
                         : work.Right - widthPx - marginPx;
@@ -750,7 +800,7 @@ namespace FluentScrobbler.Views
             if (_isLiking) return;
 
             bool willBeLoved = LikeTrackIcon.IconVariant != IconVariant.Filled;
-            HeartUiHelper.SetHeartVisual(LikeTrackIcon, willBeLoved);
+            UpdateLikeActionVisual(willBeLoved);
             HeartUiHelper.AnimateHeartPop(LikeTrackIcon);
 
             var current = ScrobblerBackgroundService.Instance.CurrentTrack;

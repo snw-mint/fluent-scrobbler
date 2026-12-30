@@ -181,8 +181,20 @@
   <data name="TrayFlyout_LikeTrack.Text" xml:space="preserve">
     <value>喜欢曲目</value>
   </data>
+  <data name="TrayFlyout_LikeTrackText" xml:space="preserve">
+    <value>喜欢曲目</value>
+  </data>
+  <data name="TrayFlyout_UnlikeTrackText" xml:space="preserve">
+    <value>取消喜欢</value>
+  </data>
   <data name="TrayFlyout_IgnoreTrack.Text" xml:space="preserve">
     <value>忽略曲目</value>
+  </data>
+  <data name="TrayFlyout_IgnoreTrackText" xml:space="preserve">
+    <value>忽略曲目</value>
+  </data>
+  <data name="TrayFlyout_UnignoreTrackText" xml:space="preserve">
+    <value>取消忽略</value>
   </data>
   <data name="TrayFlyout_BlockTrack.Text" xml:space="preserve">
     <value>屏蔽曲目</value>

@@ -181,8 +181,20 @@
   <data name="TrayFlyout_LikeTrack.Text" xml:space="preserve">
     <value>Like track</value>
   </data>
+  <data name="TrayFlyout_LikeTrackText" xml:space="preserve">
+    <value>Like track</value>
+  </data>
+  <data name="TrayFlyout_UnlikeTrackText" xml:space="preserve">
+    <value>Unlike track</value>
+  </data>
   <data name="TrayFlyout_IgnoreTrack.Text" xml:space="preserve">
     <value>Ignore track</value>
+  </data>
+  <data name="TrayFlyout_IgnoreTrackText" xml:space="preserve">
+    <value>Ignore track</value>
+  </data>
+  <data name="TrayFlyout_UnignoreTrackText" xml:space="preserve">
+    <value>Unignore track</value>
   </data>
   <data name="TrayFlyout_BlockTrack.Text" xml:space="preserve">
     <value>Block track</value>
