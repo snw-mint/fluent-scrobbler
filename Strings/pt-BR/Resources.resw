@@ -464,7 +464,7 @@
     <value>Erro de autenticação</value>
   </data>
   <data name="Home_AuthErrorMessage" xml:space="preserve">
-    <value>Não foi possível enviar os scrobbles. Sua sessão do Last.fm pode ter expirado. Autentique sua conta novamente.</value>
+    <value>Não foi possível enviar os scrobbles. Sua sessão em um dos serviços conectados pode ter expirado. Autentique sua conta novamente.</value>
   </data>
   <data name="Home_GoToAccount" xml:space="preserve">
     <value>Ir para Conta</value>
@@ -578,7 +578,7 @@
     <value>Editar scrobble</value>
   </data>
   <data name="Scrobbles_EditFutureOnlyHint" xml:space="preserve">
-    <value>Aplica apenas a scrobbles futuros. Scrobbles já enviados ao Last.fm e ListenBrainz não podem ser editados.</value>
+    <value>Aplica apenas a scrobbles futuros. Scrobbles já enviados aos serviços conectados não podem ser editados.</value>
   </data>
   <data name="Scrobbles_EditFieldTrack" xml:space="preserve">
     <value>Faixa</value>
@@ -653,7 +653,7 @@
     <value>Limite máximo de tempo para enviar um scrobble, mesmo em faixas mais longas.</value>
   </data>
   <data name="Settings_MaxWaitWarning.Message" xml:space="preserve">
-    <value>Fazer scrobble rápido demais pode fazer o Last.fm limitar temporariamente sua conta, salvando as faixas na fila offline.</value>
+    <value>Fazer scrobble rápido demais pode fazer os serviços conectados limitarem temporariamente sua conta, salvando as faixas na fila offline.</value>
   </data>
   <data name="Settings_SectionFiltering.Text" xml:space="preserve">
     <value>Filtragem de fontes e faixas</value>
@@ -845,7 +845,7 @@
     <value>Limpar cache offline</value>
   </data>
   <data name="Account_ClearCacheDesc.Text" xml:space="preserve">
-    <value>Remove permanentemente todos os scrobbles salvos localmente sem enviá-los ao Last.fm.</value>
+    <value>Remove permanentemente todos os scrobbles salvos localmente sem enviá-los aos serviços conectados.</value>
   </data>
   <data name="Account_ClearCacheButton.Content" xml:space="preserve">
     <value>Limpar cache</value>
@@ -1104,7 +1104,7 @@
     <value>Dê uma estrela, explore o código ou envie um Pull Request.</value>
   </data>
   <data name="About_Description.Text" xml:space="preserve">
-    <value>Um scrobbler leve e moderno para Windows, Last.fm e ListenBrainz, feito com WinUI 3 e Fluent Design.</value>
+    <value>Um scrobbler leve e moderno para Windows compatível com seus serviços conectados, feito com WinUI 3 e Fluent Design.</value>
   </data>
   <data name="About_SectionAppInfo.Text" xml:space="preserve">
     <value>Informações do aplicativo</value>

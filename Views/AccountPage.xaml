@@ -125,7 +125,7 @@
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
                             <TextBlock x:Uid="Account_ClearCacheTitle" Text="Clear Offline Cache" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock x:Uid="Account_ClearCacheDesc" Text="Permanently remove all locally cached scrobbles without submitting them to Last.fm." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="Account_ClearCacheDesc" Text="Permanently remove all locally cached scrobbles without submitting them to connected services." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <Button x:Name="ClearCacheButton" x:Uid="Account_ClearCacheButton" Grid.Column="2" Content="Clear Cache" VerticalAlignment="Center" IsEnabled="False" Click="ClearCacheButton_Click" />

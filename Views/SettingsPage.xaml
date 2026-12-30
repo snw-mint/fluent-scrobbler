@@ -155,7 +155,7 @@
                                  IsOpen="False"
                                  Visibility="Collapsed"
                                  IsClosable="False"
-                                 Message="Scrobbling tracks too quickly might cause Last.fm to temporarily throttle your account, saving unsubmitted tracks to your offline queue." />
+                                 Message="Scrobbling tracks too quickly might cause connected services to temporarily throttle your account, saving unsubmitted tracks to your offline queue." />
                     </StackPanel>
                 </Border>
             </StackPanel>

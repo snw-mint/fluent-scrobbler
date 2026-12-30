@@ -464,7 +464,7 @@
     <value>认证出错</value>
   </data>
   <data name="Home_AuthErrorMessage" xml:space="preserve">
-    <value>无法提交记录。你的 Last.fm 会话可能已过期，请重新认证账户。</value>
+    <value>无法提交记录。你在已连接服务中的会话可能已过期，请重新认证账户。</value>
   </data>
   <data name="Home_GoToAccount" xml:space="preserve">
     <value>前往账户</value>
@@ -578,7 +578,7 @@
     <value>编辑记录</value>
   </data>
   <data name="Scrobbles_EditFutureOnlyHint" xml:space="preserve">
-    <value>仅对后续记录生效。Last.fm 和 ListenBrainz 上的已有记录无法编辑。</value>
+    <value>仅对后续记录生效。已发送到已连接服务的历史记录无法编辑。</value>
   </data>
   <data name="Scrobbles_EditFieldTrack" xml:space="preserve">
     <value>曲目</value>
@@ -653,7 +653,7 @@
     <value>提交记录的时间上限，长曲目同样适用。</value>
   </data>
   <data name="Settings_MaxWaitWarning.Message" xml:space="preserve">
-    <value>过快记录曲目可能导致 Last.fm 临时限流你的账户，未提交的曲目会保存到离线队列。</value>
+    <value>过快记录曲目可能会导致已连接服务临时限流你的账户，未提交的曲目会保存到离线队列。</value>
   </data>
   <data name="Settings_SectionFiltering.Text" xml:space="preserve">
     <value>来源与曲目筛选</value>
@@ -845,7 +845,7 @@
     <value>清除离线缓存</value>
   </data>
   <data name="Account_ClearCacheDesc.Text" xml:space="preserve">
-    <value>永久移除所有本地缓存的记录，且不会提交至 Last.fm。</value>
+    <value>永久移除所有本地缓存的记录，且不会提交至已连接的服务。</value>
   </data>
   <data name="Account_ClearCacheButton.Content" xml:space="preserve">
     <value>清除缓存</value>
@@ -1103,7 +1103,7 @@
     <value>为项目加星标、查看代码，或提交 Pull Request。</value>
   </data>
   <data name="About_Description.Text" xml:space="preserve">
-    <value>一款轻量、现代的 Windows 音乐记录工具，支持 Last.fm 和 ListenBrainz，基于 WinUI 3 与 Fluent Design 构建。</value>
+    <value>一款轻量、现代的 Windows 音乐记录工具，支持你的已连接服务，基于 WinUI 3 与 Fluent Design 构建。</value>
   </data>
   <data name="About_SectionAppInfo.Text" xml:space="preserve">
     <value>应用信息</value>

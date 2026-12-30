@@ -464,7 +464,7 @@
     <value>Authentication Error</value>
   </data>
   <data name="Home_AuthErrorMessage" xml:space="preserve">
-    <value>Unable to submit scrobbles. Your Last.fm session may have expired. Please re-authenticate your account.</value>
+    <value>Unable to submit scrobbles. Your session on one of the connected services may have expired. Please re-authenticate your account.</value>
   </data>
   <data name="Home_GoToAccount" xml:space="preserve">
     <value>Go to Account</value>
@@ -578,7 +578,7 @@
     <value>Edit Scrobble</value>
   </data>
   <data name="Scrobbles_EditFutureOnlyHint" xml:space="preserve">
-    <value>Applies to future scrobbles only. Past scrobbles on Last.fm and ListenBrainz cannot be edited.</value>
+    <value>Applies to future scrobbles only. Past scrobbles on connected services cannot be edited.</value>
   </data>
   <data name="Scrobbles_EditFieldTrack" xml:space="preserve">
     <value>Track</value>
@@ -653,7 +653,7 @@
     <value>Upper time limit to submit a scrobble, even on longer tracks.</value>
   </data>
   <data name="Settings_MaxWaitWarning.Message" xml:space="preserve">
-    <value>Scrobbling tracks too quickly might cause Last.fm to temporarily throttle your account, saving unsubmitted tracks to your offline queue.</value>
+    <value>Scrobbling tracks too quickly might cause connected services to temporarily throttle your account, saving unsubmitted tracks to your offline queue.</value>
   </data>
   <data name="Settings_SectionFiltering.Text" xml:space="preserve">
     <value>Source &amp; Track Filtering</value>
@@ -845,7 +845,7 @@
     <value>Clear Offline Cache</value>
   </data>
   <data name="Account_ClearCacheDesc.Text" xml:space="preserve">
-    <value>Permanently remove all locally cached scrobbles without submitting them to Last.fm.</value>
+    <value>Permanently remove all locally cached scrobbles without submitting them to connected services.</value>
   </data>
   <data name="Account_ClearCacheButton.Content" xml:space="preserve">
     <value>Clear Cache</value>
@@ -1104,7 +1104,7 @@
     <value>Star the project, inspect the code, or submit a Pull Request.</value>
   </data>
   <data name="About_Description.Text" xml:space="preserve">
-    <value>A lightweight, modern Windows scrobbler for Last.fm and ListenBrainz built with WinUI 3 and Fluent Design.</value>
+    <value>A lightweight, modern Windows scrobbler for your connected services, built with WinUI 3 and Fluent Design.</value>
   </data>
   <data name="About_SectionAppInfo.Text" xml:space="preserve">
     <value>Application Info</value>
