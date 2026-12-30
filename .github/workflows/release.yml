@@ -19,8 +19,8 @@ jobs:
       - name: Validate Secrets
         shell: pwsh
         run: |
-          if ([string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_KEY }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_SECRET }}")) {
-            Write-Error "LASTFM_API_KEY and LASTFM_API_SECRET are required and must not be empty."
+          if ([string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_KEY }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_SECRET }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LIBREFM_API_KEY }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LIBREFM_API_SECRET }}")) {
+            Write-Error "LASTFM_API_KEY, LASTFM_API_SECRET, LIBREFM_API_KEY, and LIBREFM_API_SECRET are required and must not be empty."
             exit 1
           }
 
@@ -33,6 +33,7 @@ jobs:
         run: choco install innosetup -y
 
       - name: Build and Package Installers (.exe)
+        shell: pwsh
         run: |
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
           $targets = @(
@@ -49,6 +50,10 @@ jobs:
             )
             $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           }
+          if (-not $iscc) {
+            Write-Error "ISCC.exe (Inno Setup) not found."
+            exit 1
+          }
 
           foreach ($t in $targets) {
             $rid = $t.Rid
@@ -62,9 +67,13 @@ jobs:
               -p:DebugSymbols=false `
               -p:LastFmApiKey="${{ secrets.LASTFM_API_KEY }}" `
               -p:LastFmApiSecret="${{ secrets.LASTFM_API_SECRET }}" `
+              -p:LibreFmApiKey="${{ secrets.LIBREFM_API_KEY }}" `
+              -p:LibreFmApiSecret="${{ secrets.LIBREFM_API_SECRET }}" `
               -o $outDir
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
             & $iscc /DMyAppVersion="$version" /DAppArch="$arch" /DSourceDir="$outDir" installer.iss
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
       - name: Create GitHub Release
@@ -86,8 +95,8 @@ jobs:
       - name: Validate Secrets
         shell: pwsh
         run: |
-          if ([string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_KEY }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_SECRET }}")) {
-            Write-Error "LASTFM_API_KEY and LASTFM_API_SECRET are required and must not be empty."
+          if ([string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_KEY }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LASTFM_API_SECRET }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LIBREFM_API_KEY }}") -or [string]::IsNullOrWhiteSpace("${{ secrets.LIBREFM_API_SECRET }}")) {
+            Write-Error "LASTFM_API_KEY, LASTFM_API_SECRET, LIBREFM_API_KEY, and LIBREFM_API_SECRET are required and must not be empty."
             exit 1
           }
 
@@ -119,7 +128,9 @@ jobs:
               /p:AppxBundle=Never `
               /p:AppxSymbolPackageEnabled=false `
               /p:LastFmApiKey="${{ secrets.LASTFM_API_KEY }}" `
-              /p:LastFmApiSecret="${{ secrets.LASTFM_API_SECRET }}"
+              /p:LastFmApiSecret="${{ secrets.LASTFM_API_SECRET }}" `
+              /p:LibreFmApiKey="${{ secrets.LIBREFM_API_KEY }}" `
+              /p:LibreFmApiSecret="${{ secrets.LIBREFM_API_SECRET }}"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
