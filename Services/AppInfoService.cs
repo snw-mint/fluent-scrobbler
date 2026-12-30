@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Windows.ApplicationModel;
 
 namespace FluentScrobbler.Services
@@ -86,6 +87,20 @@ namespace FluentScrobbler.Services
 
         public static string FormattedVersion => $"v{Version}";
 
+        public static string OsVersion
+        {
+            get
+            {
+                var version = Environment.OSVersion.Version;
+                if (version.Major == 10)
+                {
+                    string windowsName = version.Build >= 22000 ? "Windows 11" : "Windows 10";
+                    return $"{windowsName} (build {version.Build})";
+                }
+                return RuntimeInformation.OSDescription;
+            }
+        }
+
         public static string WindowsAppSdkVersion
         {
             get
@@ -101,7 +116,12 @@ namespace FluentScrobbler.Services
                 catch
                 {
                 }
-                return "Unknown";
+
+                var attr = Assembly.GetExecutingAssembly()
+                    .GetCustomAttributes<AssemblyMetadataAttribute>()
+                    .FirstOrDefault(a => a.Key == "WindowsAppSdkVersion");
+
+                return !string.IsNullOrWhiteSpace(attr?.Value) ? attr.Value : "Unknown";
             }
         }
     }

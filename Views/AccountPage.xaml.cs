@@ -343,7 +343,7 @@ namespace FluentScrobbler.Views
                 }
 
                 string seed = Guid.NewGuid().ToString("N");
-                string url = $"https://api.dicebear.com/11.x/shape-grid/png?seed={seed}&size=160";
+                string url = $"https://api.dicebear.com/11.x/glyphs/png?seed={seed}&size=160";
                 using var response = await _avatarHttpClient.GetAsync(url);
                 if (!response.IsSuccessStatusCode) return;
 

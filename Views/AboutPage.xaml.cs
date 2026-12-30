@@ -22,7 +22,7 @@ namespace FluentScrobbler.Views
         {
             AppVersionText.Text = AppInfoService.FormattedVersion;
             InstallMethodText.Text = LocalizationService.GetString(AppInfoService.IsPackaged ? "About_InstallStore" : "About_InstallStandalone");
-            OsVersionText.Text = RuntimeInformation.OSDescription;
+            OsVersionText.Text = AppInfoService.OsVersion;
             ArchitectureText.Text = LocalizationService.Format("About_ArchitectureValue", RuntimeInformation.OSArchitecture, RuntimeInformation.ProcessArchitecture);
             RuntimeVersionText.Text = RuntimeInformation.FrameworkDescription;
             WindowsAppSdkText.Text = AppInfoService.WindowsAppSdkVersion;
@@ -102,7 +102,7 @@ namespace FluentScrobbler.Views
             string installMethod = AppInfoService.IsPackaged ? "Microsoft Store" : "Standalone (GitHub)";
             string info = $"- App: Fluent Scrobbler {AppInfoService.FormattedVersion}\n" +
                           $"- Installation: {installMethod}\n" +
-                          $"- OS: {RuntimeInformation.OSDescription}\n" +
+                          $"- OS: {AppInfoService.OsVersion}\n" +
                           $"- Architecture: {RuntimeInformation.OSArchitecture} (Process: {RuntimeInformation.ProcessArchitecture})\n" +
                           $"- Runtime: {RuntimeInformation.FrameworkDescription}\n" +
                           $"- Windows App SDK: {AppInfoService.WindowsAppSdkVersion}";

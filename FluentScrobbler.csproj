@@ -41,6 +41,13 @@
     <LibreFmApiSecret Condition="'$(LibreFmApiSecret)' == ''">YOUR_LIBREFM_API_SECRET_HERE</LibreFmApiSecret>
   </PropertyGroup>
 
+  <Target Name="EmbedWindowsAppSdkVersion" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <_WinAppSdkPackage Include="@(PackageReference)" Condition="'%(Identity)' == 'Microsoft.WindowsAppSDK'" />
+      <AssemblyMetadata Include="WindowsAppSdkVersion" Value="@(_WinAppSdkPackage->'%(Version)')" Condition="'@(_WinAppSdkPackage)' != ''" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="GenerateAppSecrets" BeforeTargets="BeforeBuild">
     <PropertyGroup Condition="Exists('secrets.json')">
       <_RawSecretsJson>$([System.IO.File]::ReadAllText('secrets.json'))</_RawSecretsJson>

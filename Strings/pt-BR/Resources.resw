@@ -1116,22 +1116,16 @@
     <value>Desenvolvedor</value>
   </data>
   <data name="About_Contact.Text" xml:space="preserve">
-    <value>Contato e continuidade</value>
+    <value>Contato</value>
   </data>
   <data name="About_Repository.Text" xml:space="preserve">
     <value>Repositório</value>
-  </data>
-  <data name="About_ReportIssue.Text" xml:space="preserve">
-    <value>Reportar problema</value>
-  </data>
-  <data name="About_ReportIssueLink.Content" xml:space="preserve">
-    <value>Issues no GitHub</value>
   </data>
   <data name="About_License.Text" xml:space="preserve">
     <value>Licença</value>
   </data>
   <data name="About_LicenseValue.Text" xml:space="preserve">
-    <value>Licença GPL-3.0</value>
+    <value>GPL-3.0</value>
   </data>
   <data name="About_OpenLicenses.Text" xml:space="preserve">
     <value>Licenças de código aberto</value>

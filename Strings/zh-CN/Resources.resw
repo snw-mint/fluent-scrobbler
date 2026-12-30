@@ -1115,22 +1115,16 @@
     <value>开发者</value>
   </data>
   <data name="About_Contact.Text" xml:space="preserve">
-    <value>联系与持续支持</value>
+    <value>联系</value>
   </data>
   <data name="About_Repository.Text" xml:space="preserve">
     <value>代码仓库</value>
-  </data>
-  <data name="About_ReportIssue.Text" xml:space="preserve">
-    <value>报告问题</value>
-  </data>
-  <data name="About_ReportIssueLink.Content" xml:space="preserve">
-    <value>GitHub Issues</value>
   </data>
   <data name="About_License.Text" xml:space="preserve">
     <value>许可证</value>
   </data>
   <data name="About_LicenseValue.Text" xml:space="preserve">
-    <value>GPL-3.0 许可证</value>
+    <value>GPL-3.0</value>
   </data>
   <data name="About_OpenLicenses.Text" xml:space="preserve">
     <value>开源许可证</value>
