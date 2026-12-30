@@ -98,24 +98,20 @@ namespace FluentScrobbler.Services
             }
         }
 
-        private static bool IsInternetAvailable()
+        public static bool IsInternetAvailable()
         {
             try
             {
                 var profile = NetworkInformation.GetInternetConnectionProfile();
-                if (profile != null)
-                {
-                    var level = profile.GetNetworkConnectivityLevel();
-                    if (level == NetworkConnectivityLevel.InternetAccess || level == NetworkConnectivityLevel.ConstrainedInternetAccess)
-                    {
-                        return true;
-                    }
-                }
-                return NetworkInterface.GetIsNetworkAvailable();
+                if (profile == null) return false;
+
+                var level = profile.GetNetworkConnectivityLevel();
+                return level == NetworkConnectivityLevel.InternetAccess
+                    || level == NetworkConnectivityLevel.ConstrainedInternetAccess;
             }
             catch
             {
-                return true;
+                return NetworkInterface.GetIsNetworkAvailable();
             }
         }
 

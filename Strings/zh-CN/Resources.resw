@@ -457,11 +457,23 @@
   <data name="Home_GoToAccount" xml:space="preserve">
     <value>前往账户</value>
   </data>
-  <data name="Home_UnsavedTitle" xml:space="preserve">
-    <value>未保存记录</value>
+  <data name="Home_NoInternetTitle" xml:space="preserve">
+    <value>无网络连接</value>
   </data>
-  <data name="Home_UnsavedMessage" xml:space="preserve">
-    <value>离线缓存中存有 {0} 条记录。点击下方立即尝试发送。</value>
+  <data name="Home_NoInternetPendingSingle" xml:space="preserve">
+    <value>当前无网络连接。{1} 有 {0} 待同步，恢复联网后将自动发送。</value>
+  </data>
+  <data name="Home_NoInternetPendingMultiple" xml:space="preserve">
+    <value>当前无网络连接。离线缓存中的记录（{0}）将在恢复联网后自动发送。</value>
+  </data>
+  <data name="Home_ProviderOfflineTitle" xml:space="preserve">
+    <value>同步到 {0} 失败</value>
+  </data>
+  <data name="Home_ProviderOfflineSingleMessage" xml:space="preserve">
+    <value>网络连接正常，但 {0} 无响应。离线缓存中存有 {1}。</value>
+  </data>
+  <data name="Home_ProviderOfflineMultipleMessage" xml:space="preserve">
+    <value>网络连接正常，但以下服务无响应：{0}。记录已保存在离线缓存中。</value>
   </data>
   <data name="Home_OfflineTitle" xml:space="preserve">
     <value>离线运行中</value>

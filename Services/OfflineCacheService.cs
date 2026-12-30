@@ -121,10 +121,33 @@ namespace FluentScrobbler.Services
             return await _db.ExecuteAsync("DELETE FROM ScrobbleEntries WHERE Timestamp < ?", cutoffTimestamp);
         }
 
+        private sealed class ProviderPendingCount
+        {
+            public string Provider { get; set; } = string.Empty;
+            public int Count { get; set; }
+        }
+
         public async Task<int> GetPendingCountAsync()
         {
             await _initTask;
             return await _db.Table<ScrobbleEntry>().Where(s => s.Status == "Pending").CountAsync();
+        }
+
+        public async Task<Dictionary<string, int>> GetPendingCountsByProviderAsync()
+        {
+            await _initTask;
+            var rows = await _db.QueryAsync<ProviderPendingCount>(
+                "SELECT CASE WHEN Provider IS NULL OR Provider = '' THEN 'Last.fm' ELSE Provider END AS Provider, COUNT(*) AS Count FROM ScrobbleEntries WHERE Status = 'Pending' GROUP BY CASE WHEN Provider IS NULL OR Provider = '' THEN 'Last.fm' ELSE Provider END");
+
+            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var row in rows)
+            {
+                if (row.Count > 0)
+                {
+                    counts[row.Provider] = row.Count;
+                }
+            }
+            return counts;
         }
 
         public async Task ClearCacheAsync()

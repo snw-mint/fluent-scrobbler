@@ -457,11 +457,23 @@
   <data name="Home_GoToAccount" xml:space="preserve">
     <value>Go to Account</value>
   </data>
-  <data name="Home_UnsavedTitle" xml:space="preserve">
-    <value>Unsaved Scrobbles</value>
+  <data name="Home_NoInternetTitle" xml:space="preserve">
+    <value>No Internet Connection</value>
   </data>
-  <data name="Home_UnsavedMessage" xml:space="preserve">
-    <value>You have {0} stored in offline cache. Click below to try sending them now.</value>
+  <data name="Home_NoInternetPendingSingle" xml:space="preserve">
+    <value>Your device is offline. {0} pending for {1} will sync automatically once you are back online.</value>
+  </data>
+  <data name="Home_NoInternetPendingMultiple" xml:space="preserve">
+    <value>Your device is offline. Pending scrobbles ({0}) will sync automatically once you are back online.</value>
+  </data>
+  <data name="Home_ProviderOfflineTitle" xml:space="preserve">
+    <value>Failed to sync with {0}</value>
+  </data>
+  <data name="Home_ProviderOfflineSingleMessage" xml:space="preserve">
+    <value>Your internet is connected, but {0} did not respond. {1} stored in offline cache.</value>
+  </data>
+  <data name="Home_ProviderOfflineMultipleMessage" xml:space="preserve">
+    <value>Your internet is connected, but these services did not respond: {0}. Scrobbles are stored in offline cache.</value>
   </data>
   <data name="Home_OfflineTitle" xml:space="preserve">
     <value>Working Offline</value>

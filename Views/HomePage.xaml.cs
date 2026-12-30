@@ -430,7 +430,7 @@ namespace FluentScrobbler.Views
             ScrobblerBackgroundService.Instance.CurrentTrackIgnoredChanged += OnCurrentTrackIgnoredChanged;
             ScrobblerBackgroundService.Instance.StatusChanged += OnScrobbleStatusChanged;
 
-            SetOfflineStatus(OfflineCacheWorker.Instance.OfflineMode, await OfflineCacheService.Instance.GetPendingCountAsync());
+            await RefreshOfflineStatusAsync(OfflineCacheWorker.Instance.OfflineMode);
             await CheckUnconfiguredSourcesAsync();
         }
 
@@ -504,18 +504,21 @@ namespace FluentScrobbler.Views
 
         private async void OnOfflineModeChanged(object? sender, bool isOffline)
         {
-            int count = await OfflineCacheService.Instance.GetPendingCountAsync();
-            this.DispatcherQueue?.TryEnqueue(() =>
-            {
-                SetOfflineStatus(isOffline, count);
-            });
+            await RefreshOfflineStatusAsync(isOffline);
         }
 
-        private void OnCacheCountChanged(object? sender, int count)
+        private async void OnCacheCountChanged(object? sender, int count)
         {
+            await RefreshOfflineStatusAsync(OfflineCacheWorker.Instance.OfflineMode);
+        }
+
+        private async Task RefreshOfflineStatusAsync(bool isOffline)
+        {
+            var pendingByProvider = await OfflineCacheService.Instance.GetPendingCountsByProviderAsync();
+            bool hasInternet = OfflineCacheWorker.IsInternetAvailable();
             this.DispatcherQueue?.TryEnqueue(() =>
             {
-                SetOfflineStatus(OfflineCacheWorker.Instance.OfflineMode, count);
+                SetOfflineStatus(isOffline, pendingByProvider, hasInternet);
             });
         }
 
@@ -886,15 +889,13 @@ namespace FluentScrobbler.Views
                             }
                         }
 
-                        int pendingCount = await OfflineCacheService.Instance.GetPendingCountAsync();
-                        SetOfflineStatus(OfflineCacheWorker.Instance.OfflineMode, pendingCount);
+                        await RefreshOfflineStatusAsync(OfflineCacheWorker.Instance.OfflineMode);
                     }
                     catch (Exception ex)
                     {
                         LogService.LogError("[Dashboard Error] Failed to load dashboard data", ex);
                         ApplyFailedState();
-                        int pendingCount = await OfflineCacheService.Instance.GetPendingCountAsync();
-                        SetOfflineStatus(isOffline: true, pendingCount);
+                        await RefreshOfflineStatusAsync(isOffline: true);
                     }
 
                     if (!_pendingReload) break;
@@ -1407,8 +1408,29 @@ namespace FluentScrobbler.Views
             }
         }
 
-        public void SetOfflineStatus(bool isOffline, int pendingCount = 0, bool isAuthError = false, string? customMessage = null)
+        public void SetOfflineStatus(bool isOffline, IReadOnlyDictionary<string, int>? pendingByProvider = null, bool? hasInternetOverride = null, bool isAuthError = false, string? customMessage = null)
         {
+            var orderedProviders = new List<(string Name, int Count)>();
+            if (pendingByProvider != null && pendingByProvider.Count > 0)
+            {
+                string[] preferredOrder = new[] { "Last.fm", "ListenBrainz", "Libre.fm" };
+                foreach (string name in preferredOrder)
+                {
+                    if (pendingByProvider.TryGetValue(name, out int providerCount) && providerCount > 0)
+                    {
+                        orderedProviders.Add((name, providerCount));
+                    }
+                }
+                foreach (var kv in pendingByProvider)
+                {
+                    if (kv.Value > 0 && !orderedProviders.Any(p => string.Equals(p.Name, kv.Key, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        orderedProviders.Add((kv.Key, kv.Value));
+                    }
+                }
+            }
+
+            int pendingCount = orderedProviders.Sum(p => p.Count);
             if (!isOffline && !isAuthError && pendingCount == 0)
             {
                 OfflineStatusInfoBar.IsOpen = false;
@@ -1416,6 +1438,8 @@ namespace FluentScrobbler.Views
                 _cachedOfflineBannerOpen = false;
                 return;
             }
+
+            bool hasInternet = hasInternetOverride ?? OfflineCacheWorker.IsInternetAvailable();
 
             if (isAuthError)
             {
@@ -1428,18 +1452,47 @@ namespace FluentScrobbler.Views
             else if (pendingCount > 0)
             {
                 OfflineStatusInfoBar.Severity = InfoBarSeverity.Warning;
-                OfflineStatusInfoBar.Title = LocalizationService.GetString("Home_UnsavedTitle");
-                string countText = pendingCount == 1
-                    ? LocalizationService.GetString("Common_OneScrobble")
-                    : LocalizationService.Format("Common_ManyScrobbles", pendingCount);
-                OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.Format("Home_UnsavedMessage", countText);
+                if (!hasInternet)
+                {
+                    OfflineStatusInfoBar.Title = LocalizationService.GetString("Home_NoInternetTitle");
+                    if (orderedProviders.Count == 1)
+                    {
+                        var single = orderedProviders[0];
+                        string countText = single.Count == 1
+                            ? LocalizationService.GetString("Common_OneScrobble")
+                            : LocalizationService.Format("Common_ManyScrobbles", single.Count);
+                        OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.Format("Home_NoInternetPendingSingle", countText, single.Name);
+                    }
+                    else
+                    {
+                        string breakdown = string.Join(", ", orderedProviders.Select(p => $"{p.Name}: {p.Count}"));
+                        OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.Format("Home_NoInternetPendingMultiple", breakdown);
+                    }
+                }
+                else if (orderedProviders.Count == 1)
+                {
+                    var single = orderedProviders[0];
+                    string countText = single.Count == 1
+                        ? LocalizationService.GetString("Common_OneScrobble")
+                        : LocalizationService.Format("Common_ManyScrobbles", single.Count);
+                    OfflineStatusInfoBar.Title = LocalizationService.Format("Home_ProviderOfflineTitle", single.Name);
+                    OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.Format("Home_ProviderOfflineSingleMessage", single.Name, countText);
+                }
+                else
+                {
+                    string providerNames = string.Join(", ", orderedProviders.Select(p => p.Name));
+                    string breakdown = string.Join(", ", orderedProviders.Select(p => $"{p.Name} ({p.Count})"));
+                    OfflineStatusInfoBar.Title = LocalizationService.Format("Home_ProviderOfflineTitle", providerNames);
+                    OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.Format("Home_ProviderOfflineMultipleMessage", breakdown);
+                }
+
                 ForceSyncButton.Content = LocalizationService.GetString("Common_SyncNow");
                 ForceSyncButton.Tag = "Sync";
             }
             else
             {
                 OfflineStatusInfoBar.Severity = InfoBarSeverity.Warning;
-                OfflineStatusInfoBar.Title = LocalizationService.GetString("Home_OfflineTitle");
+                OfflineStatusInfoBar.Title = LocalizationService.GetString(hasInternet ? "Home_OfflineTitle" : "Home_NoInternetTitle");
                 OfflineStatusInfoBar.Message = customMessage ?? LocalizationService.GetString("Home_OfflineMessage");
                 ForceSyncButton.Content = LocalizationService.GetString("Home_ForceSync");
                 ForceSyncButton.Tag = "Sync";
